@@ -6,8 +6,8 @@ sur deux professeurs ne modifient donc jamais les mêmes fichiers.
 ## Une seule fois
 
 ```
-git clone <adresse du dépôt>
-cd <dossier>
+git clone https://github.com/loogway/etudes.git
+cd etudes
 git config core.hooksPath outils/hooks
 ```
 
