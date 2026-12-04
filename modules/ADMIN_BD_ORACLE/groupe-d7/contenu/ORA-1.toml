@@ -1,0 +1,81 @@
+a_retenir = "Serveur Oracle = INSTANCE (mémoire SGA + processus d'arrière-plan) + BASE DE DONNÉES (fichiers sur disque : données, contrôle, journalisation). L'instance vit en mémoire et disparaît à l'arrêt ; la base reste sur le disque."
+fiche = '''
+L'IMAGE : la base est une bibliothèque (les livres, sur disque) ; l'instance, ce sont les employés et les bureaux (en mémoire).
+   Bibliothèque fermée = les livres existent toujours, mais personne ne peut te les donner : il faut DÉMARRER l'instance.
+
+LES 3 DÉFINITIONS À SAVOIR PAR COEUR (p. 5, 8)
+   Serveur Oracle  = instance + base de données.
+   Instance        = mémoire SGA + processus d'arrière-plan. Créée à chaque démarrage.
+   Base de données = ensemble de fichiers du système d'exploitation, traités comme une seule entité.
+
+LES 3 TYPES DE FICHIERS DE LA BASE (p. 12-15)
+   Fichiers de données        : les données (et le dictionnaire de données).
+   Fichiers de journalisation : (redo log) l'enregistrement des modifications -> récupération après panne.
+   Fichiers de contrôle       : les informations pour maintenir et vérifier l'intégrité de la base.
+
+LES FICHIERS QUI NE FONT PAS PARTIE DE LA BASE (p. 13)
+   Fichier de paramètres      : caractéristiques de l'instance (tailles de la SGA...).
+   Fichier de mots de passe   : authentifie ceux qui ont le droit de démarrer / arrêter l'instance.
+   Journaux archivés          : copies hors ligne des fichiers de journalisation.
+
+CONNEXION ET SESSION (p. 11)
+   Connexion : chemin de communication entre le processus utilisateur et le serveur Oracle.
+               Locale, client-serveur (via le réseau) ou à trois niveaux (navigateur -> serveur d'application -> Oracle).
+   Session   : connexion PRÉCISE d'un utilisateur. Commence quand Oracle l'a AUTHENTIFIÉ, finit à la déconnexion (normale ou non).
+   Un même utilisateur peut avoir plusieurs sessions en même temps (SQL*Plus + SQL Developer).
+
+SERVEUR DÉDIÉ / PARTAGÉ (p. 11)
+   Dédié   : 1 processus utilisateur <-> 1 processus serveur.
+   Partagé : plusieurs processus utilisateur se partagent des processus serveur.
+
+EXERCICE 1 DU COURS (p. 92-97), questions de ce chapitre
+   Q1 -> d (une session démarre une fois l'utilisateur authentifié).    Q10 -> Vrai (les 3 types de fichiers).
+   Q12 -> instance + base.   Q13 -> SGA + processus d'arrière-plan.   Q14 -> données, contrôle, journalisation.
+
+Piège classique : répondre que le fichier de paramètres ou les journaux archivés font partie de la base. Non.
+'''
+memo = [
+  "Serveur Oracle = instance + base de données.",
+  "Instance = SGA + processus d'arrière-plan (en mémoire).",
+  "Base = fichiers de données + de contrôle + de journalisation.",
+  "Hors base : paramètres, mots de passe, journaux archivés.",
+  "Session : commence après l'authentification.",
+  "Dédié : 1 processus serveur par utilisateur ; partagé : plusieurs utilisateurs par processus serveur.",
+]
+pieges = ["Confondre instance (mémoire) et base (disque).", "Compter le fichier de paramètres dans les fichiers de la base.", "Confondre connexion (chemin) et session (utilisateur authentifié)."]
+
+[[quiz]]
+q = "De quoi est constituée une instance Oracle ?"
+choix = ["Des fichiers de données et de contrôle", "De la mémoire SGA et des processus d'arrière-plan", "De la base de données et du serveur", "De la PGA et du fichier de paramètres"]
+bonne = 2
+expl = "Page 5 : l'instance combine les structures mémoire (SGA) et les processus d'arrière-plan. Les fichiers, c'est la base."
+
+[[quiz]]
+q = "Quel fichier ne fait PAS partie de la base de données ?"
+choix = ["Le fichier de contrôle", "Le fichier de données", "Le fichier de journalisation en ligne", "Le fichier de paramètres"]
+bonne = 4
+expl = "Page 13 : paramètres, mots de passe et journaux archivés sont utilisés par le serveur mais ne font pas partie de la base."
+
+[[quiz]]
+q = "Quand une session démarre-t-elle ?"
+choix = ["Quand le serveur Oracle a authentifié l'utilisateur", "Quand l'utilisateur lance SQL*Plus", "Quand l'instance démarre", "À la première requête SELECT"]
+bonne = 1
+expl = "Page 11, et question 1 de l'exercice 1 (réponse d)."
+
+[[quiz]]
+q = "Tu fais un arrêt propre de l'instance. Que devient la base de données ?"
+choix = ["Elle est supprimée", "Elle reste en mémoire", "Ses fichiers restent sur le disque, mais on ne peut plus accéder aux données", "Elle reste accessible en lecture seule"]
+bonne = 3
+expl = "Pour accéder aux données, il faut démarrer l'instance (p. 5). Les fichiers, eux, ne bougent pas."
+
+[[quiz]]
+q = "Quel fichier contient les informations nécessaires au maintien et à la vérification de l'intégrité de la base ?"
+choix = ["Le fichier de journalisation", "Le fichier de mots de passe", "Le fichier de contrôle", "Le fichier de données"]
+bonne = 3
+expl = "Page 13. Le fichier de journalisation, lui, enregistre les modifications."
+
+[[quiz]]
+q = "100 utilisateurs sont connectés en mode serveur dédié. Combien de processus serveur travaillent pour eux ?"
+choix = ["100", "1", "5", "Cela dépend de la taille de la SGA"]
+bonne = 1
+expl = "Serveur dédié = correspondance un à un (p. 11). En serveur partagé, il y en aurait moins."

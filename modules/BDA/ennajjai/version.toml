@@ -1,0 +1,8 @@
+id = "BDA"                      # identifiant unique ; tous les chapitres commencent par lui ou par son abrégé (voir CONTRIBUER.md)
+professeur = "Imane ENNAJJAI"
+annee = "2026-2027"
+groupe = "D7"
+periode = "P1"
+etat = "fini"          # "fini", "en_cours" ou "pas_commence"
+schema_prefixe = ""        # les schémas Oracle des labs s'appellent LAB01, LAB02...
+remarques = "42 labs corrigés sur Oracle, 3 examens blancs écrits et un diagnostic."

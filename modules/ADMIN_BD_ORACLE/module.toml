@@ -1,0 +1,3 @@
+nom = "Administration base de données sous Oracle"
+semestre = "S5"
+langage = "sql"          # coloration du code : "sql", "java" ou rien

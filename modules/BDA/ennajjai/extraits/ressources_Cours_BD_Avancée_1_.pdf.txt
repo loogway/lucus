@@ -1,0 +1,3573 @@
+SOURCE : ressources/Cours_BD_Avancée (1).pdf
+
+
+===== page 1 =====
+COURS BASES DE 
+DONNEES 
+AVANCEES
+Pr. ENNEJJAI Imane
+Ecole High Tech- Rabat –
+Pr.Ennejjai Ecole High Tech 
+===== page 2 =====
+BASES DE DONNEES Avancées
+SOMMAIRE GENERAL
+1. MOTIVATIONS
+2. STRUCTURE D’UN BLOC PL/SQL
+3. LES VARIABLES
+4. LES ENREGISTREMENTS
+5. ASSIGNATION DES VARIABLES ET AFFECTATION
+6. STRUCTURES DE CONTRÔLE
+7. LES COLLECTIONS
+8. LES TRANSACTIONS
+9. INSERT-UPDATE-DELETE DANS UN BLOC PL/SQL
+10. GESTION DES ERREURS ET DES EXCEPTIONS
+11. LES CURSEURS
+12. LES PROCEDURES ET LES FOCNTIONS STOCKEES
+13. LES PACKAGES
+14. LES TRIGGERS
+Pr.Ennejjai Ecole High Tech 
+===== page 3 =====
+BASES DE DONNEES Avancées
+RAPPELS
+Pr.Ennejjai Ecole High Tech 
+===== page 4 =====
+RAPPEL SUR LES CONCEPTS 
+FONDAMENTAUX DES BASES 
+DE DONNÉES
+1. Définition d’une base de données et d’un SGBD.
+2. Différence entre données, information, et connaissance.
+3. Architecture d’un SGBD (utilisateur – SGBD – base physique).
+4. Avantages d’un SGBD par rapport à un stockage classique (fichiers 
+plats).
+5. Les rôles dans une base de données : Administrateur (DBA), 
+Concepteur, Développeur, Utilisateur.
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES Avancées
+===== page 5 =====
+AVANTAGES D’UN SGBD PAR RAPPORT À UN 
+STOCKAGE CLASSIQUE (FICHIERS PLATS)
+Pr.Ennejjai Ecole High Tech 
+Aspect Fichiers plats SGBD
+Redondance Données dupliquées Données centralisées et 
+cohérentes
+Sécurité Aucune gestion des droits Gestion fine des accès et 
+privilèges
+Cohérence Risque d’incohérences Contraintes d’intégrité assurées
+Accès Lecture séquentielle lente Requêtes optimisées (index, SQL)
+Partage Difficile de partager les fichiers Multi-utilisateurs simultanés
+Maintenance Lourde, manuelle Automatisée par le SGBD
+Sauvegarde / Restauration Non garantie Gérée nativement par le SGBD
+BASES DE DONNEES Avancées
+===== page 6 =====
+LES RÔLES DANS UNE BASE DE DONNÉES
+Pr.Ennejjai Ecole High Tech 
+Rôle Description Exemple de tâches
+Administrateur (DBA) Responsable de la gestion, 
+sécurité et performance du 
+SGBD.
+Création d’utilisateurs, 
+sauvegardes, gestion des droits, 
+optimisation des requêtes.
+Concepteur de base de données
+Définit le modèle conceptuel et 
+logique des données.
+Création du modèle Entité￾Association, conception du 
+schéma relationnel.
+Développeur Intègre la base dans les 
+applications (PL/SQL, Java, 
+Python…).
+Écrit les procédures stockées, 
+fonctions, triggers, interactions 
+avec les applications.
+Utilisateur final Utilise la base à travers des 
+applications ou requêtes.
+Consultation de données, saisie 
+d’informations via une interface.
+BASES DE DONNEES Avancées
+===== page 7 =====
+MODÈLE RELATIONNEL
+1. Concepts : table (relation), ligne (tuple), colonne (attribut), clé 
+primaire / étrangère.
+2. Contraintes d’intégrité : PRIMARY KEY, FOREIGN KEY, NOT NULL, 
+UNIQUE, CHECK.
+3. Les relations entre tables : 1–1, 1–N, N–N (avec exemples 
+concrets). 
+4. Dessiner un mini schéma relationnel (ex : EMPLOYE, 
+DEPARTEMENT) et identifier les clés primaires et étrangères.
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES Avancées
+===== page 8 =====
+LANGAGE SQL : LES 
+COMMANDES DE BASE
+1. a. DDL (Data Definition Language) 
+2. CREATE TABLE, ALTER TABLE, DROP TABLE -> Notion de contraintes dans la création 
+de tables
+3. b. DML (Data Manipulation Language)
+4. SELECT, INSERT INTO, UPDATE, DELETE
+5. Clauses : WHERE, GROUP BY, HAVING, ORDER BY
+6. Fonctions d’agrégation : SUM, AVG, COUNT, etc.
+7. c. TCL (Transaction Control Language)
+8. COMMIT, ROLLBACK, SAVEPOINT-> Concept de transaction et d’atomicité
+9. d. DCL (Data Control Language)
+10. GRANT, REVOKE
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES Avancées
+===== page 9 =====
+NOTION DE TRANSACTION 
+ET DE PERFORMANCE
+Définition d’une transaction 
+Une transaction un ensemble d’opérations exécutées comme une 
+seule unité logique.
+Propriétés ACID :
+1. Atomicité
+2. Cohérence
+3. Isolation
+4. Durabilité
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES Avancées
+===== page 10 =====
+BASES DE DONNEES Avancées
+MOTIVATION
+Pr.Ennejjai Ecole High Tech 
+===== page 11 =====
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+===== page 12 =====
+BASES DE DONNEES Avancées
+Noyau PL/SQL
+Pr.Ennejjai Ecole High Tech 
+===== page 13 =====
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+PARTIE 1:
+LES FONDAMENTAUX
+===== page 14 =====
+BASES DE DONNEES Avancées
+PARTIE 1: SOMMAIRE
+STRUCTURE D’UN BLOC PL/SQL 
+LES VARIABLES
+LES ENREGISTREMENTS
+ASSIGNATIONDES VARIABLES ET AFFECTATION
+Dans le bloc PL/SQL 
+A partir du clavier
+A partir d’
+une BD 
+STRUCTURES DE CONTRÔLE
+IF - THEN - ELSE - END IF
+LOOP - EXIT WHEN - END LOOP 
+WHILE - LOOP - END LOOP
+FOR - IN – LOOP
+CASE - WHEN - THEN - ELSE - END CASE
+TRAVAUX PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+===== page 15 =====
+BASES DE DONNEES Avancées
+STRUCTURE D’UN 
+BLOC PL/SQL
+Pr.Ennejjai Ecole High Tech 
+===== page 16 =====
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+===== page 17 =====
+BASES DE DONNEES Avancées
+DECL ARE --SECTION OPTIONNELLE
+DÉCLARATION VARIABLES, CONSTANTES, TYPES, CURSEURS,...
+Pr.Ennejjai Ecole High Tech 
+BEGIN --section obligatoire
+contient le code PL/SQL
+DECLARE --section optionnelle
+déclaration variables, constantes, types, curseurs,...
+BEGIN --section obligatoire
+contient le code PL/SQL
+EXCEPTION --section optionnelle
+traitement des erreurs
+END; --obligatoire
+EXCEPTION --section optionnelle
+traitement des erreurs
+END; --obligatoire
+LA PORTEE DES VARIABLES EST LA MEME QUE DANS LES LANGAGES DE PROGRAMMATION
+REMARQUE
+===== page 18 =====
+BASES DE DONNEES Avancées
+LES VARIABLES
+Pr.Ennejjai Ecole High Tech 
+===== page 19 =====
+nom variable représente le nom de la variable composé de lettres, chiffres, $, _ ou #
+Le nom de la variable ne peut pas excéder 30 caractères
+CONSTANT indique que la valeur ne pourra pas être modifiée dans le code du bloc 
+PL/SQL
+NOT NULL indique que la variable ne peut pas être NULL, et dans ce cas expression doit 
+être indiqué.
+type représente de type de la variable correspondant à l'un des types suivants:
+BASES DE DONNEES Avancées
+nom variable [CONSTANT] type [ [NOT NULL] [:= expression | DEFAULT expression ];
+Pr.Ennejjai Ecole High Tech 
+Remarque
+Si une variable est déclarée avec l’option CONSTANTE, elle doit être initialisée 
+Si une variable est déclarée avec l’option NOT NULL, elle doit être initialisée
+===== page 20 =====
+TYPE SEMANTIQUE
+NUMBER[(e,d)] Nombre réel avec e chiffres significatifs stockés et d décimales
+PLS_INTEGER Nombre entier compris entre -2 147 483 647 et +2 147 483 647
+CHAR [(n)] Chaîne de caractères de longueur fixe avec n compris entre 1 et 32767 (par défaut 1)
+VARCHAR2[(n)] Chaîne de caractères de longueur variable avec n compris entre 1 et 32767
+BOOLEAN
+DATE
+RAW[[(n)] Chaîne de caractères ou données binaires de longueur variable avec n compris entre 1 et 32767.Le
+contenu
+d'une variable de ce type n'est pas interprété par PL/SQL
+LONG RAW Identique au type LONG qui peut contenir des données binaires
+LONG Chaîne de caractères de longueur variable avec au maximum 32760 octets
+ROWID Permet de stocker l'adresse absolue d'une ligne dans une table sous la forme d'une chaîne de
+caractères
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+Exemples de types de bases PL/SQL
+===== page 21 =====
+SUBTYPE nom_employe IS VARCHAR2(20) NOT NULL;
+nom nom_employe;
+BASES DE DONNEES Avancées
+SUBTYPE nom_sous_type IS type ;
+Exemple:
+nom_variable nom_table%ROWTYPE ;
+nom_variable 
+nom_variable
+nom_table.nom_colonne%TYPE ; 
+nom_variable_ref%TYPE ;
+Nom 
+Dat_COM 
+Dat_LIV
+Pr.Ennejjai Ecole High Tech 
+E_EMPLOYE.NOM%TYPE; 
+DATE;
+Dat_COM%TYPE;
+Exemple:
+EMPLOYEE_EMPLOYE%ROWTYPE;
+Exemple:
+===== page 22 =====
+BASES DE DONNEES Avancées
+LES ENREGISTREMENTS
+Pr.Ennejjai Ecole High Tech 
+===== page 23 =====
+Pr.Ennejjai Ecole High Tech 
+Un enregistrement (record) en PL/SQL est une structure composite
+qui permet de regrouper plusieurs variables de types différents sous un même nom.
+➤ Il est comparable à une ligne de table ou à une structure (struct) en langage C.
+➤ Chaque élément de l’enregistrement s’appelle un champ (field).
+===== page 24 =====
+BASES DE DONNEES Avancées
+TYPE nom_type_rec IS RECORD (
+type_élément1 [[ NOT NULL] := expression ], 
+type_élément2 [[ NOT NULL] := expression ],
+nom_champ1 
+nom_champ2
+…
+nom_champN type_élémentN[[ NOT NULL] := expression ]
+) ;
+Nom_variable nom_type_rec ;
+Exemple:
+TYPE T_REC_EMP IS RECORD (
+Num E_EMPLOYE.NO%TYPE,
+Nom E_EMPLOYE.NOM%TYPE, 
+Pre E_EMPLOYE.PRENOM%TYPE
+);
+EMP T_REC_EMP ;
+ACCES:
+EMP.num
+Pr.Ennejjai Ecole High Tech 
+EMP.NOM et EMP.Pre
+===== page 25 =====
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+ASSIGNATION DES 
+VARIABLES 
+(AFFECTATION)
+===== page 26 =====
+BASES DE DONNEES Avancées
+VARIABLE := EXPRESSION
+•Lors de la déclaration
+•Dans le bloc PL/SQL
+MON_NUM:= 10 ;
+MA_CHAINE := 'Chaîne de caractères' ; 
+MA_TAXE :=PRIX*TAUX;
+MON_BOOLEAN := FALSE; MON_BOOLEAN := (NOM=‘toto’);
+BONUS := SALAIRE * 0.10;
+MA_LIMITE_BUDGET CONSTANT REAL := 5000.00; 
+MA_DATE:=‘12/12/2012’
+MON_DEP := DEPARTEMENT.NUMDEP;
+Pr.Ennejjai Ecole High Tech 
+===== page 27 =====
+Pr.Ennejjai Ecole High Tech 
+' || NO);
+' || NOM);
+' || SAL);
+' || DT_REC);
+BEGIN
+DBMS_OUTPUT.PUT_LINE ('NUMERO: 
+DBMS_OUTPUT.PUT_LINE ('NOM: 
+DBMS_OUTPUT.PUT_LINE ('SALAIRE: 
+DBMS_OUTPUT.PUT_LINE ('DATE:
+END;
+/
+Exemple 1:
+--partie des messages pour inviter l'utilisateur à saisir des données 
+prompt CREATION D'UN NOUVEAU CLIENT
+prompt ENTREZ MES DONNEES DU NOUVEAU CLIENT:
+ACCEPT L_NO prompt 'Employee : ' 
+prompt
+ACCEPT L_NOM prompt 'NOM: ' 
+prompt
+ACCEPT L_SAL prompt 'SALAIRE : '
+prompt
+ACCEPT L_DATE prompt 'DATE (mm/dd/yyyy): ' 
+prompt
+DECLARE
+NO NUMBER(4):=&L_NO;
+NOM VARCHAR2(20):='&L_NOM'
+; 
+SAL NUMBER(10,2):=&L_SAL; 
+DT_REC DATE:='&L_DATE';
+===== page 28 =====
+Pr.Ennejjai Ecole High Tech 
+SQL> --partie des messages pour inviter l'utilisateur à saisir des données
+SQL> prompt CREATION D'UN NOUVEAU CLIENT
+CREATION D'UN NOUVEAU CLIENT
+SQL> prompt ENTREZ MES DONNEES DU NOUVEAU CLIENT: 
+ENTREZ MES DONNEES DU NOUVEAU CLIENT:
+SQL>
+SQL> ACCEPT L_NO prompt 'Employee : ' 
+Employee : 99
+SQL> prompt
+SQL> ACCEPT L_NOM prompt 'NOM: '
+NOM: toto 
+SQL> prompt
+SQL> ACCEPT L_SAL prompt 'SALAIRE : '
+SALAIRE : 5005.50
+SQL> prompt
+SQL> ACCEPT L_DATE prompt 'DATE (mm/dd/yyyy): ' 
+DATE (mm/dd/yyyy): 10/12/2012
+SQL> prompt
+Exemple 1: exécution
+===== page 29 =====
+Pr.Ennejjai Ecole High Tech 
+NO NUMBER(4):=&L_NO;
+NOM VARCHAR2(20):='&L_NOM';
+SAL NUMBER(10,2):=&L_SAL;
+DT_REC DATE:='&L_DATE';
+SQL> DECLARE 
+2
+3
+4
+5
+6 BEGIN
+DBMS_OUTPUT.PUT_LINE ('NUMERO: ' || NO);
+DBMS_OUTPUT.PUT_LINE ('NOM: 
+DBMS_OUTPUT.PUT_LINE ('SALAIRE: 
+DBMS_OUTPUT.PUT_LINE ('DATE:
+' || NOM);
+' || SAL);
+' || DT_REC);
+7
+8
+9
+10
+11 END;
+12 /
+ancien 2 : NO 
+NO
+NUMBER(4):=&L_NO; 
+NUMBER(4):=99;
+VARCHAR2(20):='&L_NOM';
+NOM VARCHAR2(20):='toto';
+NUMBER(10,2):=&L_SAL;
+SAL NUMBER(10,2):=5005.50;
+DATE:='&L_DATE';
+DATE:='10/12/2012';
+nouveau 2 : 
+ancien 3 : NOM 
+nouveau 3 : 
+ancien 4 : SAL 
+nouveau 4 :
+ancien 5 : DT_REC 
+nouveau 5 : 
+NUMERO:
+NOM: 
+SALAIRE: 
+DATE:
+DT_REC 
+99
+toto
+5005,5
+10/12/12
+ProcédurePL/SQL terminée avec succès.
+Exemple 1: exécution
+===== page 30 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES Avancées
+NO NUMBER(4):=&L_NO;
+NOM VARCHAR2(20):='&L_NOM'; 
+SAL NUMBER(10,2):=&L_SAL;
+DT_REC DATE:='&L_DATE';
+DBMS_OUTPUT.PUT_LINE ('NUMERO: 
+DBMS_OUTPUT.PUT_LINE ('NOM: 
+DBMS_OUTPUT.PUT_LINE ('SALAIRE: 
+DBMS_OUTPUT.PUT_LINE ('DATE:
+' || NO);
+' || NOM);
+' || SAL);
+' || DT_REC);
+2
+3
+4
+5
+6 BEGIN
+7
+8
+9
+10
+11 END;
+12 / 
+NUMERO: 
+NOM: 
+SALAIRE: 
+DATE:
+77
+titi 
+1000
+12/12/12
+Procédure PL/SQL terminée avec succès.
+Exemple 2: exécution
+SQL> SET VERIFY OFF; --pour ne pas afficher les anciennes valeurs &…
+SQL> SET SERVEROUTPUTON 
+SQL>
+SQL> DECLARE
+===== page 31 =====
+BASES DE DONNEES Avancées
+AFFECTATION DES VARIABLES 
+A PARTIR D’UNE BD
+Pr.Ennejjai Ecole High Tech 
+===== page 32 =====
+BASES DE DONNEES Avancées
+SCHEMA DE LA BASE D’EXEMPLES
+Pr.Ennejjai Ecole High Tech 
+===== page 33 =====
+BASES DE DONNEES Avancées
+Schéma logique la BD exemples
+Pr.Ennejjai Ecole High Tech 
+===== page 34 =====
+Pr.Ennejjai Ecole High Tech 
+SELECT <COLONNE_OU_TUPLE> INTO <VAR> FROM NOM_TABLE WHERE CONDITION;
+9 /
+Le nom du client NO 1 est Idrissi
+ProcédurePL/SQL terminée avec succès.
+SQL> DECLARE
+2 NOM_EMP E_CLIENT.NOM%TYPE;
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=1;
+7 DBMS_OUTPUT.PUT_LINE ('Le nom du client NO 1 est '|| NOM_EMP);
+8 END;
+9 /
+Le nom du client NO 1 est Idrissi
+Procédure PL/SQL terminée avec succès.
+Exemple 1:
+SQL> SET SERVEROUTPUT ON 
+SQL> DECLARE
+2 NOM_EMP VARCHAR2(20);
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=2001;
+7 DBMS_OUTPUT.PUT_LINE ('Le nom du client NO 2001 est '||
+NOM_EMP);
+8 END;
+Exemple 2:
+===== page 35 =====
+Pr.Ennejjai Ecole High Tech 
+NOM_EMP VARCHAR2(20);
+PRE_EMP VARCHAR2(20);
+2
+3
+4 BEGIN
+5 SELECT NOM, PRENOM INTO NOM_EMP, PRE_EMP
+6 FROM E_CLIENT
+7 WHERE NO=1;
+8 DBMS_OUTPUT.PUT_LINE ('Le nom du client NO 1 est '|| NOM_EMP);
+9 DBMS_OUTPUT.PUT_LINE ('son prénom est '|| PRE_EMP);
+10 END;
+11 /
+Le nom du client NO 1 est Idrissi 
+son prénom est Mohammed
+ProcédurePL/SQL terminée avec succès.
+Exemple 3: 
+SQL> DECLARE
+===== page 36 =====
+Pr.Ennejjai Ecole High Tech 
+TYPE T_EMP IS RECORD (
+VARCHAR2(20), 
+VARCHAR2(20)
+NOM_EMP 
+PRE_EMP
+);
+EMP T_EMP;
+2
+3
+4
+5
+6
+7 BEGIN
+8 SELECT NOM, PRENOM INTO EMP.NOM_EMP, EMP.PRE_EMP
+9 FROM E_CLIENT
+10 WHERE NO=1;
+11 DBMS_OUTPUT.PUT_LINE ('Le nom du client NO 1 est '|| EMP.NOM_EMP);
+12 DBMS_OUTPUT.PUT_LINE ('son prénom est '|| EMP.PRE_EMP);
+13 END;
+14 /
+Le nom du client NO 1 est Idrissi
+son prénom est Mohammed
+ProcédurePL/SQL terminée avec succès.
+Exemple 4: 
+SQL> DECLARE
+===== page 37 =====
+Pr.Ennejjai Ecole High Tech 
+SQL> DECLARE
+TYPE T_EMP IS RECORD (
+VARCHAR2(20), 
+VARCHAR2(20)
+NOM_EMP 
+PRE_EMP
+);
+EMP T_EMP;
+2
+3
+4
+5
+6
+7 BEGIN
+8 SELECT NOM, PRENOM INTO EMP
+9 FROM E_CLIENT
+10 WHERE NO=1;
+11 DBMS_OUTPUT.PUT_LINE ('Le nom du client NO 1 est '|| EMP.NOM_EMP);
+12 DBMS_OUTPUT.PUT_LINE ('son prénom est '|| EMP.PRE_EMP);
+13 END;
+14 /
+Le nom du client NO 1 est Idrissi 
+son prénom est Mohammed
+Procédure PL/SQL terminée avec succès.
+Exemple 5:
+===== page 38 =====
+Pr.Ennejjai Ecole High Tech 
+SQL> DECLARE
+2 EMP E_CLIENT%ROWTYPE;
+3 BEGIN
+'|| EMP.NOM);
+'|| EMP.PRENOM);
+'|| EMP.TELEPHONE);
+'|| EMP.ADRESSE);
+'|| EMP.VILLE); 
+'|| EMP.PAYS);
+'|| EMP.CP_POSTAL);
+4 SELECT * INTO EMP
+5 FROM E_CLIENT
+6 WHERE NO=1;
+7 DBMS_OUTPUT.PUT_LINE ('client NO 1 est :');
+8 DBMS_OUTPUT.PUT_LINE ('NOM
+9 DBMS_OUTPUT.PUT_LINE ('PRENOM
+10 DBMS_OUTPUT.PUT_LINE ('TELEHPONE
+11 DBMS_OUTPUT.PUT_LINE ('ADRESSE
+12 DBMS_OUTPUT.PUT_LINE ('VILLE
+13 DBMS_OUTPUT.PUT_LINE ('PAYS
+14 DBMS_OUTPUT.PUT_LINE ('CP_POSTAL
+15 DBMS_OUTPUT.PUT_LINE ('COMMENTAIRE '|| EMP.COMMENTAIRE);
+16 END;
+17 /
+client NO 1 est :
+NOM 
+PRENOM 
+TELEHPONE
+ADRESSE 
+VILLE 
+PAYS
+CP_POSTAL
+COMMENTAIRE
+Idrissi 
+Mohammed 
+O60000000 
+Rue 1, N° 23
+Rabat
+Maroc
+5000
+Pas de commentaire
+Procédure PL/SQL terminée avec succès.
+Exemple 6:
+===== page 39 =====
+Pr.Ennejjai Ecole High Tech 
+2 NOM_EMP VARCHAR2(20);
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=99;
+7 END;
+8 /
+DECLARE
+*
+ERREUR à la ligne 1 :
+ORA-01403: aucune donnée trouvée 
+ORA-06512: à ligne 4
+VARCHAR2(20);
+SQL> DECLARE
+2 NOM_EMP
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=1 OR NO=2;
+7 END;
+8 /
+DECLARE
+*
+ERREUR à la ligne 1 :
+ORA-01422: l'extraction exacte ramène plus que le 
+nombre de lignes demandé
+ORA-06512: à ligne 4
+Exemple 7:
+SQL> DECLARE
+Exemple 8:
+CURSEUR SOLUTION
+===== page 40 =====
+BASES DE DONNEES Avancées
+STRUCTURES DE
+CONTRÔLE
+Pr.Ennejjai Ecole High Tech 
+===== page 41 =====
+BASES DE DONNEES Avancées
+Pr.Ennejjai Ecole High Tech 
+Structures de contrôles PLSQL
+IF - THEN - ELSE - END IF
+===== page 42 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+IF condition THEN
+instruction1 ;
+instruction 2 ;
+……..
+instruction 2 ;
+END IF;
+Procédure PL/SQL terminée avec succès.
+SQL> SET SERVEROUTPUTON; 
+SQL> DECLARE
+2 x integer:= 10; y integer:= 15;
+3 BEGIN
+4 IF x<Y THEN
+5 DBMS_OUTPUT.PUT_LINE (x || ' < ' ||y);
+6 END IF ;
+7 END;
+8 /
+10 < 15
+PLSQL IF-THEN-END IF: Exemple 1
+BASES DE DONNEES Avancées
+===== page 43 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+IF condition1 THEN
+instruction1;
+instruction 2;
+ELSE
+instruction3;
+END IF;
+PLSQL IF-THEN-ELSE-END IF: Exemple 2
+SQL> SET SERVEROUTPUTON; 
+SQL> DECLARE
+2 x integer:= 20; y integer:= 15;
+3 BEGIN
+4 IF x<Y THEN
+5 DBMS_OUTPUT.PUT_LINE (x || ' < ' ||y);
+6 ELSE
+7 DBMS_OUTPUT.PUT_LINE (x || ' >= ' ||y);
+8 END IF ;
+9 END;
+10 /
+20 >= 15
+Procédure PL/SQL terminée avec succès.
+BASES DE DONNEES Avancées
+===== page 44 =====
+Pr.Ennejjai Ecole High Tech 
+IF condition1 THEN
+instruction1; 
+instruction 2;
+ELSIF condition2 THEN
+instruction 3;
+instruction 4;
+ELSIF condition3 THEN
+instruction 5;
+instruction 6;
+ELSE instruction 7;
+END IF;
+===== page 45 =====
+Pr.Ennejjai Ecole High Tech 
+SQL> SET SERVEROUTPUTON; 
+SQL> DECLARE
+2 x integer:= 20; y integer:= 20;
+3 BEGIN
+4 IF x<Y THEN
+5 DBMS_OUTPUT.PUT_LINE (x || ' < ' ||y);
+6 ELSIF x=Y THEN
+7 DBMS_OUTPUT.PUT_LINE (x || ' = ' ||y);
+8 ELSIF x<Y THEN
+9 DBMS_OUTPUT.PUT_LINE (x || ' < ' ||y);
+10 ELSE
+11 DBMS_OUTPUT.PUT_LINE ('Bizzare!!');
+12 END IF ;
+13 END;
+14 /
+20 = 20
+Procédure PL/SQL terminée avec succès.
+PLSQL IF-THEN-ELSIF-THEN…..END IF: Exemple 3
+BASES DE DONNEES Avancées
+===== page 46 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Structuresrépétitives PLSQL
+LOOP - EXIT WHEN - END LOOP
+===== page 47 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+•EXIT force la sortie de la boucle sans conditions.
+•EXIT WHEN permet une sortie de boucle si la condition est vraie.
+•EXIT <<label>> WHEN permet une sortie d'une boucle nommée label si la condition est vraie.
+•EXIT <<label>> force une sortie de boucle nommée label.
+<<label>>
+LOOP
+instruction1; 
+instruction2;
+EXIT [label][WHEN condition1]
+END LOOP label;
+BASES DE DONNEES Avancées
+===== page 48 =====
+Pr.Ennejjai Ecole High Tech 
+PLSQL LOOP - END LOOP : Exemple 1
+SQL> SET SERVEROUTPUT ON; 
+SQL> DECLARE
+2 x integer := 0;
+3 BEGIN
+4 LOOP
+5 x := x + 1;
+6 DBMS_OUTPUT.PUT_LINE (x);
+7 EXIT WHEN x = 10;
+8 END LOOP;
+9 END;
+10 /
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+ProcédurePL/SQL terminée avec succès.
+BASES DE DONNEES Avancées
+===== page 49 =====
+Pr.Ennejjai Ecole High Tech 
+PLSQL LOOP - END LOOP : Exemple 2
+SQL> SET SERVEROUTPUT ON; 
+SQL> DECLARE
+2 x integer := 0; y integer := 0;
+3 BEGIN
+4 LOOP
+5 x := x + 1; y := 0;
+6 <<label1>>
+7 LOOP y := y + 1;
+8 EXIT label1 WHEN y > 5;
+9 DBMS_OUTPUT.PUT_LINE (x || ' X ' ||y || ' = ' || x*y );
+10 END LOOP label1;
+11 EXIT WHEN x = 2;
+12 END LOOP;
+13 END;
+14 /
+1 X 1 = 1
+1 X 2 = 2
+1 X 3 = 3
+1 X 4 = 4
+1 X 5 = 5
+2 X 1 = 2
+2 X 2 = 4
+2 X 3 = 6
+2 X 4 = 8
+2 X 5 = 10
+Procédure PL/SQL terminée avec succès.
+BASES DE DONNEES Avancées
+===== page 50 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Structuresrépétitives PLSQL
+WHILE - LOOP - END LOOP
+===== page 51 =====
+BASES DE DONNEES RELATIONNELLES
+WHILE conditions 
+LOOP
+instruction1; 
+instruction2;
+END LOOP;
+Pr.Ennejjai Ecole High Tech 
+===== page 52 =====
+Pr.Ennejjai Ecole High Tech 
+SQL> SET SERVEROUTPUT ON; 
+SQL> DECLARE
+cpt INTEGER := 0;
+WHILE cpt<10 LOOP
+DBMS_OUTPUT.PUT_LINE ('Valeursuivante de X : ' || cpt);
+cpt:=cpt+1; 
+END LOOP;
+2
+3 BEGIN
+4
+5
+6
+7
+8 END;
+9 /
+Valeur suivante de X : 0
+Valeur suivante de X : 1
+Valeur suivante de X : 2
+Valeur suivante de X : 3
+Valeur suivante de X : 4
+Valeur suivante de X : 5
+Valeur suivante de X : 6
+Valeur suivante de X : 7
+Valeur suivante de X : 8
+Valeursuivante de X : 9
+ProcédurePL/SQL terminée avec succès.
+PLSQL LOOP – WHILE LOOP-END LOOP: Exemple 1
+BASES DE DONNEES Avancées
+===== page 53 =====
+Pr.Ennejjai Ecole High Tech 
+Structuresrépétitives PLSQL
+FOR - IN - LOOP
+BASES DE DONNEES Avancées
+===== page 54 =====
+BASES DE DONNEES RELATIONNELLES
+FOR compteur IN [REVERSE] borne_inf..borne_sup LOOP
+instruction1 ;
+instruction2 ;
+instruction3 ;
+[EXIT WHEN condition]; 
+END LOOP;
+Pr.Ennejjai Ecole High Tech 
+===== page 55 =====
+Pr.Ennejjai Ecole High Tech 
+PLSQL FOR –IN-LOOP: Exemple 1
+BASES DE DONNEES Avancées
+===== page 56 =====
+Pr.Ennejjai Ecole High Tech 
+PLSQL FOR –IN-LOOP: Exemple 2
+BASES DE DONNEES Avancées
+===== page 57 =====
+Pr.Ennejjai Ecole High Tech 
+SQL>
+SQL> SET SERVEROUTPUTON 
+SQL> BEGIN
+2 FOR i IN 1..5 LOOP
+3 DBMS_OUTPUT.PUT_LINE (i);
+4 EXIT WHEN i>3;
+5 END LOOP;
+6 END;
+7 /
+1
+2
+3
+4
+ProcédurePL/SQL terminée avec succès.
+SQL>
+PLSQL FOR –IN-LOOP: Exemple 3
+BASES DE DONNEES Avancées
+===== page 58 =====
+Pr.Ennejjai Ecole High Tech 
+Structures de contrôles PLSQL
+CASE - WHEN - THEN - ELSE - END CASE
+BASES DE DONNEES Avancées
+===== page 59 =====
+2 x integer := 2;
+CASE X
+WHEN 1 THEN DBMS_OUTPUT.PUT_LINE ('Le premier'); 
+WHEN 2 THEN DBMS_OUTPUT.PUT_LINE ('Le deuxième'); 
+WHEN 3 THEN DBMS_OUTPUT.PUT_LINE ('Le troisième');
+ELSE DBMS_OUTPUT.PUT_LINE ('Le dernier'); 
+END CASE;
+3 BEGIN
+4
+5
+6
+7
+8
+9
+10 END;
+11 /
+Le deuxième
+ProcédurePL/SQL terminée avec succès.
+BASES DE DONNEES Avancées
+CASE selecteur
+WHEN expression1 THEN instruction1; 
+WHEN expression2 THEN instruction2;
+…
+WHEN expression3 THEN instruction3; 
+ELSE instruction4;
+END CASE;
+PLSQL CASE -WHEN -ELSE -END CASE: Exemple 1
+SQL> SET SERVEROUTPUT ON;
+SQL> DECLARE
+Pr.Ennejjai Ecole High Tech 
+===== page 60 =====
+CASE
+WHEN x=1 THEN DBMS_OUTPUT.PUT_LINE ('Le premier'); 
+WHEN x=2 THEN DBMS_OUTPUT.PUT_LINE ('Le deuxième');
+WHEN x=3 THEN DBMS_OUTPUT.PUT_LINE ('Le troisième');
+ELSE DBMS_OUTPUT.PUT_LINE ('Le dernier'); 
+END CASE;
+3 BEGIN
+4
+5
+6
+7
+8
+9
+10 END;
+11 /
+Le deuxième
+ProcédurePL/SQL terminée avec succès.
+BASES DE DONNEES Avancées
+CASE selecteur
+WHEN expression1 THEN instruction1; 
+WHEN expression2 THEN instruction2;
+…
+WHEN expression3 THEN instruction3; 
+ELSE instruction4;
+END CASE;
+PLSQL CASE -WHEN -ELSE -END CASE: Exemple 2
+SQL> SET SERVEROUTPUT ON;
+SQL> DECLARE
+2 x integer := 2;
+Pr.Ennejjai Ecole High Tech 
+===== page 61 =====
+BASES DE DONNEES Avancées
+TRAVAUX PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+===== page 62 =====
+BASES DE DONNEES Avancées
+PL/SQL : séance 1
+Objectifs:
+manipuler les variables, 
+les bloc PL/SQL
+et les structures de contrôle
+On considère le schéma de la base de données précédente.
+Sachant que les numéro des clientssont numérotés dans l’ordre (1,2,…):
+Ecrire un bloc PL/SQL
+1. Qui affiche le nom et la ville du client numéro 3;
+2. qui affiche le numéro, le nom et la ville de chaque client;
+3. qui affiche uniquement les client qui habitent rabat
+4. qui vérifie si un client, dont le numéro est saisi au clavier, existe 
+dans la liste des clients.
+5. qui récupère le numéro d’
+un client du clavier et affiche 
+ses informations
+Pr.Ennejjai Ecole High Tech 
+===== page 63 =====
+PL/SQLFOR ORACLE
+TRANSACTIONS& CURSEURS
+Pr.Ennejjai Ecole High Tech 
+===== page 64 =====
+BASES DE DONNEES AVANCEES
+SOMMAIRE GENERAL 
+MOTIVATIONS
+STRUCTURE D’UN BLOC PL/SQL 
+LES VARIABLES
+LES ENREGISTREMENTS
+ASSIGNATION DES VARIABLES ET AFFECTATION 
+STRUCTURES DE CONTRÔLE
+LES COLLECTIONS 
+LES TRANSACTIONS
+INSERT-UPDATE-DELETE DANS UN BLOC PL/SQL 
+GESTION DES ERREURS ET DES EXCEPTIONS 
+LES CURSEURS
+LES PROCEDURES ET LES FOCNTIONS STOCKEES 
+LES PACKAGES
+LES TRIGGERS
+Pr.Ennejjai Ecole High Tech 
+===== page 65 =====
+BASES DE DONNEES RELATIONNELLES
+INSERT,UPDATE,DELETE DANS
+UNE BD
+Pr.Ennejjai Ecole High Tech 
+===== page 66 =====
+BASES DE DONNEES RELATIONNELLES
+TRANSACTION
+Pr.Ennejjai Ecole High Tech 
+===== page 67 =====
+BASES DE DONNEES RELATIONNELLES
+PROBLEME:
+BD BD
+temps
+TRAITEMENT
+T0 T1
+Pr.Ennejjai Ecole High Tech 
+===== page 68 =====
+BASES DE DONNEES RELATIONNELLES
+PROBLEME:
+BD BD
+temps
+TRAITEMENT
+ETAT COHERENT ETAT COHERENT
+T0 T1
+Exemple: Transfert d'argent entre 2 comptes: 
+UPDATE Compte
+SETVal = Val -100
+Where NumCompte=1;
+Pr.Ennejjai Ecole High Tech 
+UNITE SEMANTIQUE
+UPDATE Compte 
+SETVal = Val + 100
+Where NumCompte=2;
+===== page 69 =====
+BASES DE DONNEES RELATIONNELLES
+Transaction: définition
+Une transaction est une séquence d’actions <a11, a12, ..., a1ni>
+Exemple:
+Début de la transaction
+DEBUT TRANSACTION
+INSERT INTO compte_1 (…) VALUES (…); 
+INSERT INTO compte_2 (…) VALUES (…);
+DELETE FROM comptabilité WHERE num=123; 
+UPDATE …….
+FIN TRANSACTION ;
+Fin de la transaction
+Pr.Ennejjai Ecole High Tech 
+===== page 70 =====
+Pr.Ennejjai Ecole High Tech 
+Transaction: Propriétés
+Atomicité 
+Consistance 
+Isolation 
+Durabilité
+===== page 71 =====
+BASES DE DONNEES RELATIONNELLES
+Transaction: Propriétés
+Pr.Ennejjai Ecole High Tech 
+L'ensemble des opérations d'une transaction apparaît comme une seule
+opération atomique
+Soit toutes les opérations sont validées ou toutes annulées (tout ou rien)
+===== page 72 =====
+BASES DE DONNEES RELATIONNELLES
+Transaction: Propriétés
+Pr.Ennejjai Ecole High Tech 
+L'exécution de la transaction fait passer la base de données d'un état
+consistant à un autre état consistant
+BD BD
+temps
+TRANSACTION
+ETAT COHERENT ETAT COHERENT
+T0 T1
+===== page 73 =====
+Pr.Ennejjai Ecole High Tech 
+Transaction: Propriétés
+Isolation
+Chaque transaction est indépendante des autres transactions concurrentes. 
+Sérialisation des transactions.
+Les résultats d'une transaction ne sont visibles aux autres transactions 
+qu'une fois la transaction validée.
+Les concurrences sont parfaitement contrôlées
+===== page 74 =====
+Pr.Ennejjai Ecole High Tech 
+Transaction: Propriétés
+Durabilité
+C'est la persistance des mises à jour d'une transaction validée.
+Les effets d'une transaction validée sont durables et permanents, quelques 
+soient les problèmes logiciels ou matériels, notamment après la fin de la 
+transaction.
+===== page 75 =====
+ORACLEPr.Ennejjai Ecole High Tech PL/SQL
+Transaction: primitives de gestion
+DEBUT_DE_TRANSACTION
+INSERT INTO compte_1 (…) VALUES (…);
+……
+INSERT INTO compte_2 (…) VALUES (…);
+………..
+DELETE FROM comptabilité WHERE num=123;
+…………..
+FIN_DE_TRANSACTION ;
+COMMIT
+BEGIN TRANSACTION 
+SET TRANSACTION 
+OUVERTURE DE 
+SESSION
+ROLBACK, ABORT
+- Validation de la 
+transaction
+- Rend effectives toutes 
+les mises à jour de la 
+transaction
+- Annulation de la 
+transaction
+- Défait toutes les
+mises à jour de la 
+transaction
+===== page 76 =====
+BASES DE DONNEES RELATIONNELLES
+Etat cohérent 
+de la BD
+Etat cohérent 
+de la BD
+COMMIT
+Pr.Ennejjai Ecole High Tech 
+ROLLBACK
+===== page 77 =====
+BASES DE DONNEES RELATIONNELLES
+TRANSACTION 
+SOUS ORACLE
+Pr.Ennejjai Ecole High Tech 
+===== page 78 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Une transaction commence soit à la connexion ou en début de session, soit à la fin d'une 
+transaction précédente annulée ou validée.
+Le début d’une transaction dans Oracle peut être IMPLICITE (pas besoin de SET 
+TRANSACTION ….)
+COMMIT VALIDE entièrement la transaction 
+ROLLBACK ANNULE entièrement la transaction
+Les savepoint sont des points de contrôle utilisés dans les transactions pour annuler partiellement l’une 
+d’elles.
+Il est possible de définir des Savepoint qui sont des points de contrôle utilisés dans une transaction ainsi 
+on a la possibilité de faire des annulations partielles de transaction.
+===== page 79 =====
+SQL>
+SQL>
+SQL> desc trans; 
+Nom NULL ? Type
+----------------------------------------- -------- ----------------------------
+ID
+NOM
+NOT NULL NUMBER(5)
+VARCHAR2(20)
+EXEMPLE 1 : COMMIT et ROOLLBACK
+SQL> create table trans (
+2 id number(5) primary key,
+3 nom varchar2(20)
+4 );
+Table créée.
+Pr.Ennejjai Ecole High Tech 
+===== page 80 =====
+SQL> --transaction implicite dans oracle 
+SQL> insert into trans values (1, ‘Rachid');
+1 ligne créée. 
+SQL>
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+SQL>
+SQL>
+SQL> rollback;
+Annulation (rollback) effectuée.
+SQL>
+SQL> select * from trans;
+aucune ligne sélectionnée
+Pr.Ennejjai Ecole High Tech 
+===== page 81 =====
+SQL>
+SQL> insert into trans values (1, ‘Rachid');
+1 ligne créée. 
+SQL> commit;
+Validation effectuée. 
+SQL>
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+SQL>
+Pr.Ennejjai Ecole High Tech 
+===== page 82 =====
+SQL> set transaction read only;
+Transaction définie. 
+SQL>
+SQL>
+SQL> --test d'insertion
+SQL>
+SQL> insert into trans values (4, ‘Said'); 
+insert into trans values (4, ‘Said')
+*
+ERREUR à la ligne 1 :
+ORA-01456: impossible d'exécuter l'opération insérer/supprimer/modifier dans 
+une transaction READ ONLY
+SQL>
+SQL> update trans set nom=‘Filali’where id=1;
+update trans set nom=‘Filali' where id=1
+*
+ERREUR à la ligne 1 :
+ORA-01456: impossible d'exécuter l'opération insérer/supprimer/modifier dans 
+une transaction READ ONLY
+Pr.Ennejjai Ecole High Tech 
+===== page 83 =====
+SQL> set transaction read write;
+Transaction définie. 
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+SQL> update trans set nom=‘Mohmmed' where id=1; 
+1 ligne mise à jour.
+SQL> commit; 
+Validation effectuée.
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Mohammed
+Pr.Ennejjai Ecole High Tech 
+===== page 84 =====
+EXEMPLE 2 : SAVEPOINT et ROLLBACK TO
+SQL> --test savepoint 
+SQL>
+SQL> select * from trans;
+aucune ligne sélectionnée 
+SQL>
+SQL> insert into trans values (1, ‘Rachid');
+1 ligne créée. 
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+SQL>
+SQL> savepoint P1;
+Savepoint créé.
+Pr.Ennejjai Ecole High Tech 
+===== page 85 =====
+SQL>
+SQL> insert into trans values (2, ‘Said');
+1 ligne créée.
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+SQL>
+SQL> savepoint P2;
+Savepoint créé.
+SQL>
+Pr.Ennejjai Ecole High Tech 
+===== page 86 =====
+SQL>
+SQL> insert into trans values (3, ‘Mohammed');
+1 ligne créée. 
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+3 Mohammed
+SQL>
+SQL> savepoint P3;
+Savepoint créé.
+Pr.Ennejjai Ecole High Tech 
+===== page 87 =====
+SQL>
+SQL> rollback to P3;
+Annulation (rollback) effectuée. 
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+3 Mohammed
+SQL> rollback to P2; 
+Annulation (rollback) effectuée. 
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+Pr.Ennejjai Ecole High Tech 
+===== page 88 =====
+SQL> rollback to P1;
+Annulation (rollback) effectuée.
+SQL>
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+SQL> rollback;
+Annulation (rollback) effectuée.
+SQL> 
+SQL>
+SQL> select * from trans;
+aucune ligne sélectionnée
+Pr.Ennejjai Ecole High Tech 
+===== page 89 =====
+EXEMPLE 3 : SAVEPOINT et ROLLBACK GLOBAL
+SQL> --test savepoint et rollback et commit; 
+SQL> insert into trans values (1, ‘Rachid');
+1 ligne créée.
+SQL> savepoint P1;
+Savepoint créé.
+SQL> insert into trans values (2, ‘Said'); 
+1 ligne créée.
+SQL> savepoint P2; 
+Savepoint créé.
+SQL> select * from trans; 
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+SQL> rollback;
+Annulation (rollback) effectuée.
+SQL> select * from trans;
+aucune ligne sélectionnée
+Pr.Ennejjai Ecole High Tech 
+===== page 90 =====
+EXEMPLE 4 : SAVEPOINT et COMMIT GLOBAL
+SQL> insert into trans values (1, ‘Rachid'); 
+1 ligne créée.
+SQL> savepoint P1; 
+Savepoint créé.
+SQL> insert into trans values (2, ‘Said'); 
+1 ligne créée.
+SQL> savepoint P2; 
+Savepoint créé.
+SQL> insert into trans values (3, ‘Mohammed'); 
+1 ligne créée.
+SQL> commit; 
+Validation effectuée.
+SQL> select * from trans;
+ID NOM
+---------- --------------------
+1 Rachid
+2 Said
+3 Mohammed
+Pr.Ennejjai Ecole High Tech 
+===== page 91 =====
+SYNTHESE
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES RELATIONNELLES
+===== page 92 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+===== page 93 =====
+TRAVAUX PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES RELATIONNELLES
+===== page 94 =====
+Partie 1: Transaction et ordre CREATE TABLE ET DROP TABLE
+Pour réaliser cette première partie du TP vous devez avoir deux sessions différentes ouvertes sur la
+même base (connectez vous avec deux SQLPLUS avec le même compte)
+1. créer la table "transa" comme présenté ci-aprés.
+CREATE TABLE transa (
+ID NUMBER(5) PRIMARY KEY,
+NOM VARCHAR2(20)
+);
+2. Considérons les ordres CREATE et DROP. La création et la suppression d'une table sont-elles 
+transactionnelles ?
+Pour vérifier cela, avec vos deux connexions, tentez de créer la table "transa" dans une transaction, et de 
+vérifier dans l'autre session si vous la voyez .
+3. Que constatez-vous ?
+4. Exécutez la même tentative avec un DROP.
+5. Conclusion ?
+Pr.Ennejjai Ecole High Tech 
+===== page 95 =====
+Partie 2 : atomicité d’une transaction courante
+6. Insérez trois ou quatre lignes dans la table transa et les voir,;
+7. Modifiez une ligne, en supprimer une autre, enfin annuler les mises à jour venant d’être effectuées (en 
+écrivant « ROLLBACK ; »).
+8. Vérifier le contenu de le contenu de la table et sa structure.
+9. Conclusion?
+10. Insérer à nouveau trois ou quatre lignes, les modifier et les détruire partiellement, puis valider (en 
+écrivant « COMMIT ; ») ces mises à jour,
+11. Faites maintenant un ROLLBACK. Que s’est-il passé ?
+12. Maintenant détruire les données de votre table et valider.
+13. Insérer à nouveau dans votre table vide trois ou quatre lignes et clore la transaction par un EXIT .
+14. Reconnectez vous à SQLPLUS. Que s’est-il passé ? Expliquez
+15. Dans votre table, insérez à nouveau deux ou trois lignes dans la table et fermez brutalement votre
+session.
+16. Reconnectez vous à SQLPLUS. Les données saisies ont-elles été préservées ? Expliquez!
+17. Insérer à nouveau deux ou trois lignes dans la table, puis ajouter une nouvelle colonne à la table et 
+essayer d’annuler les dernières insertions puis faites un DESC de la table. Conclusion.
+18. Videz votre table par un delete.
+Pr.Ennejjai Ecole High Tech 
+===== page 96 =====
+Partie 2 : atomicité d’une transaction courante
+19. Insérez trois ou quatre lignes dans la table transa et les voir,;
+20. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+21. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+22. Faites un ROLLBACK puis vérifiez le contenu votre table. Conclusion?
+23. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+24. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+25. Faites un COMMIT puis vérifiez le contenu votre table. Conclusion?
+26. Videz votre table par un delete.
+27. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+28. Insérez deux ou trois lignes puis faites une sauvegarde partielle de la transaction (SAVEPOINT)
+29. Faites une annulation partielle de la transaction (ROLLBACK TO …)
+30. Vérifier le contenu de la table par un SELECT.
+31. Faites un COMMIT. Et vérifiez le contenu de la table. Conclusion?
+Pr.Ennejjai Ecole High Tech 
+Partie 3 : transaction et ordre DDL
+32. Videz votre table par un delete.
+33. Insérez deux ou trois lignes.
+34. Faites un ALTER TABLE (par exemple, modification du schéma logique en général).
+35. Faites un DESC de la table
+36. Vérifiez le contenu de la table. Que constatez-vous? Conclusion??
+===== page 97 =====
+BASES DE DONNEES RELATIONNELLES
+LA SUITE MISE EN 
+ŒUVRE 
+PL/SQL   BD
+Pr.Ennejjai Ecole High Tech 
+===== page 98 =====
+BASES DE DONNEES RELATIONNELLES
+SCHEMA DE LA BASE 
+D’EXEMPLES
+Pr.Ennejjai Ecole High Tech 
+===== page 99 =====
+BASES DE DONNEES RELATIONNELLES
+Schéma logique la BD exemples
+Pr.Ennejjai Ecole High Tech 
+===== page 100 =====
+BASES DE DONNEES RELATIONNELLES
+INSERT
+Pr.Ennejjai Ecole High Tech 
+===== page 101 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+INSERT INTO E_CLIENT (NO, NOM, PRENOM) VALUES(99,‘Filali,‘Said'); 
+COMMIT;
+4
+5
+6 END;
+7 /
+Même syntaxe que SQL
+INSERT INTO NOM_TABLE [(col1, col2, …,coln)] VALUES (val1, val2, …, valn);
+Exemple 1:
+SQL> DECLARE 
+2
+3 BEGIN
+ID 
+NOM_EMP 
+PRE_EMP
+E_CLIENT.NO%TYPE;
+E_CLIENT.NOM%TYPE; 
+E_CLIENT.PRENOM%TYPE;
+BEGIN
+ID:=99; NOM_EMP:=‘Filali’; PRE_EMP:=‘Said’;
+INSERT INTO E_CLIENT (NO, NOM, PRENOM) VALUES(ID,NOM_EMP, PRE_EMP); 
+COMMIT;
+END;
+Procédure PL/SQL terminée avec succès.
+Exemple 2: 
+DECLARE
+===== page 102 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+CREATE SEQUENCE NOM_SEQ INCREMENT BY PAS_INC START WITH VAL_DEPART 
+MAXVALUE VAL_MAX;
+5 COMMIT;
+6 END;
+7 /
+Procédure PL/SQL terminée avec succès.
+Exemple 3
+SQL>
+SQL> CREATE SEQUENCE SEQ_NO_CL INCREMENT BY 1 START WITH 200 MAXVALUE
+99999;
+Séquence créée. 
+SQL>
+SQL> DECLARE
+2
+3 BEGIN
+4 INSERT INTO E_CLIENT (NO, NOM, PRENOM) 
+VALUES(SEQ_NO_CL.NEXTVAL,‘Filali',‘Said');
+===== page 103 =====
+BASES DE DONNEES RELATIONNELLES
+UPDATE
+Pr.Ennejjai Ecole High Tech 
+===== page 104 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+VILLE_AVM
+VILLE_APM
+E_CLIENT.VILLE%TYPE;
+E_CLIENT.VILLE%TYPE;
+SELECT VILLE INTO VILLE_AVM FROM E_CLIENT WHERE NO=1; 
+DBMS_OUTPUT.PUT_LINE ('LA VILLE AVANT MODIFICATION EST : '|| VILLE_AVM );
+UPDATE E_CLIENT
+SET VILLE='tantan'
+WHERE NO=1;
+COMMIT;
+SELECT VILLE INTO VILLE_APM FROM E_CLIENT WHERE NO=1; 
+DBMS_OUTPUT.PUT_LINE ('LA VILLE APRES MODIFICATION EST : '|| VILLE_APM );
+2
+3
+4 BEGIN
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16 END;
+17 /
+LA VILLE AVANT MODIFICATION EST : 
+LA VILLE APRES MODIFICATION EST :
+Rabat 
+tantan
+Procédure PL/SQL terminée avec succès.
+Même syntaxe que SQL: UPDATE NOM_TABLE SET …. WHERE ….
+SQL> DECLARE
+===== page 105 =====
+BASES DE DONNEES RELATIONNELLES
+DELETE
+Pr.Ennejjai Ecole High Tech 
+===== page 106 =====
+SQL>
+SQL> DECLARE
+2 BEGIN
+DELETE E_CLIENT WHERE NO=9;
+COMMIT;
+3
+4
+5
+6 END;
+7 /
+Procédure PL/SQL terminée avec succès.
+SQL>
+BASES DE DONNEES RELATIONNELLES
+Même syntaxe que SQL: DELETE NOM_TABLE WHERE ….
+Pr.Ennejjai Ecole High Tech 
+===== page 107 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRAITEMENT DE PLUSIEURS
+TUPELS
+===== page 108 =====
+Pr.Ennejjai Ecole High Tech 
+2 NOM_EMP VARCHAR2(20);
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=99;
+7 END;
+8 / 
+DECLARE
+*
+uvée
+ERREUR à la ligne 1 :
+ORA-01403: aucune donnée tro
+ORA-06512: à ligne 4
+VARCHAR2(20);
+SQL> DECLARE
+2 NOM_EMP
+3 BEGIN
+4 SELECT NOM INTO NOM_EMP
+5 FROM E_CLIENT
+6 WHERE NO=1 OR NO=2;
+7 END;
+8 /
+DECLARE
+*
+ERREUR à la ligne 1 :
+ORA-01422: l'extraction exacte ramène plus que 
+le nombre de lignes demandé
+ORA-06512: à ligne 4
+Exemple 7:
+SQL> DECLARE
+Exemple 8:
+CURSEUR SOLUTION
+===== page 109 =====
+BASES DE DONNEES RELATIONNELLES
+LES 
+CURSEURS
+Pr.Ennejjai Ecole High Tech 
+===== page 110 =====
+Pr.Ennejjai Ecole High Tech 
+Un curseur est une zone mémoire de taille fixe, utilisée par le moteur SQL pour 
+analyser et interpréter un ordre SQL
+Curseur implicite: dans un ordre SQL et géré par le compilateur PL/SQL
+Un curseur explicite est géré par l'utilisateur pour traiter un ordre Select qui
+ramène plusieurs tuples
+EN TERME D’EXECUTION, LES CURSEURS IMPLICITES SONT PLUS RAPIDES QUE LES 
+CURSEURS EXPLICITES
+Remarque
+===== page 111 =====
+BASES DE DONNEES RELATIONNELLES
+LES CURSEURS IMPLICITES
+Pr.Ennejjai Ecole High Tech 
+===== page 112 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Mémoire du curseur
+===== page 113 =====
+Pr.Ennejjai Ecole High Tech 
+Curseur implicite: Exemple 1:
+SQL> SELECT * FROM E_COMMANDE;
+NO CLIENT_NO DATE_COM DATE_LIV EMPLOYE_NO TOTAL
+1 1 11/11/01 12/11/01 1 50000
+2 1 11/12/01 12/02/02 2 60000
+3 2 10/11/01 12/11/01 1 40500
+4 3 11/11/02 12/11/02 1 50030
+5 1 12/11/03 01/01/04 2 71000
+6 4 15/11/03 19/11/03 3 80100
+7 6 11/11/03 01/01/04 4 410000
+8 6 02/01/04 12/01/04 1 55000
+9 8 10/01/04 15/01/04 5 69000
+10 13 11/01/04 16/01/04 1 150800
+10 ligne(s) sélectionnée(s).
+SQL> DECLARE
+SOMME E_COMMANDE.TOTAL%TYPE;
+SELECT SUM(TOTAL) INTO SOMME FROM E_COMMANDE WHERE CLIENT_NO=1;
+DBMS_OUTPUT.PUT_LINE('lasomme est : '||SOMME);
+2
+3 BEGIN
+4
+5
+6 END;
+7 /
+la somme est : 181000
+Procédure PL/SQL terminée avec succès.
+1 1 11/11/01 12/11/01 1 50000
+2 1 11/12/01 12/02/02 2 60000
+5 1 12/11/03 01/01/04 2 71000
+CURSOR IMPLICITE
+===== page 114 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Curseur implicite: Exemple 2:
+SQL> DECLARE
+NBR_LIGNE_DELETE NUMBER(3);
+DELETE E_COMMANDE WHERE CLIENT_NO=1; 
+NBR_LIGNE_DELETE:=SQL%ROWCOUNT;
+DBMS_OUTPUT.PUT_LINE('Nombre de ligne détruites : '||NBR_LIGNE_DELETE);
+2
+3 BEGIN
+4
+5
+6
+7 END;
+8 /
+Nombre de ligne détruites : 3
+Procédure PL/SQL terminée avec succès.
+===== page 115 =====
+BASES DE DONNEES RELATIONNELLES
+Curseur implicite: Exemple 3:
+SQL> DECLARE
+Pr.Ennejjai Ecole High Tech 
+NBR_LIGNE 
+SOMME
+NUMBER(3):=0; 
+E_COMMANDE.TOTAL%TYPE:=0;
+2
+3
+4 BEGIN
+5
+6
+7
+8
+9
+10
+11
+FOR LIGNE IN (SELECT * FROM E_COMMANDE WHERE CLIENT_NO=1) LOOP 
+DBMS_OUTPUT.PUT_LINE('NUM COMMANDE: '|| LIGNE.NO||' NUM CLIENT: '||LIGNE.CLIENT_NO); 
+SOMME:=SOMME+LIGNE.TOTAL;
+NBR_LIGNE := NBR_LIGNE +1; 
+END LOOP;
+DBMS_OUTPUT.PUT_LINE('LAsomme est : '||SOMME);
+DBMS_OUTPUT.PUT_LINE('Nombre de lignes est : '||NBR_LIGNE);
+12 END;
+13 /
+Exécution :
+NUM COMMANDE: 1 NUM CLIENT: 1
+NUM COMMANDE: 2 NUM CLIENT: 1
+NUM COMMANDE: 5 NUM CLIENT: 1
+LA somme est : 181000 
+Nombre de lignes est : 3
+Procédure PL/SQL terminée avec succès.
+===== page 116 =====
+BASES DE DONNEES RELATIONNELLES
+LES CURSEURS
+EXPLICITES
+Pr.Ennejjai Ecole High Tech 
+===== page 117 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+CURSOR nom_curseur [(parametres) ] IS requête_select;
+OPEN nom_curseur OUVRE LE CURSEUR. Aucune EXCEPTIONsi la requête ne ramène 
+aucune ligne.
+FETCH nom_curseur INTO 
+listes_variables|nom_Record
+Positionnementsur la ligne suivante et chargement des valeurs dans 
+les variablesINTO ou record
+CLOSE nom_curseur Fermeture du curseur
+Nom_curseur%ISOPEN Retourne TRUE sir le curseur est ouvert sinon FALSE
+Nom_curseur%NOTFOUND Retourne FALSE si le dernier FETCH n’a pasrenvoyé de ligne
+Nom_curseur%FOUND Retourne TRUE si le dernier FETCH a renvoyé une ligne
+Nom_curseur%ROWCOUNT Retourne le nombre totale de lignestraitésjusqu'à maintenant
+FONCTIONS ASSOCIEES AU CURSEUR
+===== page 118 =====
+BASES DE DONNEES RELATIONNELLES
+OPEN
+FETCH
+Mémoire du curseur
+Pr.Ennejjai Ecole High Tech 
+===== page 119 =====
+Pr.Ennejjai Ecole High Tech 
+Curseur explicite: Exemple 4:
+SQL> DECLARE
+2 CURSOR CLIENT_RABAT IS
+3 SELECT NO,NOM FROM E_CLIENT
+4 WHERE VILLE='Rabat';
+5
+6 NOMCL E_CLIENT.NOM%TYPE;
+7 NOCL E_CLIENT.NO%TYPE;
+8
+9 BEGIN
+10 OPEN CLIENT_RABAT;
+11
+12 DBMS_OUTPUT.PUT_LINE('Nbr lignes traitées : '|| CLIENT_RABAT%ROWCOUNT);
+13 FETCH CLIENT_RABAT INTO NOCL, NOMCL;
+14 WHILE (CLIENT_RABAT%FOUND) LOOP
+15 DBMS_OUTPUT.PUT_LINE('Client no : '|| NOCL ||' de nom : ' || NOMCL);
+16 DBMS_OUTPUT.PUT_LINE('Nbr lignes traitées : '|| CLIENT_RABAT%ROWCOUNT);
+17 FETCH CLIENT_RABAT INTO NOCL, NOMCL;
+18 END LOOP;
+19
+20 CLOSE CLIENT_RABAT;
+21 END;
+22 /
+Exécution :
+Nbr lignes traitées : 0
+Client no : 1 de nom : Idrissi 
+Nbr lignes traitées : 1
+Client no : 2 de nom : Soufiani
+Nbr lignes traitées : 2
+Client no : 6 de nom : Doukkali
+Nbr lignes traitées : 3
+Client no : 8 de nom : Zahraoui 
+Nbr lignes traitées : 4
+Client no : 11 de nom : Meknassi 
+Nbr lignes traitées : 5
+Procédure PL/SQL terminée avec succès.
+===== page 120 =====
+BASES DE DONNEES RELATIONNELLES
+Curseur explicite: Exemple 5:
+SQL> DECLARE
+2 CURSOR CLIENT_RABAT IS
+3 SELECT NO,NOM FROM E_CLIENT
+4 WHERE VILLE='Rabat';
+5
+6 CL_RB CLIENT_RABAT%ROWTYPE;
+7
+8 BEGIN
+9 OPEN CLIENT_RABAT;
+10
+11 FETCH CLIENT_RABAT INTO CL_RB;
+12 WHILE (CLIENT_RABAT%FOUND) LOOP
+13 DBMS_OUTPUT.PUT_LINE('Client no : '|| CL_RB.NO ||' de nom : ' || CL_RB.NOM);
+14 FETCH CLIENT_RABAT INTO CL_RB;
+15 END LOOP;
+16
+17 CLOSE CLIENT_RABAT;
+18 END;
+19 /
+Exécution :
+Client no : 1 de nom : Idrissi 
+Client no : 2 de nom : Soufiani 
+Client no : 6 de nom : Doukkali 
+Client no : 8 de nom : Zahraoui 
+Client no : 11 de nom : Meknassi
+Procédure PL/SQL terminée avec succès.
+Pr.Ennejjai Ecole High Tech 
+===== page 121 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Curseur explicite: Exemple 6: BOUCLE FOR
+SQL>
+SQL> DECLARE
+2 CURSOR CLIENT_RABAT IS
+3 SELECT NO,NOM FROM E_CLIENT
+4 WHERE VILLE='Rabat';
+5
+6 BEGIN
+7 FOR CL_RB IN CLIENT_RABAT LOOP
+8 DBMS_OUTPUT.PUT_LINE('Client no : '|| CL_RB.NO ||' de nom : ' || CL_RB.NOM);
+9 END LOOP;
+10 END;
+11 /
+Exécution :
+Client no : 1 de nom : Idrissi 
+Client no : 2 de nom : Soufiani 
+Client no : 6 de nom : Doukkali 
+Client no : 8 de nom : Zahraoui 
+Client no : 11 de nom : Meknassi
+Procédure PL/SQL terminée avec succès.
+•PAS DE OPEN: OUVERTUURE IMPLICITE
+•PAS DE CLOSE: FERMETURE IMPLICITE
+•PAS DE FETCH: PARCOURS IMPLICITE
+•PAS DE DECLARARTION DE TYPE DE LA
+VARIABLE DE RETOUR:
+IMPLICITE CURSOR%ROWTYPE
+===== page 122 =====
+BASES DE DONNEES RELATIONNELLES
+Curseur explicite: Exemple 7: PARAMETRE DE CURSOR
+SQL> DECLARE
+2 CURSOR CLIENT_PAR_VILLE ( NOM_VILLE IN E_CLIENT.VILLE%TYPE) IS
+3 SELECT NO,NOM FROM E_CLIENT
+4 WHERE VILLE=NOM_VILLE;
+5
+6 NV E_CLIENT.VILLE%TYPE;
+7
+8 BEGIN
+9 NV:='Rabat';
+10 DBMS_OUTPUT.PUT_LINE('Les clients de '|| NV ||' sont : ');
+11 FOR CL_RV IN CLIENT_PAR_VILLE(NV) LOOP
+12 DBMS_OUTPUT.PUT_LINE('Client no : '|| CL_RV.NO ||' de nom : ' || CL_RV.NOM);
+13 END LOOP;
+14 NV:='Casa';
+15 DBMS_OUTPUT.PUT_LINE('Les clients de '|| NV ||' sont : ');
+16 FOR CL_RV IN CLIENT_PAR_VILLE(NV) LOOP
+17 DBMS_OUTPUT.PUT_LINE('Client no : '|| CL_RV.NO ||' de nom : ' || CL_RV.NOM);
+18 END LOOP;
+19 END;
+20 /
+Exécution :
+Les clients de Rabat sont : 
+Client no : 1 de nom : Idrissi 
+Client no : 2 de nom : Soufiani 
+Client no : 6 de nom : Doukkali
+Pr.Ennejjai Ecole High Tech 
+Client no : 8 de nom : Zahraoui 
+Client no : 11 de nom : Meknassi 
+Les clients de Casa sont :
+Client no : 3 de nom : Miliani 
+Client no : 4 de nom : Zamouri 
+Client no : 7 de nom : Idrissi
+Procédure PL/SQL terminée avec succès.
+===== page 123 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Curseur explicite: Exemple 7_1: PARAMETRE DE CURSOR
+SQL>
+SQL> DECLARE
+2 CURSOR COMMANDE_DATE_LIV ( DTD IN DATE, DTF IN DATE) IS
+3 SELECT NO,DATE_COMMANDE, DATE_LIVRAISON FROM E_COMMANDE
+4 WHERE DATE_LIVRAISON BETWEEN DTD AND DTF;
+5
+6 BEGIN
+7 DBMS_OUTPUT.PUT_LINE('Les commandes à livrer entre 01/01/04 et le 15/01/04 sont :');
+8 FOR COM IN COMMANDE_DATE_LIV('01/01/04','15/01/04') LOOP
+9 DBMS_OUTPUT.PUT_LINE('Commande no : '||COM.NO|| ' à livrer entre 
+'||COM.DATE_COMMANDE ||' et ' || COM.DATE_LIVRAISON);
+10 END LOOP;
+11 END;
+12 /
+Exécution :
+Les commandes à livrer entre 01/01/04 et le 15/01/04 sont : 
+Commande no : 5 à livrer entre 12/11/03 et 01/01/04 
+Commande no : 7 à livrer entre 11/11/03 et 01/01/04 
+Commande no : 8 à livrer entre 02/01/04 et 12/01/04 
+Commande no : 9 à livrer entre 10/01/04 et 15/01/04
+Procédure PL/SQL terminée avec succès.
+===== page 124 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+LES 
+CURSEURS EXPLICITES
+Et
+LA MISE A JOUR DE LA BASE 
+(UPDATE, DELETE)
+===== page 125 =====
+BASES DE DONNEES RELATIONNELLES
+CURSOR nom_curseur [(parametres) ] [RETURN ROWTYPE] IS requête_select 
+FOR UPDATE;
+OBJECTIF:
+Verrouiller les tuples du curseur à MODIFIER ou à SUPPRIMER dans la table
+•PAS DE DISTINCT DANS LA REQUETE DU CURSEUR
+•PAS DE GROUP BY DANS LA REQUETE DU CURSEUR
+•PAS DE UNION, INTERSECT ou MINUS DANS LA REQUETE DU CURSEUR
+•PAS DE FONCTION D’AGREGATION DANS LA REQUETE DU CURSEUR
+CONDITION:
+PRECAUTION:
+Pr.Ennejjai Ecole High Tech 
+UN COMMIT A LA FIN, SINON LES MODIFICATION ET LES SUPPRESSION 
+SERONT ANNULEES
+===== page 126 =====
+Pr.Ennejjai Ecole High Tech 
+Curseur explicite: Exemple 8: CURSOR…FOR UPDATE
+SQL> DECLARE
+2 CURSOR CLIENT_RABAT IS
+3 SELECT NO,NOM, VILLE FROM E_CLIENT
+4 WHERE VILLE='Rabat'
+5 FOR UPDATE;
+6
+7 NC_TANTAN NUMBER(3);
+8 BEGIN
+9 DBMS_OUTPUT.PUT_LINE('Les clients avant modification: ');
+10 FOR CLR IN CLIENT_RABAT LOOP
+11 DBMS_OUTPUT.PUT_LINE('Client no : '|| CLR.NO ||' de nom : ' || CLR.NOM || ' et de ville : '|| CLR.VILLE);
+12 END LOOP;
+13
+14 SELECT COUNT(*) INTO NC_TANTAN FROM E_CLIENT WHERE VILLE='TANTAN';
+15 DBMS_OUTPUT.PUT_LINE('Les clients habitant TANTAN sont en nombre : '|| NC_TANTAN);
+16 --modification de la ville Rabat à TANTAN 
+17
+18 FOR CLR IN CLIENT_RABAT LOOP
+19 UPDATE E_CLIENT SET VILLE='TANTAN' WHERE CURRENT OF CLIENT_RABAT;
+20 END LOOP;
+21
+22 COMMIT;
+23
+24 DBMS_OUTPUT.PUT_LINE('Les clients APRES modification : ');
+25 FOR CLR IN (SELECT NO, NOM, VILLE FROM E_CLIENT WHERE VILLE='TANTAN') LOOP
+26 DBMS_OUTPUT.PUT_LINE('Client no : '|| CLR.NO ||' de nom : ' || CLR.NOM || ' et de ville : '|| CLR.VILLE);
+27 END LOOP;
+28 END;
+29 /
+Exécution :
+Les clients avant modification :
+Client no : 1 de nom : Idrissi et de ville : Rabat 
+Client no : 2 de nom : Soufiani et de ville : Rabat 
+Client no : 6 de nom : Doukkali et de ville : Rabat
+Client no : 8 de nom : Zahraoui et de ville : Rabat 
+Client no : 11 de nom : Meknassi et de ville : Rabat 
+Les clients habitant TANTAN sont en nombre : 0 
+Les clients APRES modification :
+Client no : 1 de nom : Idrissi et de ville : TANTAN 
+Client no : 2 de nom : Soufiani et de ville : TANTAN 
+Client no : 6 de nom : Doukkali et de ville : TANTAN 
+Client no : 8 de nom : Zahraoui et de ville : TANTAN 
+Client no : 11 de nom : Meknassi et de ville : TANTAN
+Procédure PL/SQL terminée avec succès.
+===== page 127 =====
+Pr.Ennejjai Ecole High Tech 
+Travaux pratiques
+Question 1:
+Créer une table E_Augmentation comprenant les champs suivants :
+No Number(7),Augmentation Number(11,2), Date_Augmentation Date, Emp_No Number(7)
+Question 2: (Curseur, Instructions OPEN, FETCH, CLOSE, %FOUND)
+Ecrire un programme permettant :
+•la mise à jour du salaire de tous les employés de la table E_Employe selon les conditions
+suivantes:
+si son année d’entrée dans la société est 1995, augmenter le salaire de 50%.
+si son année d’entrée dans la société est 1996, augmenter le salaire de 25%.
+si son année d’entrée dans la société est 1997, augmenter le salaire de 10%.
+•l’insertion des modifications dans la table E_Augmentation des informations suivantes:
+le montant d’augmentation, la date d’augmentation, le numéro de l’employé, ainsi que le
+champ No qui sert d’identifiant de ligne pour la table.
+===== page 128 =====
+BASES DE DONNEES RELATIONNELLES
+Question 3: (Utilisation d’un curseur avec la boucle FOR…LOOP)
+Créer une table E_Resultat :
+E_Resultat (No Number(2), LB_Resultat Varchar2(60), VL_Resultat Number(11,2))
+Ecrire un programme permettant de faire le total des commandes gérées par chaque 
+employé.
+Pour les employés qui ont géré des commandes, faire les insertions dans la table 
+E_Resultat selon le schéma suivant :
+-No --> <<No-programme>>
+-LB_Resultat --> <<Nom_Employé>> totalise
+-VL_Resultat --> <<Total des commandes gérées>>
+Pr.Ennejjai Ecole High Tech 
+===== page 129 =====
+BASES DE DONNEES RELATIONNELLES
+Question 4 :
+Réaliser un programme PL/SQL pour effectuer les tâches suivantes :
+- Utiliser un curseur pour parcourir la table E_Employe.
+- Afficher les employés qui ont un salaire supérieur à la moyenne des salaires.
+- Afficher le nombre total d'employés dans l'entreprise.
+- Afficher le salaire le plus élevé parmi les employés.
+Question 5 :
+Ecrire un programme PL/SQL qui lit une année et affiche les noms et les prénoms de
+tous les clients ayant passé des commandes en cette année avec le montant total des
+commandes de chaque client. Le programme doit également afficher les clients n’ayant
+pas passé de commandes en ladite année.
+Question 6 :
+Ecrire un programme PL/SQL qui affiche les services avec le chiffre d’affaires réalisé par
+chaque services en 2022.
+Pr.Ennejjai Ecole High Tech 
+===== page 130 =====
+BASES DE DONNEES RELATIONNELLES
+Question 7 :
+Créer un programme PL/SQL pour effectuer les tâches suivantes :
+- Utiliser un curseur pour parcourir la table E_Stock et afficher les produits dont la
+quantité en stock est inférieure à un seuil minimum (seuil de sécurité).
+- Pour chaque produit, générer un rapport indiquant le nom du produit, la quantité 
+actuelle en stock et la quantité minimale requise.
+Question 8 :
+Créer un programme PL/SQL pour effectuer les tâches suivantes :
+- Utiliser un curseur explicite pour parcourir la table E_Commande.
+- Pour chaque commande, calculer le montant total de la commande.
+- Mettre à jour la table E_Commande en ajoutant le montant total calculé pour chaque
+commande.
+Pr.Ennejjai Ecole High Tech 
+===== page 131 =====
+BASES DE DONNEES RELATIONNELLES
+Question 9: (Utilisation d’un curseur paramétré)
+Ecrire un programme qui insère dans la table E_Resultat le nom de l’employé et son 
+salaire pour les employés dont le salaire vérifie les conditions suivantes :
+•Si le salaire >3500, insérer dans la table E_Resultat les données suivantes :
+-No --> <<No-programme>>
+-LB_Resultat --> <<Variable_Nom_Employé>> a un salaire > 3500
+-VL_Resultat --> <<Variable_Salaire_Employé>>
+•Si le salaire >4500, insérer dans la table E_Resultat les données suivantes :
+-No --> <<No-programme>>
+-LB_Resultat --> <<Variable_Nom_Employé>> a un salaire > 4500
+-VL_Resultat --> <<Variable_Salaire_Employé>>
+Pr.Ennejjai Ecole High Tech 
+===== page 132 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Question 10 (Curseur et clause CURRENT OF)
+Ecrire un programme permettant :
+•d’abaisser de 30% le prix conseillé des produits qui ne figurent sur aucune des
+commandes.
+•Insérer dans la table E_Resultat les produits concernés par la réduction :
+-No --> <<No-programme>>
+-LB_Resultat --> <<Variable_Numéro_Produit>> - <<Nom_Produit>> baisse de
+30%
+-VL_Resultat --> <<Variable_Prix_Conseillé_avant_de_30%>>
+===== page 133 =====
+PL/SQL FOR ORACLE
+Pr.Ennejjai Ecole High Tech 
+La gestion des exceptions, 
+les fonctions et les procédures,
+les packages
+===== page 134 =====
+BASES DE DONNEES RELATIONNELLES
+SOMMAIRE GENERAL 
+MOTIVATIONS
+STRUCTURE D’UN BLOC PL/SQL 
+LES VARIABLES
+LES ENREGISTREMENTS
+ASSIGNATION DES VARIABLES ET AFFECTATION 
+STRUCTURES DE CONTRÔLE
+LES COLLECTIONS 
+LES TRANSACTIONS
+INSERT-UPDATE-DELETE DANS UN BLOC PL/SQL 
+GESTION DES ERREURS ET DES EXCEPTIONS 
+LES CURSEURS
+LES PROCEDURES ET LES FOCNTIONS STOCKEES 
+LES PACKAGES
+LES TRIGGERS
+Pr.Ennejjai Ecole High Tech 126
+===== page 135 =====
+BASES DE DONNEES RELATIONNELLES
+GESTION DES EXCEPTIONS
+Pr.Ennejjai Ecole High Tech 
+===== page 136 =====
+Pr.Ennejjai Ecole High Tech 
+===== page 137 =====
+BASES DE DONNEES RELATIONNELLES
+CODES EXCEPTIONS
+INTERNES
+Pr.Ennejjai Ecole High Tech 
+Coded’erreur SQLCODE Erreur
++1403 NO_DATA_FOUND
+-1 DUP_VAL_ON_INDEX
+-6502 VALUE_ERROR
+-1001 INVALID CURSOR
+-1722 INVALID NUMBER
+-6501 PROGRAM ERROR
+-1017 LOGIN DENIED
+-1422 TOO_MANY_ROWS
+-1476 ZERO_DIVIDE
+===== page 138 =====
+Pr.Ennejjai Ecole High Tech 
+Fonctions PL/SQL pur la gestion d’erreurs
+SQLCODE : Code de la dernière exception levée 
+SQLE’RR : message d erreur correspondant
+Exceptions externes
+Déclaration 
+DECLARE
+:
+Nom_exception EXCEPTION
+Lever une exception : 
+RAISE Nom_exception ;
+Arrête l’exécution normale du bloc PL/SQL et transfère 
+le contrôle au gestionnaire de l’exception
+===== page 139 =====
+BASES DE DONNEES RELATIONNELLES
+TRAITEMENT DES
+EXCEPTIONS :
+Pr.Ennejjai Ecole High Tech 
+DECLARE
+…
+BEGIN
+…
+EXCEPTION
+WHEN Nom_exception1 THEN
+-Instructions1
+WHEN Nom_exception2 OR Nom_exception3 THEN 
+Instructions2
+WHEN …
+WHEN OTHERS THEN
+Gérer les autres erreurs
+END;
+===== page 140 =====
+TRAVAUX 
+PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES RELATIONNELLES
+GESTION DES EXCEPTIONS
+===== page 141 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+Exercice 1 :
+Ecrire un programme PL/SQL permettant de :
+- lire un numéro de client
+- rechercher le nom du client
+- calculer le rapport (rapport = Mt_Commandes/Mt_Client) où Mt_Commandes est
+le montant total des commandes et Mt_Client est le montant total des commandes
+du client.
+Insérer dans la table E_Resultat :
+NO ----> <<no_programme>>
+LB_Resultat ----> Rapport des commandes du client <<variable_nom_client>> 
+VL_Resultat -----> <<variable_rapport>>
+gérer les possibilités suivantes(exceptions) :
+- Numéro du client erroné
+- Montant total des commandes du client (Mt_Client) = 0
+===== page 142 =====
+BASES DE DONNEES RELATIONNELLES
+PROCEDURES ET 
+FONCTIONS STOCKEES 
+ET
+PACKAGE
+Pr.Ennejjai Ecole High Tech 
+===== page 143 =====
+Pr.Ennejjai Ecole High Tech 
+Une procédure est un ensemble de code PL/SQL nommé, défini par l'utilisateur et stocké 
+dans la BDD
+Une fonction est identique à une procédure à la différence qu'elle retourne une valeur
+Un paquetage est le regroupement de plusieurs procédures et fonctions dans un objet 
+distinct
+Le code relatif aux règles de gestion est centralisé.
+Partage du code entre plusieurs applications
+Amélioration des performances, car le code stocké est pré-compilé
+Accessibilité des procédures stockées par Sql*Plus, Forms, Reports, Pro*C, Pro*Cobol, etc.
+Définitions:
+Avantages :
+===== page 144 =====
+BASES DE DONNEES RELATIONNELLES
+LES PROCEDURES
+Pr.Ennejjai Ecole High Tech 
+===== page 145 =====
+Pr.Ennejjai Ecole High Tech 
+Privilèges système nécessaires:
+Créer un objet procédural dans votre propre schéma :
+Créer un objet procédural dans n’importe quel schéma
+GRANT CREATE PROCEDURE TO USER;
+GRANT CREATE ANY PROCEDURE TO USER;
+Autoriser un autre schéma à exécuter une procédure de votre schéma, vous devez lui octroyer le privilège
+EXECUTE
+GRANT EXECUTE ON MA_PROCEDURE TO AUTRE_SCHEMA;
+===== page 146 =====
+Pr.Ennejjai Ecole High Tech 
+CREATE [OR REPLACE] PROCEDURE NOM_PROC [(PARAMETRES)] 
+[AUTHID [CURRENT USER | DEFINIR]]
+[IS | AS] 
+BLOC/PLSQL
+Syntaxe :
+CREATE indique que l'on veut créer une procédure stockée dans la base
+OR REPLACE facultative. Permet d'écraser une procédure existante portant le même
+nom
+nom procédure le nom donné par l'utilisateur à la procédure
+AUTHID indique sur quel schéma la procédure s'applique
+CURRENT_USER Indique que la procédure utilise les objets du schéma de l'utilisateur qui 
+appelle la procédure
+DEFINER(défaut) Indique que la procédure utilise les objets du schéma de création de la
+procédure
+PAR DEFAUT: le schéma et les objets utilisés par la procédure sont ceux de son schéma de création
+===== page 147 =====
+Pr.Ennejjai Ecole High Tech 
+Paramètres d’une procédure
+NOM_PARAM [IN|OUT NOCOPY |IN OUT NOCOPY] TYPE_PARAM [[:=|DEFAULT] EXPRESSION ]
+nom paramètre est le nom donné par l'utilisateur au paramètre transmis
+IN passage de paramètre en mode VALEUR. PAS D’AFFECTATION DANS LA PROCEDURE
+OUT passage de paramètre en mode ADRESSE
+IN OUT indique que le paramètre est transmis par le programme appelant et renseigné par la procédure
+NOCOPY comme IN OUT sans copie de l’objet dans la mémoire locale de la procédure appelée.
+A utiliser pour les grand objets (LOB, TABLE, GRAND RECORD, etc.)
+TYPE_PARAM Le type SQL ou PL/SQL du paramètre
+:= Symbole d'assignation d'une valeur par défaut
+DEFAULT identique à := la valeur par défaut de l’argument
+EXPRESSION La valeur par défaut du paramètre
+===== page 148 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 1: MODE DE PASSAGE DE PARAMETRES
+SQL> CREATE OR REPLACE PROCEDURE TESTS_PARAMS
+(V1 IN NUMBER, V2 OUT NUMBER, V3 IN OUT NUMBER, V4 IN OUT NOCOPY NUMBER)
+DBMS_OUTPUT.PUT_LINE('DEBUT TESTS_PARAMS');
+--V1:=10; RETOURNE UNE ERREUR PAS D'AFFECTATION D'UN ARGUMENT IN
+DBMS_OUTPUT.PUT_LINE('TESTS_PARAMS, valeur de V1 : ' || V1); 
+V2:=20;
+DBMS_OUTPUT.PUT_LINE('TESTS_PARAMS, valeur de V2 : ' || V2); 
+V3:=30;
+DBMS_OUTPUT.PUT_LINE('TESTS_PARAMS, valeur de V3 : ' || V3);
+V4:=40;
+DBMS_OUTPUT.PUT_LINE('TESTS_PARAMS, valeur de V4 : ' || V4); 
+DBMS_OUTPUT.PUT_LINE('FIN TESTS_PARAMS');
+2
+3 IS
+4 BEGIN
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15 END;
+16 /
+Procédure créée.
+===== page 149 =====
+Pr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 1: MODE DE PASSAGE DE PARAMETRES
+SQL>
+SQL> DECLARE
+T1 NUMBER:=100;
+T2 NUMBER:=100;
+T3 NUMBER:=100;
+T4 NUMBER:=100;
+2
+3
+4
+5
+6 BEGIN
+DBMS_OUTPUT.PUT_LINE('DEBUT BLOC PL/SQL');
+TESTS_PARAMS(T1,T2,T3,T4);
+DBMS_OUTPUT.PUT_LINE('DEBUT BLOC PL/SQL, valeur de T1 : ' || T1);
+DBMS_OUTPUT.PUT_LINE('DEBUT BLOC PL/SQL, valeur de T2 : ' || T2);
+DBMS_OUTPUT.PUT_LINE('DEBUT BLOC PL/SQL, valeur de T3 : ' || T3);
+DBMS_OUTPUT.PUT_LINE('DEBUT BLOC PL/SQL, valeur de T4 : ' || T4);
+DBMS_OUTPUT.PUT_LINE('FIN BLOC PL/SQL');
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16 END;
+17 /
+DEBUT BLOC PL/SQL 
+DEBUT TESTS_PARAMS
+TESTS_PARAMS, valeur de V1 : 100
+TESTS_PARAMS, valeur de V2 : 20
+TESTS_PARAMS, valeur de V3 : 30
+TESTS_PARAMS, valeur de V4 : 40
+FIN TESTS_PARAMS
+DEBUT BLOC PL/SQL, valeur de T1 : 100 
+DEBUT BLOC PL/SQL, valeur de T2 : 20 
+DEBUT BLOC PL/SQL, valeur de T3 : 30 
+DEBUT BLOC PL/SQL, valeur de T4 : 40 
+FIN BLOC PL/SQL
+===== page 150 =====
+Pr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 3: APPEL DANS UN BLOC PL/SQL OU UNE AUTRE PROCEDURE
+SQL> CREATE OR REPLACE PROCEDURE TOTAL_CLIENT
+(NCL IN NUMBER, NOMBCOM OUT NUMBER, TOTALCL OUT NUMBER)
+SELECT COUNT(*), SUM(TOTAL) INTO NOMBCOM, TOTALCL 
+FROM E_COMMANDE
+2
+3 IS
+4 BEGIN
+5
+6
+7 WHERE CLIENT_NO=NCL;
+8 END TOTAL_CLIENT;
+9 /
+Procédure créée. 
+SQL> DECLARE
+2
+3
+NCL NUMBER:=1; 
+NCOM NUMBER;
+TOTAL NUMBER;
+TOTAL_CLIENT(1,NCOM,TOTAL); 
+DBMS_OUTPUT.PUT_LINE('CLIENT NUMERO : ' || NCL); 
+DBMS_OUTPUT.PUT_LINE('NOMBRE DE COMMANDE: ' || NCOM); 
+DBMS_OUTPUT.PUT_LINE('TOTAL DES COMMANDES: ' || TOTAL);
+4
+5 BEGIN
+6
+7
+8
+9
+10 END;
+11 /
+CLIENT NUMERO : 1 
+NOMBRE DE COMMANDE: 2
+TOTAL DES COMMANDES: 2300
+Procédure PL/SQL terminée avec succès.
+SQL>
+===== page 151 =====
+BASES DE DONNEES
+RELATIONNELLES
+ORACLEPr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 2: APPEL DANS SQL*PLUS POUR LES TESTS
+SQL> CREATE OR REPLACE PROCEDURE TOTAL_CLIENT
+2 (NCL IN NUMBER, NOMBCOM OUT NUMBER, TOTALCL OUT NUMBER)
+3 IS
+4 BEGIN
+5
+6
+7
+SELECT COUNT(*), SUM(TOTAL) INTO NOMBCOM, TOTALCL 
+FROM E_COMMANDE
+WHERE CLIENT_NO=NCL;
+8 END TOTAL_CLIENT;
+9 /
+Procédure créée.
+===== page 152 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 3: APPEL DANS SQL*PLUS POUR LES TESTS
+SQL> --déclaration des arguments dans SQL*PLUS
+NCOM NUMBER; 
+TOTAL NUMBER;
+SQL> VARIABLE
+SQL> VARIABLE
+SQL>
+SQL> --exécution de la procédure
+SQL> EXECUTE TOTAL_CLIENT(1,:NCOM,:TOTAL);
+Procédure PL/SQL terminée avec succès. 
+SQL>
+SQL> --AFFICHAGE DES VALEURS DES ARGUMENTS
+SQL> PRINT NCOM;
+NCOM
+----------
+2
+SQL> PRINT TOTAL;
+TOTAL
+-------
+2300
+SQL>
+===== page 153 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PROCEDURE: Exemple 4: APPEL DANS SQL*PLUS POUR LES TESTS
+SQL> --declarartion des arguments dans SQL*PLUS
+NCOM NUMBER;
+TOTAL NUMBER;
+SQL> VARIABLE
+SQL> VARIABLE
+SQL>
+SQL> --exécution de la procédure
+SQL> EXECUTE TOTAL_CLIENT(1,TOTALCL=>:TOTAL, NOMBCOM=>:NCOM);
+Procédure PL/SQL terminée avec succès.
+SQL> --AFFICHAGE DES VALEURS DES ARGUMENTS 
+SQL> PRINT NCOM;
+NCOM
+----------
+2
+SQL> PRINT TOTAL;
+TOTAL
+-------
+2300
+CREATE OR REPLACE PROCEDURE TOTAL_CLIENT 
+(NCL IN NUMBER, NOMBCOM OUT NUMBER, 
+TOTALCL OUT NUMBER)
+IS …
+Pour un appel avec les arguments nommés 
+ARG_FORMEL=>ARG_EFFECTIF
+L’ordre des arguments dans ce cas n’est pas important
+MEME CHOSE POUR UN APPEL DANS BLOC PL/SQL OU UNE 
+AUTRE POCEDURE OU FONCTION
+===== page 154 =====
+BASES DE DONNEES RELATIONNELLES
+LES FONCTIONS
+Pr.Ennejjai Ecole High Tech 
+===== page 155 =====
+Pr.Ennejjai Ecole High Tech 
+CREATE [OR REPLACE] FUNCTION NOM_FCT [(PARAMETRES)] RETURN TYPE_RETOUR_FCT 
+[AUTHID [CURRENT USER | DEFINIR]]
+[IS | AS] 
+BEGIN
+RETURN RESULTAT;
+END [NOM_FCT];
+/
+Syntaxe :
+RETURN TYPE_RETOUR_FCT indique le type de résultat d’une fonction
+Le reste est identique que pour une procédure
+PAR DEFAUT: le schéma et les objets utilisés par la fonction sont ceux de son schéma de création
+===== page 156 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+FONCTION: Exemple 5:
+SQL>
+SQL> CREATE OR REPLACE FUNCTION TOTALCLIENT
+2 (NCL IN NUMBER)
+3
+4 RETURN NUMBER
+5
+6 IS
+TOT NUMBER:=0;
+SELECT SUM(TOTAL) INTO TOT 
+FROM E_COMMANDE
+WHERE CLIENT_NO=NCL;
+RETURN TOT;
+7
+8 BEGIN
+9
+10
+11
+12
+13
+14
+15 END TOTALCLIENT;
+16 /
+Fonction créée.
+===== page 157 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+FONCTION: Exemple 6: L’APPEL D’UNE FONCTION
+SQL> CREATE OR REPLACE FUNCTION TOTALCLIENT
+(NCL IN NUMBER) RETURN NUMBER
+TOT NUMBER:=0;
+2
+3 IS
+4
+5 BEGIN
+6
+7
+8
+9
+SELECT SUM(TOTAL) INTO TOT
+FROM E_COMMANDE 
+WHERE CLIENT_NO=NCL; 
+RETURN TOT;
+10 END TOTALCLIENT;
+11 /
+Fonction créée. 
+SQL> DECLARE
+SOM NUMBER;
+SOM:=TOTALCLIENT (1);
+DBMS_OUTPUT.PUT_LINE('LASOMME EST : '|| SOM);
+2
+3 BEGIN
+4
+5
+6 END;
+7 /
+LA SOMME EST : 2300
+Procédure PL/SQL terminée avec succès.
+===== page 158 =====
+BASES DE DONNEES RELATIONNELLES
+FONCTION: Exemple 7: L’APPEL D’UNE FONCTION DANS SQL*PLUS
+SQL>
+SQL> --déclarartion de variable
+SQL> VARIABLETOTAL NUMBER; 
+SQL>
+SQL> --Exécution de la fonction
+SQL> EXECUTE :TOTAL:=TOTALCLIENT(1);
+Procédure PL/SQL terminée avec succès. 
+SQL>
+SQL> --Affichage du résultat retourné
+SQL> PRINT TOTAL
+TOTAL
+-------
+2300
+SQL>
+Pr.Ennejjai Ecole High Tech 
+===== page 159 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+FONCTION: Exemple 7: L’APPEL D’UNE FONCTION DANS UNE REQUETE
+SQL> SELECT DISTINCT(CLIENT_NO), TOTALCLIENT(CLIENT_NO)
+2 FROM E_COMMANDE;
+CLIENT_NO TOTALCLIENT(CLIENT_NO)
+---------- ----------------------
+7 ligne(s) sélectionnée(s).
+4 80100
+1 2300 SQL>
+2 0 SQL>
+3 50030 SQL> INSERT INTO E_COMMANDE VALUES (
+6 0 2 1111,
+13 150800 3 1,
+8 0 4 '12/12/2012',
+5 '23/12/2012',
+6 1,
+7 TOTALCLIENT(4)
+8 );
+1 ligne créée.
+UTILISATION: PROJECTION, WHERE, HAVING, ORDER BY, GROUP BY, VALUES, UPDATE SET
+RESTRICTION: CHECK, TYPE PL/SQL, UPDATE, INSERT, DELETE, ARGUMENT OUT ou IN OUT
+===== page 160 =====
+Pr.Ennejjai Ecole High Tech 
+Recompilation d’une procédure ou d’une fonction
+ALTER PROCEDURE nom_procédure COMPILE; 
+ALTER FUNCTION nom_fonction COMPILE;
+Suppression d’une procédure ou d’une fonction
+DROP PROCEDURE nom_procédure ;
+DROP FUNCTION nom_fonction ;
+===== page 161 =====
+BASES DE DONNEES RELATIONNELLES
+LES PACKAGES
+Pr.Ennejjai Ecole High Tech 
+===== page 162 =====
+BASES DE DONNEES RELATIONNELLES
+Un PACKAGE est une ensemble de: 
+VARIABLES,
+PROCEDURES,
+Et FONCTIONS.
+Définitions:
+Avantages: 
+Maintenance
+Partage 
+Modularité 
+Extensibilité 
+Réutilisabilité
+Pr.Ennejjai Ecole High Tech 
+===== page 163 =====
+Pr.Ennejjai Ecole High Tech 
+Serveur Oracle
+SPECIFICATION
+LE CORPS
+SPECIFICA
+TION
+LE CORPS
+APPLICATION
+TOUS LES 
+LANGAGES 
+INTERFACES 
+AVEC ORACLE
+===== page 164 =====
+Pr.Ennejjai Ecole High Tech 
+SPECIFICATION
+LE CORPS
+CREATE PACKAGE nom_package
+AS
+END [nom_package];
+PROCEDURE P1 (….); 
+FUNCTION F1(…) RETURN …..; 
+VARIABLES
+EXCEPTIONS
+CREATE PACKAGE BODY
+nom_package
+AS
+………………………………… 
+END [nom_package];
+PROCEDURE P1 (….) IS 
+BEGIN
+………
+END P1;
+FUNCTION F1(…) RETURN …..IS 
+BEGIN
+………
+END F1;
+===== page 165 =====
+BASES DE DONNEES RELATIONNELLES
+COMPILATION:
+SQL> -- comme pour un bloc PL/SQL
+SQL> START nom_fichier_contenant_le_package 
+SQL>@ nom_fichier_contenant_le_package 
+RECOMPILATION:
+SQL> ALTER PACKAGE nom_package COMPILE BODY;
+SQL> ALTER PACKAGE nom_package COMPILE PACKAGE; 
+OU
+CREATE OR REPLACE PACKAGE …. 
+CREATE OR REPLACE PACKAGE BODY
+DESTRUCTION:
+SQL> DROP PACKAGE BODY nom_package;
+SQL> DROP PACKAGE nom_package;
+Pr.Ennejjai Ecole High Tech 
+===== page 166 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PACKAGE: Exemple 1:
+SQL> CREATE OR REPLACE PACKAGE GEST_EMPAS
+2
+3
+PROCEDURE EMP_LE_PLUS_PAYE(N OUT E_EMPLOYE.NOM%TYPE, S OUT
+E_EMPLOYE.SALAIRE%TYPE);
+FUNCTION MASSE_SALAIRE RETURN NUMBER;
+4 END GEST_EMP;
+5 /
+Package créé. 
+SQL>
+===== page 167 =====
+Pr.Ennejjai Ecole High Tech 
+PACKAGE: Exemple 1 suite:
+SQL> CREATE OR REPLACE PACKAGE BODY GEST_EMPAS 
+2
+3 PROCEDURE EMP_LE_PLUS_PAYE(N OUT E_EMPLOYE.NOM%TYPE, S OUT 
+E_EMPLOYE.SALAIRE%TYPE)
+IS
+BEGIN
+SELECT E.NOM, E.SALAIRE INTO N, S 
+FROM E_EMPLOYE E
+WHERE E.SALAIRE >= ALL (SELECT SALAIRE FROM E_EMPLOYE); 
+END EMP_LE_PLUS_PAYE;
+FUNCTION MASSE_SALAIRE RETURN NUMBER
+IS
+MAS NUMBER:=0;
+BEGIN
+SELECT SUM(SALAIRE) INTO MAS 
+FROM E_EMPLOYE;
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+RETURN MAS; 
+END MASSE_SALAIRE;
+20 END GEST_EMP;
+21 /
+Corps de package créé.
+===== page 168 =====
+BASES DE DONNEES RELATIONNELLES
+PACKAGE: Exemple 1 suite: APPEL 
+SQL> --utilisation du package
+SQL> DECLARE
+Pr.Ennejjai Ecole High Tech 
+SAL E_EMPLOYE.SALAIRE%TYPE:=0; 
+NOM E_EMPLOYE.NOM%TYPE:=''; 
+MAS NUMBER:=0;
+GEST_EMP.EMP_LE_PLUS_PAYE(NOM, SAL);
+DBMS_OUTPUT.PUT_LINE('EMPLOYE LE MIEUX PAYE :'|| NOM ||' SON
+EST: '||SAL); 
+MAS:=GEST_EMP.MASSE_SALAIRE(); 
+DBMS_OUTPUT.PUT_LINE('LAMASSE SALARIALE EST :'|| MAS);
+2
+3
+4
+5 BEGIN
+6
+7
+SALAIRE 
+8
+9
+10 END;
+11 /
+EMPLOYE LE MIEUX PAYE :Bahja SON SALAIRE EST: 6000,34 
+LA MASSE SALARIALE EST :43555,8
+Procédure PL/SQL terminée avec succès.
+===== page 169 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PACKAGE: Exemple 2 : VARIABLES
+SQL> CREATE OR REPLACE PACKAGE AUG_EMPAS 
+2
+NBR_AUG NUMBER:=0;
+TAUX_ZERO 
+ERR_TRANCHE
+EXCEPTION; 
+EXCEPTION;
+3
+4
+5
+6
+7
+8
+9
+10
+PRAGMA EXCEPTION_INIT( TAUX_ZERO, -22100 ) ;
+PRAGMA EXCEPTION_INIT( ERR_TRANCHE, -6502 ) ;
+PROCEDURE AUGMENTER(TAUX IN NUMBER,INF IN 
+E_EMPLOYE.SALAIRE%TYPE,SUP IN E_EMPLOYE.SALAIRE%TYPE);
+11 END AUG_EMP;
+12 /
+Package créé.
+===== page 170 =====
+BASES DE DONNEES RELATIONNELLES
+PACKAGE: Exemple 2 : VARIABLES
+SQL> CREATE OR REPLACE PACKAGE BODY AUG_EMP AS 
+2
+Pr.Ennejjai Ecole High Tech 
+CURSOR LISTE_EMPS IS 
+SELECT NO, SALAIRE 
+FROM E_EMPLOYE;
+3
+4
+5
+6
+7
+.
+.
+.
+. 
+29
+30 END AUG_EMP;
+31 /
+===== page 171 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+7 PROCEDURE AUGMENTER(TAUX IN NUMBER,INF IN E_EMPLOYE.SALAIRE%TYPE,SUP IN 
+E_EMPLOYE.SALAIRE%TYPE)
+IS
+AUG NUMBER(5,2):=(TAUX/100)+1;
+BEGIN
+IF TAUX=0 THEN RAISE TAUX_ZERO; END IF;
+IF (INF>=SUP) THEN RAISE ERR_TRANCHE; END IF; 
+FOR EMP IN LISTE_EMPS LOOP
+IF (INF<=EMP.SALAIRE) AND (EMP.SALAIRE<=SUP) 
+THEN
+UPDATE E_EMPLOYE E
+SET E.SALAIRE=E.SALAIRE*AUG 
+WHERE EMP.NO=E.NO; 
+NBR_AUG:=NBR_AUG+1;
+END IF; 
+END LOOP; 
+COMMIT; 
+EXCEPTION
+WHEN TAUX_ZERO THEN DBMS_OUTPUT.PUT_LINE ('ERR RADIN: AUGMENTATION NULLE!!');
+WHEN ERR_TRANCHE THEN DBMS_OUTPUT.PUT_LINE ('ERR: TRANCHE ERRONEE!!'); 
+WHEN OTHERS THEN DBMS_OUTPUT.PUT_LINE ('ERR: ERREUR INCONNUE!!'); 
+COMMIT;
+END AUGMENTER;
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+27
+28
+29
+30 END AUG_EMP;
+31 /
+Corps de package créé.
+===== page 172 =====
+ORACLEPr.Ennejjai Ecole High Tech PL/SQL
+PACKAGE: Exemple 2 : VARIABLES: APPEL
+SQL> SELECT NO, SALAIRE FROM 
+E_EMPLOYE;
+NO SALAIRE
+---------- ----------
+1 4500,5
+2 3794,22
+3 4500,5
+4 4079,2
+5 4126,17
+6 3320,46
+7 5400,5
+8 2845,78
+9 3794,22
+10 6000,34
+10 ligne(s) sélectionnée(s).
+SQL> BEGIN
+2
+3
+AUG_EMP.AUGMENTER(5.5, 3000, 4500);
+DBMS_OUTPUT.PUT_LINE ('LE NOMBRE D EMPLOYESAUGMENTES EST: '||
+AUG_EMP.NBR_AUG );
+4 END;
+5 /
+LE NOMBRE D EMPLOYESAUGMENTES EST: 5
+Procédure PL/SQL terminée avec succès.
+SQL> SELECT NO, SALAIRE FROM 
+E_EMPLOYE;
+NO SALAIRE
+---------- ----------
+1 4500,5
+2 4021,87
+3 4500,5
+4 4323,95
+5 4373,74
+6 3519,69
+7 5400,5
+8 2845,78
+9 4021,87
+10 6000,34
+10 ligne(s) sélectionnée(s).
+===== page 173 =====
+BASES DE DONNEES RELATIONNELLES
+• les objets déclarés au niveau des spécifications d’un package ou de
+son corps persistent le long de la session et après le premier appel à
+ce package.
+• On peut initialiser les variables explicitement en introduisant dans le 
+corps d’un package un bloc séparé par BEGIN et END
+• Possibilité de nommer plusieurs procédures (fonctions) de la même 
+façon (SURCHARGES).
+REMARQUES
+Pr.Ennejjai Ecole High Tech 
+===== page 174 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+PACKAGE: Exemple 3: SURCHARGES DES PROCEDURES ET FONCTIONS
+Create package Ges_employes IS
+function CA(NO_EMP Number) Return Number;
+function CA(NO_EMP Number, No_CLi Number) Return Number;
+procedure Augmentation_ann;
+END Ges_employes;
+créer un package composé de 2 fonctions qui calculent le chiffre d’affaires global et le
+chiffre d’affaires par client pour un employé donné, et une procédure d’augmentation
+annuelle (10%) des salaires des employés.
+===== page 175 =====
+BASES DE DONNEES RELATIONNELLES
+PACKAGE: Exemple 3: SURCHARGES DES PROCEDURES ET FONCTIONS
+Create package Body Ges_employes IS
+Function CA(NO_EMP Number) Return Number IS 
+CA1 Number :=0;
+begin
+select sum(montant) into CA1
+from Commande
+where Employe_NO= No_Emp; 
+return (CA1);
+end CA;
+Function CA(NO_EMP Number, No_CLi Number) Return Number IS 
+CA2 Number :=0;
+begin
+select sum(montant) into CA2
+from Commande
+where Employe_NO = No_Emp and client_No=No_Cli; 
+return (CA2);
+end CA;
+Pr.Ennejjai Ecole High Tech 
+===== page 176 =====
+BASES DE DONNEES RELATIONNELLES
+PACKAGE: Exemple 3: SURCHARGES DES PROCEDURES ET FONCTIONS
+Procedure Augmentation_ann IS
+begin
+if (To_char(SYSDATE,’DDMM’)=’0501’ Then
+update E_employe
+set salaire = salaire * 1.1; 
+commit;
+end if;
+end Augmentation_ann;
+End Ges_employes;
+Pr.Ennejjai Ecole High Tech 
+===== page 177 =====
+TRAVAUX 
+PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES RELATIONNELLES
+PROCEDURES, FONCTIONS ET PACKAGES
+===== page 178 =====
+BASES DE DONNEES RELATIONNELLES
+1.1. Créer une procédure Sup_emp qui permet de:
+supprimer un enregistrement dans la table E_employe, avec en 
+paramètre d’entrée le numéro de l’enregistrement à supprimer.
+Si ce dernier comporte un enregistrement fils cela génère 
+l’erreur ORA-02292 qu’il faudra traiter.
+1.2 Créer un programme qui fait appel à la procédure Sup_emp.
+1.3. Tester et valider
+EXERCICE 1
+Pr.Ennejjai Ecole High Tech 
+===== page 179 =====
+BASES DE DONNEES RELATIONNELLES
+EXERCICE 2
+Pr.Ennejjai Ecole High Tech 
+1.1. Créer une procédure augmente_salaire qui prend comme
+argument le taux d’augmentation et qui augmente les salaires des
+employés et affiche pour chaque employé le numéro, le nom,
+l’ancien salaire et le nouveau salaire.
+Le taux de l’augmentation doit être supérieur strictement à 0 (à 
+gérer sous forme d’exception externe)
+1.2 Créer un programme qui fait appel à la procédure
+augmente_salaire.
+1.3. Tester et valider
+===== page 180 =====
+BASES DE DONNEES RELATIONNELLES
+EXERCICE 3
+Pr.Ennejjai Ecole High Tech 
+1.1. Créer une fonction Recette_annuelle qui prend comme
+argument une année et retourne la somme des totaux de toutes
+les commandes réalisées en cette année.
+1.2 Créer un programme qui fait appel à la fonction
+Recette_annuelle.
+1.3. Tester et valider
+===== page 181 =====
+PL/SQLFOR ORACLE
+Pr.Ennejjai Ecole High Tech 
+Les déclencheurs (Triggers)
+===== page 182 =====
+BASES DE DONNEES RELATIONNELLES
+SOMMAIRE GENERAL 
+MOTIVATIONS
+STRUCTURE D’UN BLOC PL/SQL 
+LES VARIABLES
+LES ENREGISTREMENTS
+ASSIGNATION DES VARIABLES ET AFFECTATION 
+STRUCTURES DE CONTRÔLE
+LES COLLECTIONS 
+LES TRANSACTIONS
+INSERT-UPDATE-DELETE DANS UN BLOC PL/SQL 
+GESTION DES ERREURS ET DES EXCEPTIONS 
+LES CURSEURS
+LES PROCEDURES ET LES FOCNTIONS STOCKEES 
+LES PACKAGES
+LES TRIGGERS
+Pr.Ennejjai Ecole High Tech 
+===== page 183 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+LES 
+TRIGGERS
+(DECLENCHEURS)
+===== page 184 =====
+BASES DE DONNEES RELATIONNELLES
+Un déclencheur est un programme qui se déclenche automatiquement suite à un 
+évènement sur une table, une base, une application ou un évènement système
+Utilisation : les déclencheurs peuvent être utilisés pour :
+la sécurité
+l'audit
+l'intégrité des données 
+l'intégrité référentielle 
+la réplication de table
+le calcul automatique des données dérivées
+Pr.Ennejjai Ecole High Tech 
+Définition :
+===== page 185 =====
+BASES DE DONNEES RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+LES 
+TRIGGERS LMD
+(DECLENCHEURS)
+===== page 186 =====
+BASES DE DONNEES RELATIONNELLES
+INSEARp
+Tpl
+Iic
+Na
+Tti
+Oon
+E_EMPLOYEES
+. . .;
+Pr.Ennejjai Ecole High Tech 
+E_EMPLOYEES
+Déclencheur
+CHECK_SAL
+EVENEMENT
+EVENEMENT DECLENCHEUR??
+TEMPS DE L’EXECUTION? APRES L’EVENEMENT DECLENCHEUR?AVANT?
+SUR TOUTE LA TABLE? SUR CHAQUE LIGNE???
+QUESTIONS
+===== page 187 =====
+BASES DE DONNEES RELATIONNELLES
+Syntaxe: TRIGGER SUR TABLE
+CREATE [OR REPLACE] TRIGGER nom_trigger
+timing
+event1 [OR event2 OR event3] 
+ON nom_table
+Corps_de_trigger
+timing 
+Event
+::= BEFORE | AFTER
+::= INSERT|DELETE|UPDATE
+INSERT IF INSERTING THEN ….
+DELETE IF DELETING THEN …
+UPDATE IF UPDATING(‘ATTRIBUT’) THEN … (modification de l’attribut)
+IF UPDATING THEN … (n’importe quelle modification sur la table)
+LE TRIGGER SUR LA TABLE EST DECLENCHE UNE SEULE FOIS SUITE A UN 
+EVENEMENT SUR LA TABLE
+Pr.Ennejjai Ecole High Tech 
+===== page 188 =====
+BASES DE DONNEES RELATIONNELLES
+TRIGGER SUR TABLE: Exemple 1:
+SQL> CREATE OR REPLACE TRIGGER ACCES_EMP
+2 BEFORE INSERT ON E_EMPLOYE
+3 BEGIN
+4 IF (TO_CHAR (sysdate,'DY') IN (‘SAT',‘SUN'))
+5 OR (TO_CHAR(sysdate,'HH24')NOT BETWEEN
+6 '08' AND '18'
+7 THEN RAISE_APPLICATION_ERROR (-20500,
+8 'Vous ne pouvez pas utiliser la table E_EMPLOYE
+que pendant les heures normales.');
+10 END IF;
+11 END;
+12 /
+Pr.Ennejjai Ecole High Tech 
+===== page 189 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR TABLE: Exemple 2:
+CREATE OR REPLACE TRIGGER ACCES_EMP
+BEFORE INSERT OR UPDATE OR DELETE ON E_EMPLOYES 
+BEGIN
+IF (TO_CHAR (SYSDATE,'DY') IN ('SAT','SUN')) OR 
+(TO_CHAR (SYSDATE, 'HH24') NOT BETWEEN '08' AND '18')
+THEN
+IF DELETING THEN
+RAISE_APPLICATION_ERROR (-20502,‘Vous ne pouvez pas supprimer dans la table 
+E_EMPLOYE que pendant les heures normales.');
+ELSIF INSERTING THEN
+RAISE_APPLICATION_ERROR (-20500,'Vous ne pouvez pas ajouter dans la table 
+E_EMPLOYE que pendant les heures normales.');
+ELSIF UPDATING ('SALAIRE') THEN
+RAISE_APPLICATION_ERROR (-20503,'Vous ne pouvez pas modifier le SALAIRE dans la 
+table E_EMPLOYE que pendant les heures normales.');
+ELSE
+RAISE_APPLICATION_ERROR (-20504, ‘Vous ne pouvez pas
+modifier la table E_EMPLOYE que pendant les heures normales. '); 
+END IF;
+END IF;
+END;
+===== page 190 =====
+BASES DE DONNEES RELATIONNELLES
+CREATE [OR REPLACE] TRIGGER nom_trigger 
+timing
+event1 [OR event2 OR event3]
+ON nom_table 
+FOR EACH ROW
+Corps_de_trigger
+SYNTA XE : TRIGGER SUR LIGNE
+Pr.Ennejjai Ecole High Tech 
+LE TRIGGER SERA EXECUTE POUR CHAQUE LIGNE DE LA TABLE
+CONCERNEE PAR L ‘EVENEMENT DECLENCHEUR
+===== page 191 =====
+E_EMPLOYEES
+Déclencheur
+CHECK_SAL
+LES ANCIENS VALEURS DE LA LIGNE SONT REFERENCEES PAR 
+LES NOUVELLES VALEURS DE LA LIGNE SONT REFERENCEES PAR
+Pr.Ennejjai Ecole High Tech 
+:OLD
+:NEW
+===== page 192 =====
+BASES DE DONNEES RELATIONNELLES
+TRIGGER SUR LIGNE: Exemple 1:
+SQL>
+SQL> CREATE OR REPLACE TRIGGER CHECK_SAL
+2 BEFORE UPDATE ON E_EMPLOYE
+3 FOR EACH ROW
+4 BEGIN
+5
+6
+IF :NEW.SALAIRE<:OLD.SALAIRE
+THEN RAISE_APPLICATION_ERROR(-20200,'ERR: LE SALAIRE DOIT
+SUPERIEUR A L ANCIEN SALAIRE!!');
+7 END IF;
+8 END;
+9 /
+Déclencheur créé.
+SQL>
+REGLE DE GESTION : UN SALAIRE NE DOIT JAMAIS BAISSER
+Pr.Ennejjai Ecole High Tech 
+===== page 193 =====
+BASES DE DONNEES RELATIONNELLES
+SQL> select NO, SALAIRE FROM
+E_EMPLOYE;
+NO SALAIRE
+---------- ----------
+1 15189,2
+2 4000,5
+3 4500,5
+4 4300,98
+5 4350,5
+6 3500,98
+7 5400,5
+8 3000,5
+9 4000,5
+10 6000,34
+10 ligne(s) sélectionnée(s).
+SQL>
+SQL> --test
+SQL> UPDATE E_EMPLOYE SET
+SALAIRE=1000 WHERE NO=1;
+UPDATE E_EMPLOYE SET SALAIRE=1000 
+WHERE NO=1
+Pr.Ennejjai Ecole High Tech 
+*
+ERREUR à la ligne 1 :
+ORA-20200: ERR: LE SALAIRE DOIT 
+SUPERIEUR A L ANCIEN SALAIRE!! 
+ORA-06512: à "RACHID.CHECK_SAL",
+ligne 3
+ORA-04088: erreur lors d'exécution du
+déclencheur 'RACHID.CHECK_SAL'
+===== page 194 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+REGLE DE GESTION: CHAQUE EMPLOYE SUPPRIME DOIT ETRE ARCHIVE
+TRIGGER SUR LIGNE: Exemple 2: TRACABILITE DES SUPPRESSIONS SUR UNE TABLE
+SQL> SELECT NO, NOM, PRENOM, DT_ENTREE, SALAIRE FROM E_EMPLOYE;
+NO
+---
+NOM
+--------
+PRENOM
+--------
+DT_ENTRE
+--------
+SALAIRE
+----------
+1 Alaoui Said 01/01/95 4500.50
+2 Filali Mohammed 11/01/95 4021.87
+3 Hayani Mourad 13/02/97 4500.50
+4 Ansari Zouhair 25/01/96 4323.95
+5 Naciri Abdallah 01/11/96 4373.74
+6 Rabii Khalid 09/01/95 3519.69
+7 Touzani Said 06/01/96 5400.50
+8 ElBasri Samir 11/01/98 3000.50
+9 Bahja Salah 01/01/03 4000.50
+10 Bahja Brahim 19/01/95 6000.34
+10 ligne(s) sélectionnée(s).
+===== page 195 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR LIGNE: Exemple 2: TRACABILITE DES SUPPRESSIONS SUR UNE TABLE
+SQL> CREATE SEQUENCE SEQ_TR_EMP START WITH 1;
+Séquence créée.
+SQL>
+SQL> CREATE TABLE TRACE_EMPS(
+2 NUMOP
+3 DT_OP
+4 OPERAT
+5 NOEMP
+6 NOMEMP
+7 PREEMP
+8 DTENTREMP
+9 TITREEMP
+10 SER_NOEMP
+11 COMMENTAIRE
+12 SALEMP
+NUMBER(7), 
+DATE, 
+VARCHAR2(20), 
+NUMBER(7), 
+VARCHAR2(50), 
+VARCHAR2(25), 
+DATE, 
+VARCHAR2(25),
+NUMBER(7), 
+VARCHAR2(200),
+NUMBER(11,2),
+13 OLD_PCT_COMM NUMBER(4,2)
+14 );
+Table créée.
+===== page 196 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR LIGNE: Exemple 2: TRACABILITE DES SUPPRESSIONS SUR UNE TABLE
+SQL>
+SQL> CREATE OR REPLACE TRIGGER TRACE_EMPS
+2 AFTER DELETE ON E_EMPLOYE
+3 FOR EACH ROW
+4 BEGIN
+IF DELETING THEN
+INSERT INTO TRACE_EMPS VALUES( 
+SEQ_TR_EMP.NEXTVAL, 
+SYSDATE,
+USER,
+:OLD.NO,
+:OLD.NOM,
+:OLD.PRENOM,
+:OLD.DT_ENTREE,
+:OLD.TITRE,
+:OLD.SERVICE_NO,
+:OLD.COMMENTAIRE,
+:OLD.SALAIRE,
+:OLD.PCT_COMMISSION
+);
+END IF;
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21 END;
+22 /
+Déclencheur créé.
+===== page 197 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR LIGNE: Exemple 2: TRACABILITE DES SUPPRESSIONS SUR UNE TABLE
+SQL> --test
+SQL> DELETE E_EMPLOYE WHERE NO IN (7, 8, 9,10);
+4 ligne(s) supprimée(s).
+SQL> COMMIT; --si on commite pas, les tuples ajoutés dans TRACE_EMPS seront vidés 
+2
+SQL> SELECT NUMOP,DT_OP, OPERAT, NOEMP, NOMEMP, PREEMPFROM TRACE_EMPS;
+NUMOP DT_OP OPERAT NOEMP NOMEMP PREEMP
+----- -------- -------- ----- -------- --------
+7 Touzani Said
+8 ElBasri Samir
+1 17/01/13 RACHID
+2 17/01/13 RACHID
+3 17/01/13 RACHID
+4 17/01/13 RACHID
+9 Bahja
+10 Bahja
+Salah 
+Brahim
+===== page 198 =====
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR LIGNE: Exemple 2: CONTRAINTE D’INTEGRITE REFRENTIELLE
+E_CLIENT
+NO NUMBER(7),
+NOM VARCHAR2(50),
+PRENOM VARCHAR2(25),
+ADRESSE VARCHAR2(200) ,
+………..
+E_COMMANDE
+NO NUMBER(7), 
+CLIENT_NO NUMBER(7), 
+DATE_COMMANDE DATE, 
+DATE_LIVRAISON DATE, 
+TOTAL NUMBER(7),
+………..
+POUR L’EXEMPLE, LA CONTRAINTE D’INTEGRITE REFRENTIELLE N’EST PAS DECLAREE 
+LORS DE LA CREATION DES TABLES
+===== page 199 =====
+BASES DE DONNEES RELATIONNELLES
+TRIGGER SUR LIGNE: Exemple 2: CONTRAINTE D’INTEGRITE REFRENTIELLE
+create or replace trigger CIF_CL
+AFTER DELETE OR UPDATE ON E_CLIENT 
+FOR EACH ROW
+DECLARE
+Pr.Ennejjai Ecole High Tech 
+num_com NUMBER(7);
+BEGIN
+IF DELETING THEN
+insert into arch_client values
+(:old.NO,:old.NOM,:old.PRENOM,:old.ADRESSE);
+--suppresion des commandes du client supprimé 
+delete e_commande where client_no=:old.no;
+ELSIF UPDATING('NO') THEN
+update e_commande
+set client_no=:new.no
+where client_no=:old.no; 
+END IF;
+END;
+/
+===== page 200 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR LIGNE: Exemple 2: CONTRAINTE D’INTEGRITE REFRENTIELLE
+--trigger au niveau de la table commande 
+create or replace trigger CIF_COM
+AFTER DELETE OR UPDATE OR INSERT ON E_COMMANDE 
+FOR EACH ROW
+DECLARE
+NBR_CL NUMBER(3);
+BEGIN
+IF DELETING THEN
+insert into arch_commande values 
+(:old.NO,:old.CLIENT_NO,:old.DATE_COMMANDE,:old.DATE_LIVRAISON,:old.TOTAL);
+ELSIF INSERTING THEN
+select count(*) into NBR_CL
+from e_client
+where no=:new.client_no;
+IF NBR_CL=0 then RAISE_APPLICATION_ERROR (-20500,'ERR: VIOLATION DE CONTRAINTE!'); 
+END IF;
+ELSIF UPDATING('CLIENT_NO') THEN
+RAISE_APPLICATION_ERROR (-20500,'ERR: VOUS NE POUVEZ CHANGER LE
+CLIENT!');
+END IF; 
+END;
+/
+===== page 201 =====
+BASES DE DONNEES RELATIONNELLES
+TRIGGER SUR VUE: Exemple 1:
+SQL> --Exemple de trigger pour gérer les interdits sur une VUE 
+SQL>
+SQL> create OR REPLACE view COM_CLIENT
+(NUM_COM, NOM_CL, ADR_LIV, MONTANT_COM, DT_LIV_COM)
+SELECT
+CO.NO 
+CL.NOM 
+CL.ADRESSE 
+CO.TOTAL
+AS NUM_COM, 
+AS NOM_CL,
+AS ADR_LIV,
+AS MONTANT_COM,
+CO.DATE_LIVRAISON AS DT_LIV_COM 
+FROM E_CLIENT CL, E_COMMANDE CO 
+WHERE CO.CLIENT_NO = CL.NO;
+2
+3 AS
+4
+5
+6
+7
+8
+9
+10
+11
+Vue créée.
+SQL> CREATE SEQUENCE SEQ_ID_CLIENT START WITH 2000 ORDER;
+Séquence créée.
+Pr.Ennejjai Ecole High Tech 
+===== page 202 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER SUR VUE: Exemple 1:
+SQL> --CREATE SEQUENCE SEQ_ID_COM START WITH 2000 ORDER; 
+SQL>
+SQL> CREATE OR REPLACE TRIGGER TRIG_INS_VUE_COM_CLIENT
+2 INSTEAD OF INSERT OR UPDATE OR DELETE ON COM_CLIENT
+3 FOR EACH ROW
+4 DECLARE
+NEW_ID_CL NUMBER(5);
+IF INSERTING THEN
+SELECT last_number INTO NEW_ID_CL
+FROM user_sequences WHERE sequence_name = 'SEQ_ID_CLIENT';
+5
+6 BEGIN
+7
+8
+9
+10
+11 INSERT INTO E_CLIENT (NO, NOM, ADRESSE) VALUES (NEW_ID_CL,
+:NEW.NOM_CL,:NEW.ADR_LIV );
+12
+13 INSERT INTO E_COMMANDE (NO, CLIENT_NO, TOTAL, DATE_LIVRAISON) VALUES 
+(:NEW.NUM_COM, NEW_ID_CL,:NEW.MONTANT_COM,:NEW.DT_LIV_COM);
+14 END IF;
+15 END;
+16 /
+Déclencheur créé.
+===== page 203 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+SQL> --test
+SQL> INSERT INTO COM_CLIENT VALUES (
+111,
+'ouldbah', 
+'chez lui', 
+15000, 
+'25/01/2013'
+2
+3
+4
+5
+6
+7 );
+1 ligne créée.
+SQL> commit;
+Validation effectuée.
+SQL>
+SQL> SELECT * FROM E_COMMANDE WHERE NO=111;
+NO CLIENT_NO DATE_COM DATE_LIV EMPLOYE_NO TOTAL
+---------- ---------- -------- -------- ---------- ----------
+111 2000 25/01/13 15000
+SQL> SELECT * FROM E_CLIENT WHERE NOM='ouldbah';
+NO NOM PRENOM TELEPHONE
+---------- -------- -------- -------------------------
+ADRESSE
+--------------------------------------------------------------------------------
+VILLE PAYS CP_PO COMMEN
+------------------------------ ------------------------------ ----- ------
+2000 ouldbah 
+chez lui
+===== page 204 =====
+BASES DE DONNEES RELATIONNELLES
+TRIGGER CLAUSE WHEN: Exemple 1:
+SQL> CREATE OR REPLACE TRIGGER INS_DT_EMPS
+2 BEFORE INSERT ON E_EMPLOYE
+3 FOR EACH ROW WHEN (NEW.DT_ENTREE IS
+NULL)
+4 BEGIN 5 :NEW.DT_ENTREE:=SYSDATE;
+6 END;
+7 /
+Déclencheur créé.
+SQL>
+PAS DE ‘:’POUR LE OLD ET LE NEW DANS LA CLAUSE WHEN
+REGLE DE GESTION: SI LA DATE N’EST DONNEE, ON PREND LA DATE DU JOUR
+Pr.Ennejjai Ecole High Tech 
+===== page 205 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+TRIGGER CLAUSE WHEN: Exemple 1:
+SQL> --test
+SQL> INSERT INTO E_EMPLOYE (NO, NOM, PRENOM, SALAIRE) VALUES
+555,
+'toto',
+'titi',
+6000
+2 (
+3
+4
+5
+6 );
+1 ligne créée.
+SQL> commit;
+Validation effectuée. 
+SQL>
+SQL> SELECT NO, NOM, PRENOM, SALAIRE, DT_ENTREE FROM E_EMPLOYE WHERE NO=555;
+NOM DT_ENTRE
+--------
+toto
+PRENOM
+--------
+titi
+SALAIRE
+----------
+6000.00
+--------
+18/01/13
+NO
+----------
+555
+SQL>
+===== page 206 =====
+TRAVAUX PRATIQUES
+Pr.Ennejjai Ecole High Tech 
+BASES DE DONNEES RELATIONNELLES
+===== page 207 =====
+Trace_Salaire( No_emp 
+AncienSal 
+NouveauSal 
+Date_Modif 
+Commentaire
+Number,
+Number(7,2),
+Number(7,2), 
+Date, 
+Varchar(30)
+) ;
+Le commentaire concerne le type d’opération (UPDATE, INSERT, DELETE)
+1. Créer un trigger qui permet de constituer l’historique de toutes les modifications
+apportées aux salaires des employés.
+2. Créer un trigger qui met la date du jour de la création d’une ligne dans la colonne
+Dt_Entree de la table E_employe, pour chaque ligne, si Dt_Entree est à NULL lors de
+l’insertion.
+3. Créer un trigger qui se déclenche sur la mise à jour de chaque ligne de la table
+E_employe et qui renseigne la table E_augmentation.
+BASES DE DONNEES RELATIONNELLES
+EXERCICE 1:
+•Créer la table Trace_Salaire suivante :
+Pr.Ennejjai Ecole High Tech 
+===== page 208 =====
+BASES DE DONNEES RELATIONNELLES
+EXERCICE 2:
+On considère le schéma suivant : 
+create table CAT_PROD(
+Pr.Ennejjai Ecole High Tech 
+NumCat NUMBER(3) PRIMARY KEY, --numéro de la catégorie du produit
+PRIXACHATMAX NUMBER(5,2), --Prix maximum du produit à l’achat
+MARGEMAX NUMBER(2) --Marge maximale à la vente
+);
+create table PRODS(
+Number(3) PRIMARY KEY,
+Number(3) REFERENCES CAT_PROD(NumCat),
+--numéro du produit
+--catégorie du produit
+Number(5,2),
+Number(5,2),
+--Prix d’achat effectif du produit
+--Prix de vente effective du produit
+NumPROD 
+CatPROD
+PrixACHAT
+PrixVENTE
+);
+===== page 209 =====
+BASES DE DONNEES
+RELATIONNELLES
+Pr.Ennejjai Ecole High Tech 
+2.1. Ecrire un trigger qui vérifie lors de la mise à jour du prix de vente d’un produit que le
+prix de vente ne dépasse pas la marge correspondant à la catégorie du produit, sinon, un
+message d’erreur doit être retourné et la mise à jour avortée. De même, dans ce cas, on doit
+archiver dans la table ARCH_PRODS 
+valeurs. Le trigger doit aussi vérifier
+les anciennes valeurs du produit et les nouvelles 
+lors d’une promotion, que le prix de vente n’est pas
+inférieur au prix d’achat et lors de l’achat du produit que le prix d’achat ne dépasse pas le
+prix maximum autorisé (PRIXACHATMAX)
+La table ARCH_PRODS est comme suit :
+create table arch_emps(
+NumPROD Number(3), -- numéro du produit concerné par la mise à jour
+CatPROD Number(3), -- la catégorie du produit
+PrixAchat Number(5,2), --le prix effectif d’achat du produit
+OldPrixVente NUMBER(3), --l’ancien prix de vente
+NewPrixVente NUMBER(3), --Nouveau prix de vente
+);
+===== page 210 =====
+BASES DE DONNEES RELATIONNELLES
+2. Ecrire, un trigger qui, si le prix de vente n’est pas donné lors de l’insertion,
+calcule automatiquement ce prix selon la catégorie du produit et la marge
+maximale et l’insère dans le tuple à insérer.
+3. Créer une vue, contenant : NumCAT, PRIXACHATMAX, NumPROD, PrixAchat,
+PrixVente.
+4. Ecrire un trigger qui autorise l’insertion et la suppression à travers la vue 
+selon la sémantique suivante :
+a. Si NumCat=NULLERREUR OU PrixAchat=NULLERRUR SINON le prix
+de vente peut être calculé comme précédemment et le numéro de produit
+par une séquence.
+b. Lors d’une suppression, seul le produit sera supprimé et archivé.
+Pr.Ennejjai Ecole High Tech 
+===== page 211 =====
+BASES DE DONNEES RELATIONNELLES
+FIN
+Pr.Ennejjai Ecole High Tech 

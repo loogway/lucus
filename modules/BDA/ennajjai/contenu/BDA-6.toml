@@ -1,0 +1,56 @@
+a_retenir = "PL/SQL ajoute à SQL les variables, les tests, les boucles et la gestion d'erreurs ; un bloc entier part au serveur en UN seul envoi, d'où le gain de performance."
+memo = [
+  "SQL est déclaratif (on dit QUOI) ; PL/SQL est procédural (on dit COMMENT) : variables, IF, boucles, exceptions.",
+  "PL/SQL = Procedural Language / SQL : extension procédurale de SQL propre à Oracle.",
+  "Sans PL/SQL : une requête = un aller-retour client / serveur. Avec PL/SQL : un bloc = un seul aller-retour (p. 11).",
+  "Moteur PL/SQL : exécute les instructions procédurales ; il passe les ordres SQL au moteur SQL (p. 12).",
+  "Code stocké (procédures, fonctions, packages, triggers) : pré-compilé, centralisé, partagé entre applications (p. 143).",
+  "Un bloc PL/SQL s'exécute dans le SGBD, au plus près des données.",
+]
+fiche = '''
+THÉORIE NON TESTABLE EN LAB : validation par le quiz ; question fréquente à l'examen.
+
+Limites de SQL seul : pas de variable, pas de test, pas de boucle, pas de traitement d'erreur.
+PL/SQL (Procedural Language / SQL) est l'extension procédurale de SQL propre à Oracle : il combine les ordres
+SQL avec des structures de programmation.
+
+Pourquoi PL/SQL est plus rapide (schéma p. 11) :
+   SQL seul    le client envoie SELECT, attend, envoie UPDATE, attend, envoie INSERT, attend...
+               -> exécution REQUÊTE PAR REQUÊTE, un aller-retour réseau par ordre.
+   PL/SQL      le client envoie le bloc BEGIN ... END; en une fois
+               -> exécution GLOBALE côté serveur, un seul aller-retour réseau.
+   (pour vous qui venez du réseau : c'est exactement réduire le nombre d'échanges sur le lien.)
+
+Noyau PL/SQL (schéma p. 12) : le bloc est reçu par le MOTEUR PL/SQL.
+   - les instructions procédurales (affectations, IF, boucles) sont exécutées par le moteur PL/SQL ;
+   - les ordres SQL contenus dans le bloc sont transmis au MOTEUR SQL.
+
+Autres avantages (p. 143) : règles de gestion centralisées dans la base, code partagé par toutes les
+applications, code stocké pré-compilé.
+
+Piège : dire que « PL/SQL remplace SQL ». Non : PL/SQL CONTIENT du SQL et le complète.
+'''
+
+[[quiz]]
+q = "Pourquoi un bloc PL/SQL contenant 10 ordres SQL est-il plus rapide que 10 ordres envoyés un par un ?"
+choix = ["PL/SQL n'utilise pas le disque", "Le bloc est envoyé au serveur en une seule fois : un aller-retour réseau au lieu de dix", "Les ordres du bloc ne sont pas vérifiés", "PL/SQL s'exécute sur le poste client"]
+bonne = 2
+expl = "Schéma p. 11 : exécution requête par requête contre exécution globale du bloc côté serveur."
+
+[[quiz]]
+q = "Dans le noyau PL/SQL, qui exécute l'instruction v_total := v_prix * 2; ?"
+choix = ["Le moteur SQL", "Le moteur PL/SQL", "Le client SQL Developer", "Le listener"]
+bonne = 2
+expl = "Une affectation est une instruction procédurale : moteur PL/SQL (p. 12)."
+
+[[quiz]]
+q = "Et l'ordre UPDATE E_CLIENT SET VILLE = 'Rabat' placé dans un bloc ?"
+choix = ["Le moteur PL/SQL seul", "Il est transmis au moteur SQL", "Il est ignoré", "Le système d'exploitation"]
+bonne = 2
+expl = "Le moteur PL/SQL transmet les ordres SQL au moteur SQL (p. 12)."
+
+[[quiz]]
+q = "Que peut faire PL/SQL et que SQL seul ne peut pas faire ?"
+choix = ["Interroger plusieurs tables", "Trier un résultat", "Déclarer des variables, tester, boucler et traiter les erreurs", "Créer une table"]
+bonne = 3
+expl = "PL/SQL ajoute la partie procédurale : variables, structures de contrôle, exceptions."

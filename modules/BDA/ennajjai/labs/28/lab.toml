@@ -1,0 +1,103 @@
+id = 28
+titre = "TP curseurs, question 5 : clients avec et sans commande sur une année"
+chapitre = "11 - Les curseurs (TRAVAUX PRATIQUES)"
+pages = "129"
+difficulte = 3
+duree_min = 30
+optionnel = true
+notions = ["deux curseurs paramétrés", "saisie d'une année", "NOT IN / NOT EXISTS dans un curseur", "agrégat par client"]
+style = "script"
+base = "exemples"
+relire = "p. 129 (question 5), p. 122-123 (curseur paramétré)"
+
+enonce = '''
+Question 5 du TP (p. 129). Écrivez un bloc anonyme qui lit une année (&ANNEE) et affiche :
+
+   Clients ayant commande en <année> :
+   <nom> <prénom> : <montant total de ses commandes de l'année>        (une ligne par client, triés par numéro de client)
+   Clients sans commande en <année> :
+   <nom> <prénom>                                                      (une ligne par client, triés par numéro de client)
+
+L'année d'une commande est celle de DATE_COMMANDE.
+Exemple avec ANNEE = 2004 : la 2e ligne est « Doukkali Omar : 55000 » ; 15 lignes au total.
+'''
+
+indices = [
+  "Deux curseurs paramétrés par l'année : l'un avec jointure + GROUP BY + SUM(TOTAL), l'autre avec NOT IN (SELECT CLIENT_NO FROM E_COMMANDE WHERE année = p_annee).",
+  "Pour trier par numéro de client dans le premier curseur : GROUP BY cl.NO, cl.NOM, cl.PRENOM  ORDER BY cl.NO.",
+  "Une boucle FOR par curseur, précédée de la ligne d'en-tête.",
+]
+
+solution = '''
+DECLARE
+  v_annee NUMBER := &ANNEE;
+  CURSOR c_avec (p_annee NUMBER) IS                    -- clients ayant commandé pendant l'année
+    SELECT cl.NOM, cl.PRENOM, SUM(co.TOTAL) AS MONTANT
+    FROM   E_CLIENT cl
+    JOIN   E_COMMANDE co ON co.CLIENT_NO = cl.NO
+    WHERE  EXTRACT(YEAR FROM co.DATE_COMMANDE) = p_annee
+    GROUP  BY cl.NO, cl.NOM, cl.PRENOM
+    ORDER  BY cl.NO;
+  CURSOR c_sans (p_annee NUMBER) IS                    -- clients sans commande pendant l'année
+    SELECT NOM, PRENOM
+    FROM   E_CLIENT
+    WHERE  NO NOT IN (SELECT CLIENT_NO
+                      FROM   E_COMMANDE
+                      WHERE  EXTRACT(YEAR FROM DATE_COMMANDE) = p_annee)
+    ORDER  BY NO;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Clients ayant commande en ' || v_annee || ' :');
+  FOR r IN c_avec(v_annee) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.NOM || ' ' || r.PRENOM || ' : ' || r.MONTANT);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Clients sans commande en ' || v_annee || ' :');
+  FOR r IN c_sans(v_annee) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.NOM || ' ' || r.PRENOM);
+  END LOOP;
+END;
+/
+'''
+
+[[cas]]
+nom = "ANNEE = 2004"
+entrees = { ANNEE = "2004" }
+
+[[cas.verifs]]
+type = "output"
+titre = "clients avec puis sans commande en 2004"
+ordre = true
+nb_lignes = 15
+attendu = ['^Clients ayant commande en 2004 :\s*$', '^Doukkali Omar : 55000\s*$', '^Zahraoui Salma : 69000\s*$', '^Bennani Rachid : 150800\s*$', '^Clients sans commande en 2004 :\s*$', '^Idrissi Mohammed\s*$', '^Soufiani Karim\s*$', '^Idrissi Youssef\s*$', '^Chraibi Hind\s*$']
+interdit = ['^Idrissi Mohammed : ', '^Doukkali Omar\s*$']
+msg = "2004 : trois clients ont commandé (6, 8, 13), les dix autres sont listés ensuite ; 15 lignes en tout."
+
+[[cas]]
+nom = "ANNEE = 2001"
+cache = true
+entrees = { ANNEE = "2001" }
+
+[[cas.verifs]]
+type = "output"
+titre = "clients avec puis sans commande en 2001"
+ordre = true
+nb_lignes = 15
+attendu = ['^Clients ayant commande en 2001 :\s*$', '^Idrissi Mohammed : 110000\s*$', '^Soufiani Karim : 40500\s*$', '^Clients sans commande en 2001 :\s*$', '^Miliani Nadia\s*$', '^Bennani Rachid\s*$']
+interdit = ['^Idrissi Mohammed\s*$']
+msg = "2001 : Idrissi Mohammed (110000) et Soufiani Karim (40500) ont commandé ; les onze autres suivent."
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { ANNEE = "2004" }
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 6, DATE '2004-03-01', DATE '2004-03-05', 1, 1000);
+INSERT INTO E_COMMANDE VALUES (12, 12, DATE '2004-03-02', DATE '2004-03-06', 1, 700);
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "2004 avec des commandes supplémentaires"
+ordre = true
+nb_lignes = 15
+attendu = ['^Doukkali Omar : 56000\s*$', '^Chraibi Hind : 700\s*$', '^Bennani Rachid : 150800\s*$', '^Clients sans commande en 2004 :\s*$', '^Meknassi Driss\s*$']
+interdit = ['^Chraibi Hind\s*$']

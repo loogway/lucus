@@ -1,0 +1,124 @@
+id = 18
+titre = "INSERT, UPDATE, DELETE dans un bloc : séquence, SQL%ROWCOUNT, SQL%NOTFOUND"
+chapitre = "9 - INSERT, UPDATE, DELETE dans un bloc PL/SQL"
+pages = "97-106, 110-114"
+difficulte = 2
+duree_min = 25
+notions = ["DML dans un bloc", "séquence et NEXTVAL", "curseur implicite SQL", "SQL%ROWCOUNT", "SQL%FOUND / SQL%NOTFOUND", "COMMIT dans un bloc"]
+style = "script"
+base = "exemples"
+relire = "p. 101-102 (INSERT, séquence), p. 104 (UPDATE), p. 106 (DELETE), p. 114 (SQL%ROWCOUNT)"
+
+setup = '''
+CREATE SEQUENCE SEQ_NO_CL INCREMENT BY 1 START WITH 200 MAXVALUE 99999;
+'''
+
+enonce = '''
+La séquence SEQ_NO_CL (départ 200) existe déjà, comme dans l'exemple 3 p. 102.
+Écrivez un bloc anonyme qui utilise quatre saisies : '&NOM', '&VILLE', '&ANCIENNE' et &SEUIL.
+
+  1. INSERT : ajoute un client dont le numéro est la prochaine valeur de la séquence SEQ_NO_CL,
+     le nom '&NOM' et la ville '&VILLE'.
+  2. UPDATE : tous les clients de la ville '&ANCIENNE' déménagent à '&VILLE'. Affiche :
+         Clients deplaces : <nombre de lignes modifiées>
+  3. DELETE : supprime de E_STOCK les lignes dont QTE_STOCK est strictement inférieure à &SEUIL. Affiche :
+         Lignes de stock supprimees : <nombre>
+     ou bien, si AUCUNE ligne n'a été supprimée :
+         Aucune ligne de stock supprimee
+  4. Valide la transaction.
+
+Les nombres viennent des attributs du curseur implicite SQL, lus JUSTE APRÈS l'ordre concerné.
+Exemple (NOM = Filali, VILLE = Tantan, ANCIENNE = Fes, SEUIL = 5) :
+   Clients deplaces : 2
+   Lignes de stock supprimees : 3
+'''
+
+indices = [
+  "Dans un bloc, INSERT / UPDATE / DELETE s'écrivent comme en SQL, et peuvent utiliser les variables du bloc. La séquence : SEQ_NO_CL.NEXTVAL.",
+  "SQL%ROWCOUNT = nombre de lignes touchées par le DERNIER ordre SQL. Lisez-le tout de suite après le UPDATE (un autre ordre SQL l'écraserait).",
+  "Après le DELETE : IF SQL%NOTFOUND THEN ... (aucune ligne) ELSE ... SQL%ROWCOUNT ... END IF;  puis COMMIT;",
+]
+
+solution = '''
+DECLARE
+  v_nom      E_CLIENT.NOM%TYPE   := '&NOM';
+  v_ville    E_CLIENT.VILLE%TYPE := '&VILLE';
+  v_ancienne E_CLIENT.VILLE%TYPE := '&ANCIENNE';
+  v_seuil    NUMBER := &SEUIL;
+BEGIN
+  INSERT INTO E_CLIENT (NO, NOM, VILLE)                   -- même syntaxe qu'en SQL
+  VALUES (SEQ_NO_CL.NEXTVAL, v_nom, v_ville);             -- NEXTVAL : prochaine valeur de la séquence
+
+  UPDATE E_CLIENT
+  SET    VILLE = v_ville
+  WHERE  VILLE = v_ancienne;
+  DBMS_OUTPUT.PUT_LINE('Clients deplaces : ' || SQL%ROWCOUNT);   -- lignes modifiées par le UPDATE qui précède
+
+  DELETE FROM E_STOCK
+  WHERE  QTE_STOCK < v_seuil;
+  IF SQL%NOTFOUND THEN                                    -- vrai si le DELETE n'a touché aucune ligne
+    DBMS_OUTPUT.PUT_LINE('Aucune ligne de stock supprimee');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Lignes de stock supprimees : ' || SQL%ROWCOUNT);
+  END IF;
+
+  COMMIT;                                                 -- validation des trois ordres
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (200, '&NOM', '&VILLE');
+  UPDATE E_CLIENT SET VILLE = '&VILLE' WHERE VILLE = '&ANCIENNE';
+  DBMS_OUTPUT.PUT_LINE('Clients deplaces : 2');
+  DELETE FROM E_STOCK WHERE QTE_STOCK < &SEUIL;
+  DBMS_OUTPUT.PUT_LINE('Lignes de stock supprimees : 3');
+  COMMIT;
+END;
+/
+'''
+
+[[cas]]
+nom = "Filali, Tantan, Fes, seuil 5"
+entrees = { NOM = "Filali", VILLE = "Tantan", ANCIENNE = "Fes", SEUIL = "5" }
+
+[[cas.verifs]]
+type = "output"
+titre = "compteurs affichés"
+ordre = true
+nb_lignes = 2
+attendu = ['^Clients deplaces : 2\s*$', '^Lignes de stock supprimees : 3\s*$']
+
+[[cas.verifs]]
+type = "session2"
+titre = "nouveau client numéroté par la séquence, validé"
+sql = "SELECT NO, NOM, VILLE FROM E_CLIENT WHERE NO >= 200"
+attendu = [[200, "Filali", "Tantan"]]
+msg = "Le nouveau client doit porter le numéro donné par SEQ_NO_CL.NEXTVAL (200 la première fois) et être validé (COMMIT)."
+
+[[cas.verifs]]
+type = "session2"
+titre = "déménagement et suppression validés"
+sql = "SELECT (SELECT COUNT(*) FROM E_CLIENT WHERE VILLE = 'Tantan'), (SELECT COUNT(*) FROM E_CLIENT WHERE VILLE = 'Fes'), (SELECT COUNT(*) FROM E_STOCK) FROM DUAL"
+attendu = [[3, 0, 7]]
+msg = "Attendu vu d'une autre session : 3 clients à Tantan, 0 à Fes, 7 lignes de stock."
+
+[[cas]]
+nom = "autres saisies"
+cache = true
+entrees = { NOM = "Naji", VILLE = "Agadir", ANCIENNE = "Rabat", SEUIL = "0" }
+
+[[cas.verifs]]
+type = "output"
+titre = "compteurs avec d'autres saisies, aucune suppression"
+ordre = true
+nb_lignes = 2
+attendu = ['^Clients deplaces : 5\s*$', '^Aucune ligne de stock supprimee\s*$']
+msg = "Les nombres doivent venir de SQL%ROWCOUNT ; si le DELETE ne supprime rien, c'est le message « Aucune ligne de stock supprimee »."
+
+[[cas.verifs]]
+type = "session2"
+titre = "état final avec d'autres saisies"
+sql = "SELECT (SELECT COUNT(*) FROM E_CLIENT WHERE VILLE = 'Agadir'), (SELECT COUNT(*) FROM E_STOCK) FROM DUAL"
+attendu = [[6, 10]]

@@ -1,0 +1,1944 @@
+SOURCE : ressources/Administration_UNIX_v1.1.pdf
+
+
+===== page 1 =====
+HIGH-TECH
+Prof SALAMA Adib
+ADMINISTRATION SOUS UNIX
+===== page 2 =====
+High-Tech Administration Sous Unix
+1 Prof SALAMA Adib
+Table des matières
+I. Présentation général sur UNIX/LINUX................................................................................4
+Qu’est-ce que Linux ?...........................................................................................................4
+Brève histoire de Linux .........................................................................................................4
+Les distributions Linux : qu’est-ce que c’est et pourquoi en autant ? ......................................4
+Types de systèmes d’exploitation Unix ..................................................................................5
+Unix-based vs Unix-like ........................................................................................................6
+Quels sont les principaux avantages de Linux ?.....................................................................7
+Architecture de Unix ............................................................................................................7
+Architecture de Unix/Linux – Les 4 couches principales.........................................................8
+Les principales caractéristiques du système d’exploitation Unix ............................................9
+II. Gestion des partitions & Arborescence des fichiers Linux ................................................11
+Qu’est-ce qu’un système de fichiers Unix ? .........................................................................11
+Arborescence de fichiers Linux...........................................................................................11
+Arborescence de fichiers Linux: Principaux répertoires........................................................12
+Les types de fichiers dans un système de fichiers Unix ........................................................12
+Tableau récapitulatif ..........................................................................................................14
+Droits & sécurité des fichiers Linux .....................................................................................14
+Modifier les permissions ....................................................................................................15
+Les partitions et systèmes de fichiers sous Unix/Linux.........................................................16
+Résumé global: ..............................................................................................................21
+III. Les processus, le Shell (et ses variables), et la gestion des utilisateurs ........................22
+Les processus sous Unix/Linux...........................................................................................22
+PID, PPID et TTY .................................................................................................................22
+Types de processus ........................................................................................................24
+Les différents états STAT .................................................................................................24
+Outils d’observation .......................................................................................................25
+Comment ......................................................................................................................26
+Commandes de gestion..................................................................................................27
+Le Shell et les variables......................................................................................................27
+Shell interactif vs non-interactif..........................................................................................28
+Variables du Shell ..............................................................................................................28
+Le Shell et les variables......................................................................................................29
+Alias..................................................................................................................................30
+Redirections ......................................................................................................................30
+Pipes ( | )............................................................................................................................31
+===== page 3 =====
+High-Tech Administration Sous Unix
+2 Prof SALAMA Adib
+Scripts Shell simples..........................................................................................................31
+IV. Gestion des utilisateurs et des groupes sous Linux......................................................33
+V. Environnement de l’utilisateur, PAM et OpenLDAP ...........................................................38
+L’environnement de l’utilisateur..........................................................................................38
+PAM (Pluggable Authentication Modules)............................................................................40
+OpenLDAP.........................................................................................................................49
+PAM & LDAP.......................................................................................................................53
+PAM & LDAP: Architecture logique ......................................................................................54
+PAM & LDAP: Étapes de l’authentification ...........................................................................55
+Fichiers de configuration OpenLDAP...................................................................................58
+Installer OpenLDAP (Debian/Ubuntu) .................................................................................58
+Fichier LDIF : unités, groupe et utilisateur ...........................................................................58
+Manipuler l'annuaire en ligne de commande.......................................................................59
+OpenLDAP – Interface Graphique .......................................................................................60
+OpenLDAP vs Active Directory ............................................................................................61
+VI. NFS...........................................................................................................................62
+Principe de fonctionnement ...............................................................................................62
+Avantages du NFS..............................................................................................................63
+Évolution des versions NFS ................................................................................................63
+Rétrocompatibilité entre les versions NFS...........................................................................64
+Résumé : versions et compatibilité NFS..............................................................................64
+Architecture NFS ...............................................................................................................65
+Permissions et sécurité......................................................................................................65
+Permissions Unix locales (niveau fichier) ............................................................................65
+Mappage des UID et GID entre serveur et client...................................................................66
+Options de sécurité dans /etc/exports ................................................................................66
+Mettre en place le serveur NFS ...........................................................................................67
+Montage à la demande : autofs (Pour aller plus loin)............................................................67
+VII. SAMBA ......................................................................................................................68
+Architecture de Samba.......................................................................................................68
+Schéma d’architecture.......................................................................................................68
+Les protocoles SMB et CIFS................................................................................................69
+Comparatif : SMB vs CIFS...................................................................................................69
+Samba aujourd’hui ............................................................................................................70
+Configurer un partage : smb.conf........................................................................................70
+Utilisateurs Samba et tests ................................................................................................71
+===== page 4 =====
+High-Tech Administration Sous Unix
+3 Prof SALAMA Adib
+Accéder au partage depuis les clients.................................................................................71
+Joindre un serveur Linux à l'Active Directory (Pour aller plus loin) .........................................72
+Samba 4 comme Contrôleur de Domaine Active Directory ..................................................72
+Comparaison NFS vs Samba ..............................................................................................73
+===== page 5 =====
+High-Tech Administration Sous Unix
+4 Prof SALAMA Adib
+I. Présentation général sur UNIX/LINUX
+Qu’est-ce que Linux ?
+• Linux désigne en premier lieu le noyau (« kernel ») développé par Linus Torvalds en 1991. 
+• On parle souvent de « système d’exploitation Linux » ou de « distribution Linux » : en 
+réalité, une distribution regroupe ce noyau + de nombreux outils, bibliothèques, 
+applications, interface graphique. 
+• Linux est un système de type Unix (Unix-like) : il hérite des principes d’Unix (créé en 1969 
+chez Bell Labs par Ken Thompson & Dennis Ritchie) : multi-utilisateur, multitâche, 
+portable. 
+En résumé : Linux = noyau + distribution. Ce noyau permet à toutes les distributions Linux de 
+fonctionner, mais chaque distribution peut avoir ses choix (gestion des paquets, interface 
+graphique, public visé, cycle de vie).
+Brève histoire de Linux
+• En 1991, Linus Torvalds, alors étudiant à Helsinki, annonce la version initiale de ce qui 
+deviendra le noyau Linux.
+• Le noyau est publié sous licence libre (GPL) ce qui permet à une large communauté de 
+contribuer. 
+• Dans les années 1990, les premières distributions Linux apparaissent (ex : Slackware, 
+Debian) et Linux commence à être utilisé en production, notamment serveurs et super￾ordinateurs. 
+• Aujourd’hui, Linux couvre un spectre très large : serveurs, PC, systèmes embarqués, 
+smartphones (via Android), super-ordinateurs. 
+Les distributions Linux : qu’est-ce que c’est et pourquoi en autant ?
+• Pourquoi autant de distributions ? Parce que les usages sont variés : pour desktop, 
+serveur, sécurité, embarqué, grand public, entreprises. Chaque distribution peut faire 
+des choix différents (interface, paquets, cycle de support, philosophie).
+• Exemples de distributions populaires et leurs usages :
+• Ubuntu (grand public, desktop & serveur)
+• Red Hat Enterprise Linux (entreprises, serveurs)
+• Debian (communauté, stabilité)
+===== page 6 =====
+High-Tech Administration Sous Unix
+5 Prof SALAMA Adib
+• Chaque distribution utilise un système de gestion de paquets (ex : APT pour 
+Debian/Ubuntu, DNF pour Fedora/RHEL, Pacman pour Arch) : cela influence la 
+maintenance, les mises à jour.
+Types de systèmes d’exploitation Unix
+Les systèmes d’exploitation Unix peuvent être classés en deux grandes catégories :
+• les systèmes basés sur Unix
+• les systèmes de type Unix (Unix-like)
+Les noms parlent d’eux-mêmes, mais voyons la différence plus en détail.
+1. Systèmes d’exploitation basés sur Unix
+Ces systèmes sont issus directement du système Unix original.
+Ils ont été développés à partir du code source Unix ou selon ses principes fondamentaux.
+Grâce à leur robustesse et leur souplesse, ils sont très utilisés dans les grands centres de 
+données et les environnements de gestion de réseau.
+Exemples :
+• macOS (héritier de BSD/Unix)
+• Solaris (Oracle)
+• AIX (IBM)
+2. Systèmes d’exploitation de type Unix (Unix-like)
+Ces systèmes ne proviennent pas directement du code source original d’Unix,
+mais imitent son comportement et ses fonctionnalités.
+Ils respectent les standards Unix (POSIX) tout en étant développés indépendamment.
+Ils ne sont pas certifiés Unix, mais restent compatibles avec la plupart des logiciels Unix.
+Exemples :
+• Linux (Ubuntu, Red Hat, Debian, etc.)
+• FreeBSD
+• Android (basé sur le noyau Linux)
+===== page 7 =====
+High-Tech Administration Sous Unix
+6 Prof SALAMA Adib
+Unix-based vs Unix-like
+Caractéristique Systèmes basés sur Unix Systèmes de type Unix 
+(Unix-like)
+Définition Dérivés directement du système Unix 
+original.
+Similaires à Unix, mais 
+développés 
+indépendamment.
+Exemples macOS, Solaris, AIX Linux, FreeBSD, Android
+Code source Souvent propriétaire, non public. Généralement open source et 
+accessible à tous.
+Public cible Grandes entreprises, serveurs, stations 
+de travail.
+Individus, développeurs, 
+PME, serveurs.
+Personnalisation Limitée, contrôlée par le fournisseur 
+(ex. : Apple).
+Très personnalisable, 
+nombreuses distributions 
+disponibles.
+Interface utilisateur Souvent graphique (ex. : interface 
+macOS).
+Peut être en ligne de 
+commande (CLI) ou 
+graphique (ex. : Linux).
+===== page 8 =====
+High-Tech Administration Sous Unix
+7 Prof SALAMA Adib
+Quels sont les principaux avantages de Linux ?
+• Coût réduit : Beaucoup de distributions Linux sont gratuites ou à faible coût (licence 
+libre). Cela réduit les frais de licence par rapport à OS propriétaires. 
+• Open source / personnalisable : Le fait que le code soit ouvert permet aux utilisateurs 
+ou entreprises de modifier, adapter, optimiser selon leurs besoins. 
+• Sécurité et fiabilité : Linux est réputé moins vulnérable (grâce à grande communauté, 
+correctifs rapides, modèle de permissions utilisateurs robuste) ; utilisé en serveurs 
+critiques. 
+• Performance et compatibilité matériel : Peut fonctionner sur du matériel plus ancien 
+ou varié. Idéal pour ré-utiliser des machines ou pour des usages embarqués. 
+• Large écosystème : Grâce aux distributions multiples, choix variés, communauté, 
+documentation, support.
+• Adapté aux serveurs et à l’infrastructure cloud : Très utilisé dans les datacenters, le 
+cloud, les super-ordinateurs. 
+Architecture de Unix
+===== page 9 =====
+High-Tech Administration Sous Unix
+8 Prof SALAMA Adib
+Architecture de Unix/Linux – Les 4 couches principales
+Couche 1 : Matériel (Hardware)
+C’est la couche la plus simple et la moins « intelligente ». Elle comprend tous les composants 
+physiques de la machine : processeur, mémoire, disque dur, clavier, écran, cartes réseau, etc.
+C’est la base sur laquelle repose tout le système.
+→ Le matériel fournit les ressources physiques sur lesquelles les autres couches s’appuient.
+Couche 2 : Noyau (Kernel)
+Le noyau est le cœur du système Unix/Linux.
+Il agit comme un intermédiaire entre le matériel et les utilisateurs.
+Il gère la communication avec le matériel via les pilotes de périphériques (device drivers) et 
+assure une utilisation efficace des ressources.
+Ses rôles principaux :
+• Gestion des processus : allocation mémoire, planification CPU, synchronisation 
+(paging, context switching, etc.).
+• Gestion des fichiers : lecture/écriture et accès sécurisé aux données stockées.
+→ Le noyau contrôle l’accès au matériel et gère les ressources essentielles (mémoire, 
+processus, fichiers).
+Couche 3 : Shell
+Le Shell est un interpréteur de commandes.
+Il fait le lien entre l’utilisateur et le noyau.
+Quand l’utilisateur tape une commande, le shell la traduit et la transmet au noyau pour 
+exécution, puis renvoie le résultat à l’écran.
+Types de shells courants :
+• Bourne Shell (sh) : le shell historique, simple et efficace.
+• C Shell (csh) : ajoute des fonctionnalités comme l’historique des commandes.
+• Korn Shell (ksh) : améliore la performance et combine les avantages des précédents.
+→ Le shell traduit les commandes utilisateur en instructions compréhensibles par le système.
+Couche 4 : Applications (Application Programs)
+C’est la couche la plus externe, celle que les utilisateurs voient et utilisent.
+Elle regroupe tous les programmes et outils (éditeurs de texte, navigateurs, outils système, 
+scripts, etc.) qui s’appuient sur le shell et le noyau pour fonctionner.
+→ Les applications permettent aux utilisateurs d’exploiter le système au quotidien via des 
+programmes interactifs.
+===== page 10 =====
+High-Tech Administration Sous Unix
+9 Prof SALAMA Adib
+Les principales caractéristiques du système d’exploitation Unix
+Capacité multi-utilisateur
+• Unix permet à plusieurs utilisateurs d’accéder simultanément aux ressources du 
+système.
+Chaque utilisateur peut exécuter ses propres tâches, que ce soit sur les mêmes fichiers 
+ou sur des processus différents.
+• Pourquoi c’est important :
+Cela permet une meilleure utilisation des ressources, surtout dans les environnements 
+de serveurs partagés (entreprises, universités, etc.).
+→ Plusieurs utilisateurs peuvent travailler en même temps sans se gêner.
+Support du multitâche
+• Unix peut exécuter plusieurs processus en parallèle, sans interruption du système.
+Exemple :
+Un développeur peut compiler un programme, modifier un fichier et exécuter un script en même 
+temps.
+→ Unix gère efficacement plusieurs tâches simultanées.
+Écrit en langage C
+• Unix a été l’un des premiers systèmes d’exploitation écrits en langage C.
+Cela le rend portable, c’est-à-dire qu’il peut être adapté à différents matériels sans 
+réécriture complète.
+Impact :
+Les entreprises n’ont plus besoin d’un OS spécifique à chaque machine, ce qui réduit 
+considérablement les coûts.
+→ Le code en C rend Unix facilement adaptable à tout type de matériel.
+Structure hiérarchique des fichiers
+Unix organise ses fichiers sous forme d’une arborescence, semblable à un arbre, partant de la 
+racine /.
+Cette organisation rend la recherche et la gestion des fichiers intuitives et rapides.
+→ Les fichiers sont organisés de manière claire et logique, facilitant leur gestion.
+===== page 11 =====
+High-Tech Administration Sous Unix
+10 Prof SALAMA Adib
+Interface en ligne de commande puissante (CLI)
+• Le shell Unix permet d’interagir directement avec le système via des commandes.
+Même si cela paraît ancien, c’est un outil extrêmement puissant pour automatiser et 
+contrôler les opérations.
+Exemple :
+Un administrateur système peut, avec quelques lignes de commande, automatiser des tâches 
+qui prendraient des heures via une interface graphique.
+→ Le terminal Unix est un outil puissant pour exécuter et automatiser les tâches.
+Réseau intégré au cœur du système
+• Unix a été conçu dès l’origine pour la communication réseau.
+Il intègre des outils et protocoles permettant l’échange fluide d’informations entre 
+machines et utilisateurs.
+Exemple :
+Les serveurs de messagerie et de collaboration des entreprises reposent souvent sur Unix.
+→ Unix a la connectivité réseau dans son ADN.
+Extensible et personnalisable
+• Unix offre une interface de programmation standard (API) qui permet d’ajouter 
+facilement de nouvelles fonctionnalités par des programmes externes.
+Résultat :
+Les organisations peuvent adapter Unix à leurs besoins spécifiques sans dépendre d’un 
+fournisseur unique.
+→ Unix est modulaire : on peut l’étendre ou le modifier selon les besoins.
+Sécurité robuste
+• Unix intègre des mécanismes de sécurité puissants : authentification des utilisateurs, 
+permissions de fichiers, chiffrement des données, etc.
+Pourquoi c’est essentiel :
+Les entreprises font confiance à Unix pour protéger leurs informations sensibles contre les 
+accès non autorisés.
+→ Unix protège efficacement les données et les accès utilisateurs.
+Compatibilité élevée
+• Unix est très flexible et interopérable : il fonctionne bien avec d’autres systèmes 
+d’exploitation et divers formats de fichiers.
+→ Unix s’adapte facilement à d’autres environnements techniques.
+===== page 12 =====
+High-Tech Administration Sous Unix
+11 Prof SALAMA Adib
+II. Gestion des partitions & Arborescence des fichiers 
+Linux
+Qu’est-ce qu’un système de fichiers Unix ?
+Un système de fichiers Unix est une méthode permettant de stocker et d’organiser de grandes 
+quantités de données afin d’en faciliter la gestion.
+Dans ce système :
+• Le fichier constitue la plus petite unité de stockage d’informations.
+• Les fichiers sont regroupés dans des répertoires (dossiers), eux-mêmes organisés sous 
+forme d’arborescence, semblable à un arbre hiérarchique appelé système de fichiers.
+Le répertoire de plus haut niveau de cette arborescence est appelé « root » (racine) et est 
+représenté par le symbole « / ».
+→ Tous les autres fichiers et répertoires sont considérés comme des « descendants » de la 
+racine.
+Arborescence de fichiers Linux
+• Linux utilise une structure hiérarchique avec un seul point d’entrée : / (root).
+Les répertoires standards suivent la norme FHS – Filesystem Hierarchy Standard.
+===== page 13 =====
+High-Tech Administration Sous Unix
+12 Prof SALAMA Adib
+Arborescence de fichiers Linux: Principaux répertoires
+Répertoire Rôle
+/ Racine du système
+/bin Commandes de base nécessaires au système
+/sbin Outils d’administration (sudo/root)
+/etc Fichiers de configuration système
+/var Données variables (logs, spool…)
+/usr Applications utilisateur & librairies
+/home Répertoires personnels des utilisateurs
+/tmp Fichiers temporaires
+/dev Représente les périphériques sous forme de fichiers
+/proc Infos noyau / processus (système virtuel)
+Les types de fichiers dans un système de fichiers Unix
+Les systèmes de fichiers Unix comportent six types principaux de fichiers, chacun ayant un rôle, 
+un emplacement et une méthode d’identification spécifiques.
+1. Fichiers ordinaires (Ordinary Files)
+Ce sont les fichiers les plus courants. Ils contiennent des données, du texte ou des instructions 
+de programmes.
+Ils sont stockés dans des répertoires, mais ne peuvent pas contenir d’autres fichiers.
+Dans la commande ls -l, ils sont marqués par le symbole « - ».
+→ Fichiers classiques contenant des données ou du code (repérés par “-”).
+2. Répertoires (Directories)
+• Les répertoires servent à organiser les fichiers et autres répertoires.
+Ils forment une structure hiérarchique dont la racine / est le point de départ.
+Chaque entrée (fichier ou dossier) possède un nom et un numéro d’inode unique 
+(identifiant interne).
+Dans ls -l, un répertoire est marqué par la lettre « d ».
+→ Contiennent d’autres fichiers ou répertoires (repérés par “d”).
+===== page 14 =====
+High-Tech Administration Sous Unix
+13 Prof SALAMA Adib
+3. Fichiers spéciaux (Special Files)
+Ces fichiers représentent les périphériques matériels du système (entrées/sorties 
+comme imprimantes, disques, etc.).
+Ils se divisent en deux catégories :
+• Fichiers spéciaux de type caractère (c) : transfert caractère par caractère (ex. : 
+terminal, souris).
+• Fichiers spéciaux de type bloc (b) : transfert en blocs de données (ex. : disques durs).
+→ Représentent les périphériques matériels (c pour caractère, b pour bloc).
+4. Tubes (Pipes)
+Les pipes permettent de transférer la sortie d’une commande comme entrée d’une autre.
+Ils sont représentés par le symbole « | » (exemple : who | wc -l).
+Dans ls -l, un pipe est repéré par la lettre « p ».
+→ Sert à connecter des commandes entre elles (repéré par “p”).
+Exemple : rechercher les tubes nommés présents sur le système :
+# find /run /var /tmp -type p 2>/dev/null
+/run/initctl
+5. Sockets
+Les sockets permettent la communication entre programmes sur une même machine (local).
+Très utilisés dans les applications client-serveur.
+Dans ls -l, ils sont identifiés par la lettre « s ».
+→ Sert à la communication entre processus (repéré par “s”).
+Exemple :
+# ll /run/systemd/private
+6. Liens symboliques (Symbolic Links ou Soft Links)
+Les liens symboliques fonctionnent comme des raccourcis pointant vers d’autres fichiers.
+Lorsqu’on y accède, ils redirigent vers le fichier cible.
+Si le fichier cible est supprimé ou déplacé, le lien devient invalide.
+Dans ls -l, ils sont notés par la lettre « l ».
+→ Raccourcis vers d’autres fichiers (repérés par “l”).
+===== page 15 =====
+High-Tech Administration Sous Unix
+14 Prof SALAMA Adib
+Tableau récapitulatif
+Type Description Exemple visuel ls -l
+Fichier classique Texte, binaire -rw-r--r--
+Dossier Contient d'autres fichiers drwxr-xr-x
+Lien symbolique Pointeur vers un autre fichier lrwxrwxrwx
+Fichier spécial bloc Périphérique stockage brw-rw----
+Fichier spécial caractère Périphérique en flux crw-rw----
+Pipe/FIFO Communication inter-process prw-rw-r--
+Socket Communication réseau locale srwxr-xr-x
+Droits & sécurité des fichiers Linux
+• Chaque fichier a 3 catégories d’accès :
+Catégorie Signification
+u → user Propriétaire
+g → group Groupe associé
+o → others Tous les autres
+• Et 3 types de permissions :
+Permission Symbole Exemple
+Lecture r Peut lire le fichier/lister le répertoire
+Écriture w Peut écrire/modifier
+Exécution x Peut exécuter / entrer dans un dossier
+===== page 16 =====
+High-Tech Administration Sous Unix
+15 Prof SALAMA Adib
+Exemple : -rwxr-x---
+→ User : rwx / Groupe : r-x / Others : ---
+Commandes à manipuler :
+• Affichages droits : ls -l
+• Modification droite : chmod
+• Changement propriétaire : chown
+• Changement groupe : chgrp
+• Gestion du umask (droits par défaut)
+Modifier les permissions
+1. En notation symbolique
+# chmod u+x script.sh
+→ ajoute le droit d’exécution au propriétaire (u pour user).
+Autres exemples :
+# chmod g-w fichier.txt # retire le droit d’écriture au groupe
+# chmod o+r fichier.txt # donne le droit de lecture aux autres
+#chmod u=rwx,g=rx,o=r fichier.txt # droits complets précis
+2. En notation octale
+Chaque droit correspond à une valeur numérique :
+Droit Valeur
+r 4
+w 2
+x 1
+===== page 17 =====
+High-Tech Administration Sous Unix
+16 Prof SALAMA Adib
+On additionne les valeurs pour chaque catégorie :
+Catégorie r w x Total
+Propriétaire 4 2 1 7
+Groupe 4 0 1 5
+Autres 4 0 0 4
+→ Ce qui donne chmod 754 fichier.txt (signifie rwxr-xr--)
+3. Exemples :
+# chmod 777 fichier.txt # tous les droits pour tout le monde (à éviter)
+# chmod 644 fichier.txt # lecture/écriture pour user, lecture pour les autres
+# chmod 600 fichier.txt # privé : seul le propriétaire peut lire/écrire
+# chmod 755 script.sh # exécutable pour tous, modifiable seulement par user
+Les partitions et systèmes de fichiers sous Unix/Linux
+1. Qu’est-ce qu’une partition ?
+Une partition est une division logique d’un disque dur (ou SSD).
+Elle permet de séparer le disque en plusieurs sections indépendantes, chacune pouvant 
+contenir un système de fichiers différent
+Exemple : Un disque de 1 To peut être divisé en :
+• une partition pour le système (/),
+• une pour les données (/home),
+• une pour l’échange mémoire (swap).
+→ But principal : mieux organiser, sécuriser et gérer l’espace disque.
+Disque Partition Point de montage Utilisation
+/dev/sda
+/dev/sda1 / Système (OS)
+/dev/sda2 /home Dossiers utilisateurs
+/dev/sda3 swap Mémoire d’échange
+===== page 18 =====
+High-Tech Administration Sous Unix
+17 Prof SALAMA Adib
+2. Le rôle du point de montage
+• Linux n’associe pas les partitions à des lettres (C:, D:, etc.) comme Windows.
+• Chaque partition est montée dans l’arborescence à un endroit précis (le point de 
+montage).
+• Ce point est simplement un dossier (vide au départ) où la partition devient accessible.
+Exemple :
+# mount /dev/sdb1 /mnt/data
+→ /mnt/data devient l’endroit où tu accèdes au contenu de /dev/sdb1.
+• Une partition ne devient accessible qu’une fois montée dans l’arborescence.
+• Le point de montage est le répertoire où elle est attachée.
+Exemple :
+# mount /dev/sda2 /home
+→ Cela signifie : la partition /dev/sda2 devient accessible à partir du dossier /home.
+Visualiser les partitions montées :
+# lsblk ou # df –h
+Exemple de sortie:
+===== page 19 =====
+High-Tech Administration Sous Unix
+18 Prof SALAMA Adib
+3. Le fichier /etc/fstab
+• Pour que les partitions soient montées automatiquement au démarrage,
+• on les déclare dans le fichier /etc/fstab
+• Chaque ligne indique :
+<source> <point_montage> <type> <options> <dump> <pass>
+Exemple :
+UUID=1c2b5c4e-2bcb-4ac8-b843-d9ab84b8d51d /home ext4 defaults 0 2
+Avec:
+• UUID : identifiant unique de la partition (plus fiable que /dev/sda1)
+• defaults : options standards (lecture/écriture, etc.)
+• 0 et 2 : options de sauvegarde et d’ordre de vérification.
+Schéma: 
+===== page 20 =====
+High-Tech Administration Sous Unix
+19 Prof SALAMA Adib
+Commandes :
+Commande Rôle Exemple / Résultat attendu
+lsblk Liste les disques, partitions et points de 
+montage
+montre /dev/sda1, /, /home
+df -h Affiche l’espace disque utilisé et monté colonnes “Filesystem” et “Mounted on”
+blkid Affiche UUID et type de système de 
+fichiers utile pour /etc/fstab
+mount Monte une partition manuellement mount /dev/sdb1 /mnt/test
+umount Démonte une partition umount /mnt/test
+cat /etc/fstab Affiche les montages automatiques vérifie les partitions configurées
+===== page 21 =====
+High-Tech Administration Sous Unix
+20 Prof SALAMA Adib
+4. Qu’est-ce qu’un système de fichiers ?
+• Un système de fichiers (filesystem) est la méthode d’organisation et de gestion des 
+données sur une partition.
+• Il définit comment les fichiers sont stockés, lus, supprimés et protégés.
+En résumé:
+• Une partition = un espace de stockage
+• Un système de fichiers = la manière dont cet espace est organisé
+Les systèmes de fichiers les plus courants sous Linux :
+Système de 
+fichiers Description Utilisation principale
+ext4
+(Fourth Extended Filesystem) système standard 
+Linux, stable et performant Linux desktop & serveurs
+XFS Haute performance pour gros fichiers, journalisé Serveurs, bases de données
+Btrfs Moderne, supporte snapshots et compression Systèmes récents
+FAT32 / 
+exFAT
+Compatibles avec Windows/macOS, mais peu 
+sécurisés Clés USB, disques externes
+NTFS Système de fichiers Windows Disques externes ou dual boot
+swap Espace d’échange pour la mémoire virtuelle Partition spéciale
+Vérifier le type de système de fichiers :
+# df –T ou # lsblk –f
+===== page 22 =====
+High-Tech Administration Sous Unix
+21 Prof SALAMA Adib
+Exemple: 
+Résumé global:
+Élément Rôle
+Partition Division logique du disque
+Point de montage Répertoire où la partition est accessible
+Système de fichiers Méthode d’organisation des données
+fstab Fichier qui définit le montage automatique
+===== page 23 =====
+High-Tech Administration Sous Unix
+22 Prof SALAMA Adib
+III. Les processus, le Shell (et ses variables), et la 
+gestion des utilisateurs
+Les processus sous Unix/Linux
+1. Qu’est-ce qu’un processus ?
+• Un processus est un programme en cours d’exécution.
+• Chaque commande lancée crée un processus (même les scripts ou applications 
+graphiques).
+• Chaque processus reçoit un PID (Process ID) unique.
+Exemple :
+# sleep 60 &
+# ps
+→ sleep 60 est un processus, avec un numéro PID affiché par ps.
+PID, PPID et TTY
+Élément Signification Description
+PID (Process ID) Identifiant du processus Numéro unique attribué par le 
+noyau à chaque processus
+PPID (Parent Process ID) Identifiant du processus parent Le processus qui a lancé celui￾ci
+TTY (Teletype Terminal) Terminal d’origine Indique depuis quel terminal le 
+processus a été lancé
+===== page 24 =====
+High-Tech Administration Sous Unix
+23 Prof SALAMA Adib
+Exemple: 
+# ps –f
+Ici :
+• bash a le PID 4280
+• la commande ps est son enfant → PPID = 4280
+• le terminal est pts/1
+Signification des colonnes :
+Colonne Signification
+UID Utilisateur propriétaire du processus
+PID Identifiant unique du processus
+PPID Identifiant du processus parent, celui qui a lancé le processus
+C Indicateur d'utilisation du CPU
+STIME Heure de démarrage du processus
+TTY Terminal auquel le processus est attaché
+TIME Temps CPU cumulé consommé par le processus
+CMD Commande correspondant au processus
+===== page 25 =====
+High-Tech Administration Sous Unix
+24 Prof SALAMA Adib
+Types de processus
+Type Description Exemple
+Premier plan 
+(foreground)
+Le processus s’exécute directement 
+dans le terminal. ping google.com
+Arrière-plan 
+(background)
+Le processus continue de tourner 
+sans bloquer le terminal. ping google.com &
+Daemon Processus système tournant en 
+permanence.
+sshd, systemd
+Zombie Processus terminé mais non nettoyé. À montrer avec `ps aux
+Les différents états STAT
+Codes affichés dans la colonne STAT de la commande ps :
+Code Signification
+R Running : en cours d'exécution ou prêt à s'exécuter
+S Sleeping : en attente d'un événement
+D Attente non interruptible, souvent liée aux E/S
+T Stopped : processus arrêté
+Z Zombie : processus terminé, mais pas encore récupéré par son parent
+I Thread du noyau inactif
+< Priorité élevée
+N Priorité basse
+s Leader de session
+l Processus multithread
++ Appartient au groupe de processus au premier plan
+===== page 26 =====
+High-Tech Administration Sous Unix
+25 Prof SALAMA Adib
+Outils d’observation
+1. ps → afficher les processus
+• Quelques options utiles :
+• ps # Affiche les processus du terminal courant
+• ps -f # Format complet (PID, PPID, TTY, CMD)
+• ps -ef # Tous les processus du système
+• ps aux # Version BSD, très courante
+ps aux affiche tous les processus, avec notamment l'utilisation du CPU et de la mémoire. 
+Colonnes affichées :
+Colonne Signification
+USER Utilisateur propriétaire du processus
+PID Identifiant unique du processus
+%CPU Pourcentage d'utilisation du CPU
+%MEM Pourcentage de mémoire physique utilisée
+VSZ Taille de la mémoire virtuelle en KiB
+RSS Mémoire physique résidente en KiB
+TTY Terminal associé (? = aucun terminal)
+STAT État du processus
+START Heure ou date de démarrage
+TIME Temps CPU cumulé consommé
+COMMAND Commande ou nom du processus
+2. top → supervision en temps réel
+• Permet d’observer :
+• le PID
+• l’utilisation CPU et mémoire
+• l’état du processus (R = running, S = sleeping, Z = zombie)
+• l’utilisateur et la commande
+3. htop (version améliorée)
+• Interface plus lisible et interactive (nécessite sudo apt install htop).
+===== page 27 =====
+High-Tech Administration Sous Unix
+26 Prof SALAMA Adib
+4. pstree → afficher la hiérarchie des processus
+Comment
+➢ Mettre un processus en arrière-plan ?
+# sleep 100 &
+# jobs
+➢ Suspendre / reprendre un processus ?
+Exemple: 
+# ping google.com
+Appuyer sur Ctrl+Z → met le processus en pause
+# bg # le relance en arrière-plan
+# fg # le ramène au premier plan
+➢ Terminer un processus ?
+# kill <PID>
+# kill -9 <PID> # Force la terminaison
+===== page 28 =====
+High-Tech Administration Sous Unix
+27 Prof SALAMA Adib
+À retenir :
+• Ctrl + Z : suspend le processus (mise en pause).
+• Ctrl + C : demande l'arrêt du processus (signal SIGINT).
+• Ctrl + X : ne sert pas à arrêter un processus.
+• fg : reprend un processus suspendu au premier plan.
+• bg : reprend un processus suspendu en arrière-plan.
+Commandes de gestion
+Commande Fonction
+ps -ef Liste tous les processus en cours
+pstree Visualiser la hiérarchie des processus
+Top / htop Affiche en temps réel les processus
+kill <PID> Termine un processus
+kill -9 <PID> Force la fin d’un processus bloqué
+jobs Liste les tâches en arrière-plan
+fg %1 Ramène un processus au premier plan
+bg %1 Relance un processus en arrière-plan
+Le Shell et les variables
+1. Le rôle du Shell
+• Le Shell est l’interface entre l’utilisateur et le système.
+• Il interprète les commandes, gère les processus, et utilise des variables.
+• Le shell le plus courant est bash, mais il existe aussi zsh, ksh, csh, etc.
+2. Les variables du Shell
+• Une variable est une valeur stockée temporairement dans la session.
+• Il existe deux types :
+o Variables locales → valables dans le shell courant.
+o Variables d’environnement → valables pour tous les processus enfants.
+===== page 29 =====
+High-Tech Administration Sous Unix
+28 Prof SALAMA Adib
+Sous Linux, il existe plusieurs interpréteurs de commandes :
+Shell Description Exécutable
+Bourne Shell Le shell d’origine Unix /bin/sh
+Bash (Bourne 
+Again Shell) Version améliorée du Bourne shell /bin/bash
+C Shell (csh) Syntaxe proche du C /bin/csh
+Korn Shell (ksh) Compatible Bourne, plus rapide /bin/ksh
+Z Shell (zsh) Moderne, très utilisé aujourd’hui /bin/zsh
+Shell interactif vs non-interactif
+Type Description Exemple
+Shell interactif L’utilisateur saisit des commandes 
+directement dans le terminal.
+Quand tu ouvres un terminal 
+(bash) et tapes ls, pwd, etc.
+Shell non-interactif Exécute des commandes 
+automatiquement (script, cron, etc.).
+Un fichier .sh lancé par bash 
+script.sh
+Variables du Shell
+1. Variables locales
+• Créées dans la session courante :
+# nom=« Ahmed"
+# echo $nom
+2. Variables d’environnement
+Disponibles pour les processus enfants :
+# export LANG=fr_FR.UTF-8
+===== page 30 =====
+High-Tech Administration Sous Unix
+29 Prof SALAMA Adib
+3. Variables spéciales
+Variable Description
+$USER Nom d’utilisateur
+$HOME Répertoire personnel
+$PWD Répertoire courant
+$PATH Répertoires où le Shell cherche les commandes
+$? Code retour de la dernière commande (0 = succès)
+$$ PID du Shell
+$0 Nom du script exécuté
+$1, $2, ... Arguments passés à un script
+Le Shell et les variables
+Commandes :
+Commande Description
+set Affiche toutes les variables locales
+env Affiche les variables d’environnement
+echo $VAR Affiche la valeur d’une variable
+export VAR=value Crée une variable d’environnement
+unset VAR Supprime une variable
+Pour afficher uniquement les variables, sans les fonctions du shell :
+# set -o posix
+# set
+# set +o posix
+Variables spéciales :
+===== page 31 =====
+High-Tech Administration Sous Unix
+30 Prof SALAMA Adib
+Variable Signification
+$USER Nom de l’utilisateur
+$HOME Répertoire personnel
+$PWD Répertoire courant
+$SHELL Shell utilisé
+$PATH Répertoires où le Shell cherche les commandes
+$? Code de retour de la dernière commande (0 = succès)
+Alias
+Un alias permet de créer une commande personnalisée :
+# alias ll='ls -l --color=auto’
+# alias maj='sudo apt update && sudo apt upgrade -y’
+Pour voir tous les alias :
+# alias
+Pour supprimer un alias :
+#unalias maj
+Redirections
+Opérateur Description Exemple
+>
+Redirige la sortie standard vers un 
+fichier (écrase le contenu) ls > liste.txt
+>>
+Redirige la sortie standard en 
+ajoutant au fichier echo "test" >> liste.txt
+<
+Lit les données d’un fichier en 
+entrée standard sort < noms.txt
+2> Redirige les erreurs (stderr) ls /root 2> erreurs.txt
+&> Redirige stdout + stderr commande &> sortie.txt
+===== page 32 =====
+High-Tech Administration Sous Unix
+31 Prof SALAMA Adib
+→ stdout (1) = sortie standard, stderr (2) = erreurs
+Alors :
+• > : sortie normale uniquement
+• 2> : erreurs uniquement
+• &> ou > … 2>&1 : tout ensemble (résultats + erreurs)
+• >> : ajoute sans écraser le fichier existant
+Pipes ( | )
+Une pipe permet d’enchaîner plusieurs commandes :
+la sortie de la première devient l’entrée de la suivante.
+Exemples :
+ls | grep ".txt"
+cat /etc/passwd | wc -l
+ps aux | grep bash
+→ Les pipes ne créent pas de fichiers temporaires, ils passent les données directement en 
+mémoire.
+Scripts Shell simples
+Un script shell est un fichier texte contenant des commandes Linux.
+Exemple 1:
+• Fichier bonjour.sh
+#!/bin/bash
+# Script simple
+nom="Ahmed"
+echo "Bonjour $nom !«
+date
+• Rendre le fichier exécutable :
+# chmod +x bonjour.sh
+• Lancer le script :
+# ./bonjour.sh
+===== page 33 =====
+High-Tech Administration Sous Unix
+32 Prof SALAMA Adib
+Exemple 2 :
+Fichier info.sh
+#!/bin/bash
+echo "Nom du script : $0"
+echo "Premier argument : $1"
+echo "Deuxième argument : $2"
+echo "Nombre d'arguments : $# »
+Exécution :
+# ./info.sh Hello HighTech 
+===== page 34 =====
+High-Tech Administration Sous Unix
+33 Prof SALAMA Adib
+IV. Gestion des utilisateurs et des groupes sous Linux
+1. Structure des fichiers systèmes:
+Sous Linux, les informations concernant les utilisateurs, groupes et mots de passe sont 
+enregistrées dans trois fichiers essentiels :
+Fichier Contenu Exemple d’entrée
+/etc/passwd Liste des utilisateurs ahmed:x:1000:1000:Ahmed:/home/ahmed:/bin/bash
+/etc/shadow Mots de passe hashés + 
+infos d’expiration ahmed:$6$Sde2K...:19500:0:99999:7::: 
+/etc/group Liste des groupes et leurs 
+membres sudo:x:27:ahmed,admin
+/etc/passwd – utilisateurs
+Chaque ligne représente un utilisateur:
+• nom_utilisateur:x:UID:GID:commentaire:home_directory:shell
+Exemple:
+• ahmed:x:1000:1000:Ahmed:/home/ahmed:/bin/bash
+Champ Description
+ahmed Nom d’utilisateur
+x Indique que le mot de passe est dans /etc/shadow
+1000 UID (User ID)
+1000 GID (Group ID principal)
+Ahmed Commentaire (nom complet)
+/home/ahmed Répertoire personnel
+/bin/bash Shell par défaut
+===== page 35 =====
+High-Tech Administration Sous Unix
+34 Prof SALAMA Adib
+/etc/shadow – mots de passe hashés
+Contient les hashs de mots de passe et les paramètres d’expiration.
+Exemple : ahmed:$6$HT6Ax...$JLpQkt3h:19500:0:99999:7:::
+Champ Description
+$6$ Algorithme SHA-512
+19500 Date de dernière modification
+99999 Durée de validité
+7 Délai avant expiration
+Format complet d'une ligne de /etc/shadow :
+nom:hash:lastchg:min:max:warn:inactive:expire
+etc/group – groupes
+Format :
+nom_groupe:x:GID:liste_des_utilisateurs
+Exemple :
+sudo:x:27:ahmed,admin
+Champ Description
+sudo Nom du groupe
+x Champ du mot de passe (rarement utilisé)
+27 GID (Group ID)
+ahmed,admin Membres du groupe
+2. Commandes de gestion des utilisateurs
+Créer un utilisateur:
+# sudo useradd -m -s /bin/bash ahmed
+===== page 36 =====
+High-Tech Administration Sous Unix
+35 Prof SALAMA Adib
+# sudo passwd ahmed
+Option Signification
+-m Crée le répertoire personnel /home/ahmed
+-s /bin/bash Définit le shell
+-d /chemin Définit un répertoire personnel différent
+-u 1050 Spécifie l’UID
+-g groupe Définit le groupe principal
+Modifier un utilisateur :
+# sudo usermod -l nouveau_nom ahmed
+# sudo usermod -d /home/nouveau -m ahmed
+# sudo usermod -s /bin/zsh ahmed
+Pour changer le mot de passe :
+# sudo passwd ahmed
+Supprimer un utilisateur :
+# sudo userdel ahmed
+# sudo userdel -r ahmed # Supprime aussi son /home
+3. Gestion des groupes
+Créer un groupe :
+# sudo groupadd devs
+Ajouter un utilisateur à un groupe :
+# sudo usermod -aG devs ahmed
+Option Description
+-a Ajoute (sans retirer les autres groupes)
+-G Liste des groupes secondaires
+===== page 37 =====
+High-Tech Administration Sous Unix
+36 Prof SALAMA Adib
+Supprimer un groupe :
+# sudo groupdel devs
+Lister les groupes d’un utilisateur :
+# groups ahmed
+# id ahmed
+Résultat :
+uid=1000(ahmed) gid=1000(ahmed) groups=1000(ahmed),27(sudo),1001(devs)
+4. sudo et /etc/sudoers
+• sudo exécute une commande avec les droits d'un autre utilisateur (root par défaut) et 
+journalise chaque appel.
+• Les règles se trouvent dans /etc/sudoers et /etc/sudoers.d/ : toujours les éditer avec 
+visudo, qui vérifie la syntaxe.
+# Format : qui machines=(en_tant_que) commandes
+root ALL=(ALL:ALL) ALL
+%sudo ALL=(ALL:ALL) ALL # groupe sudo (Debian/Ubuntu) ; wheel sur RHEL
+%ops ALL=(root) /usr/bin/systemctl restart ssh
+backup ALL=(root) NOPASSWD: /usr/local/bin/sauvegarde.sh
+$ sudo visudo -f /etc/sudoers.d/ops # une règle par fichier
+$ sudo -l # ce que j'ai le droit de faire
+→ Préférer des commandes précises à ALL ; NOPASSWD seulement pour des scripts maîtrisés.
+===== page 38 =====
+High-Tech Administration Sous Unix
+37 Prof SALAMA Adib
+5. Comptes : expiration, verrouillage, valeurs par défaut
+Commande ou fichier Rôle
+sudo chage -l ahmed Afficher la politique d'expiration du compte
+sudo chage -M 90 -W 7 ahmed Mot de passe valable 90 jours, alerte 7 jours avant
+sudo chage -E 2027-06-30 stagiaire Date d'expiration du compte
+sudo passwd -l ahmed / -u Verrouiller / déverrouiller le mot de passe
+sudo usermod -s /usr/sbin/nologin svc Compte de service sans shell interactif
+/etc/login.defs Valeurs par défaut : PASS_MAX_DAYS, UID_MIN, 
+UMASK…
+/etc/skel/ Modèle copié dans chaque nouveau /home
+adduser (Debian/Ubuntu) Version interactive de useradd (crée le /home, 
+demande le mot de passe)
+===== page 39 =====
+High-Tech Administration Sous Unix
+38 Prof SALAMA Adib
+V. Environnement de l’utilisateur, PAM et OpenLDAP
+L’environnement de l’utilisateur
+1. Définition
+L’environnement utilisateur est l’ensemble des paramètres, variables et fichiers de configuration 
+qui définissent :
+• le comportement du shell,
+• les commandes disponibles,
+• et les valeurs par défaut propres à chaque utilisateur.
+2. Les fichiers de configuration
+Fichier Portée Rôle
+/etc/profile Global (tous les 
+utilisateurs)
+Définit les variables et paramètres 
+communs
+/etc/bashrc Global Contient les fonctions et alias globaux
+~/.bash_profile Utilisateur Chargé au login (une seule fois)
+~/.bashrc Utilisateur Chargé à chaque ouverture de terminal
+~/.bash_logout Utilisateur Exécuté à la déconnexion
+Exemple:
+# Dans ~/.bashrc
+export EDITOR=nano
+alias ll='ls -lh --color=auto'
+3. Variables d’environnement importantes
+Variable Description
+$PATH Répertoires de recherche des exécutables
+$HOME Répertoire personnel de l’utilisateur
+$LANG Langue du système
+$PS1 Format de l’invite de commande
+===== page 40 =====
+High-Tech Administration Sous Unix
+39 Prof SALAMA Adib
+$SHELL Type de shell utilisé
+Afficher toutes les variables : # printenv
+Exemple :
+#echo $PATH
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bi
+n
+/usr/local/sbin → exécutables administratifs locaux
+/usr/local/bin → programmes installés manuellement par l’Administrateur
+/usr/sbin et /usr/bin → exécutables système standards
+/sbin et /bin → outils essentiels du système
+/usr/games et /usr/local/games → programmes ludiques (hérités, rarement utilisés)
+/snap/bin → exécutables installés via le système Snap (Ubuntu Software)
+Commandes:
+Commande Description
+env Affiche les variables d’environnement
+set Affiche toutes les variables du shell
+export Définit une variable globale
+source ~/.bashrc Recharge la configuration sans redémarrer le shell
+Exemple:
+• $PATH = liste de répertoires où le système cherche les commandes.
+• Tu peux y ajouter un chemin personnalisé, par exemple :
+# export PATH=$PATH:/home/user/scripts
+(et pour le rendre permanent → ajoute cette ligne dans ton ~/.bashrc)
+===== page 41 =====
+High-Tech Administration Sous Unix
+40 Prof SALAMA Adib
+PAM (Pluggable Authentication Modules)
+1. Définition
+• PAM = Pluggable Authentication Modules
+• C’est un système modulaire qui gère l’authentification des utilisateurs sous Linux.
+• PAM permet de gérer l'authentification et les autorisations d'accès des utilisateurs.
+• Chaque service (login, sudo, ssh, su, etc.) passe par PAM pour vérifier les identifiants.
+Etape 1 : Utilisateur
+L'utilisateur tente de se connecter à un système Linux, par exemple via SSH.
+#ssh ahmed@192.168.1.10
+Etape 2 : Service (sshd, login, sudo…)
+Le service reçoit la demande de connexion et sollicite PAM pour effectuer les 
+vérifications nécessaires.
+Exemples :
+• sshd : connexion SSH.
+• login : connexion sur un terminal.
+• sudo : élévation de privilèges.
+• passwd : changement de mot de passe.
+Etape 3 : PAM – Configuration
+PAM consulte les règles associées au service, définies dans /etc/pam.d/.
+Exemple pour SSH :
+cat /etc/pam.d/sshd
+Ce fichier définit les modules PAM à utiliser et les règles de traitement, 
+notamment pour l'authentification, le contrôle des comptes et la gestion des 
+sessions.
+===== page 42 =====
+High-Tech Administration Sous Unix
+41 Prof SALAMA Adib
+Etape 4 : Modules PAM (.so)
+PAM exécute les modules configurés.
+Module Rôle
+pam_unix.so Authentification locale Linux
+pam_sss.so Authentification et gestion des comptes via SSSD
+pam_limits.so Application des limites de ressources utilisateur
+Etape 5 : Sources d'authentification
+Les modules utilisent les sources nécessaires :
+• Compte local : informations dans /etc/passwd et mots de passe protégés 
+dans /etc/shadow.
+• Compte LDAP : le module pam_sss.so communique avec SSSD, qui 
+interroge LDAP selon sa configuration.
+Le résultat remonte ensuite jusqu'au service, qui autorise ou refuse l'opération 
+selon l'ensemble des vérifications.
+Exemple : connexion SSH d'Ahmed
+Supposons que l'utilisateur ahmed existe dans l'annuaire LDAP hightech.local.
+1. Ahmed lance ssh ahmed@192.168.1.10.
+2. Le service sshd reçoit sa demande et sollicite PAM pour les étapes configurées.
+3. PAM lit /etc/pam.d/sshd, ainsi que les fichiers communs référencés.
+4. PAM utilise notamment pam_sss.so si l'authentification via SSSD est configurée.
+5. SSSD vérifie les informations d'authentification auprès de LDAP, ou utilise son 
+cache lorsque sa configuration le permet.
+6. Le résultat revient à PAM, puis à sshd, qui termine les contrôles et accepte ou 
+refuse la connexion.
+===== page 43 =====
+High-Tech Administration Sous Unix
+42 Prof SALAMA Adib
+Schéma : connexion SSH d'Ahmed avec un compte local (authentification par mot de passe, 
+sans LDAP ni SSSD).
+2. Structure de configuration PAM
+PAM (Pluggable Authentication Modules) utilise des fichiers de configuration pour définir les 
+règles d'authentification de chaque service Linux : SSH, login, sudo, passwd, etc.
+• Fichiers principaux :
+• /etc/pam.conf (rarement utilisé)
+• /etc/pam.d/ → un fichier par service
+• /etc/pam.d/login
+• /etc/pam.d/sshd
+• /etc/pam.d/sudo
+• Modules : /lib/x86_64-linux-gnu/security/*.so
+3. Architecture de PAM
+Les fichiers de configuration se trouvent dans : /etc/pam.d/
+Chaque service a son propre fichier :
+===== page 44 =====
+High-Tech Administration Sous Unix
+43 Prof SALAMA Adib
+• /etc/pam.d/login
+• /etc/pam.d/sshd
+• /etc/pam.d/sudo
+Les fichiers common-* contiennent des règles PAM communes et réutilisables par plusieurs 
+services Linux (SSH, login, sudo, etc.). Ils permettent de centraliser les politiques 
+d'authentification, de contrôle des comptes, de gestion des mots de passe et des sessions, afin 
+d'éviter de répéter les mêmes règles dans chaque service.
+À retenir : ce sont des règles partagées, appliquées uniquement par les services qui les incluent 
+dans leur configuration PAM.
+Format d’une ligne PAM :
+<type> <control_flag> <module> [arguments]
+Exemple :
+• auth required pam_unix.so
+• session required pam_limits.so
+• auth : vérifie l'authentification.
+• required : le module doit réussir ; en cas d'échec, PAM poursuit l'évaluation, mais 
+l'opération globale échouera.
+• pam_unix.so : module d'authentification locale Linux.
+À retenir : une règle PAM définit quelle opération effectuer, quel module utiliser et comment 
+interpréter son résultat.
+4. Types de fonctionnalités PAM
+Les 4 types de fonctionnalités PAM:
+Type Rôle Exemple
+auth Vérifie l’identité de l’utilisateur (mot de 
+passe, token…)
+pam_unix.so, 
+pam_ldap.so
+account
+Vérifie si le compte est valide (non expiré, 
+autorisé)
+pam_unix.so, 
+pam_access.so
+password Gère la modification du mot de passe pam_pwquality.so
+session Définit les actions à l’ouverture et à la 
+fermeture de session
+pam_limits.so, 
+pam_mkhomedir.so
+pam_ldap.so : ce module existe pour une intégration LDAP directe.
+===== page 45 =====
+High-Tech Administration Sous Unix
+44 Prof SALAMA Adib
+Exemple d’entrée PAM :
+auth required pam_unix.so
+account required pam_unix.so
+password required pam_unix.so
+session required pam_unix.so
+Champ Description
+auth Vérifie l'identité de l'utilisateur
+account Contrôle la validité du compte et les restrictions d'accès
+password Gère la modification du mot de passe
+session Exécute les actions à l'ouverture et à la fermeture de session
+required Le module doit réussir ; en cas d'échec, PAM poursuit les vérifications, 
+mais l'opération échoue
+module.so Module PAM utilisé (ex. pam_unix.so, pam_ldap.so, pam_faillock.so, etc.). 
+pam_unix.so : module utilisé pour les comptes locaux Linux
+5. Les contrôles PAM (control_flags)
+Comment PAM interprète les résultats des modules:
+Flag Signification Comportement
+required Le module doit réussir, sinon 
+échec global.
+En cas d'échec, PAM continue les autres 
+modules, mais le résultat final sera un 
+échec.
+requisite Le module doit réussir, sinon 
+arrêt immédiat.
+En cas d'échec, PAM arrête 
+immédiatement la pile concernée.
+sufficient
+Le succès du module peut 
+suffire : si succès, réussite 
+immédiate.
+En cas de succès, PAM termine 
+immédiatement avec succès, si aucun 
+module required précédent n'a échoué.
+optional Module généralement non 
+déterminant (non essentiel).
+Son résultat est généralement ignoré, sauf 
+notamment lorsqu'il est le seul module de 
+la pile.
+===== page 46 =====
+High-Tech Administration Sous Unix
+45 Prof SALAMA Adib
+Exemple :
+session optional pam_motd.so
+• pam_motd.so : affiche un message de bienvenue à l'ouverture de session.
+• Si le module échoue, la session peut quand même s'ouvrir.
+À retenir : optional est utile pour les fonctionnalités complémentaires et non critiques.
+6. Exemples de modules PAM et cas d’usage
+Module Fonction Type Cas d’usage typique
+pam_unix.so Authentification locale via 
+/etc/shadow
+auth/account/passw
+ord/session
+Connexion utilisateur 
+local
+pam_pwquality.s
+o
+Vérifie la complexité des 
+mots de passe (remplace 
+pam_cracklib.so)
+password Empêche les mots de 
+passe faibles
+pam_limits.so Applique les limites de 
+ressources (ulimit) session Limiter le nombre de 
+processus ou fichiers
+pam_listfile.so Autorise/refuse selon une 
+liste auth/account Restreindre l’accès à 
+certains utilisateurs
+Exemple : pam_unix.so dans les 4 types
+Type Description Fichier concerné Exemple
+auth Vérifie le mot de passe via 
+/etc/shadow
+/etc/pam.d/login, 
+/etc/pam.d/sshd auth required pam_unix.so
+account
+Vérifie si le compte est 
+actif, non expiré /etc/pam.d/login account required pam_unix.so
+password Gère le changement de mot 
+de passe /etc/pam.d/passwd password required 
+pam_unix.so
+session Initialise la session, crée 
+logs, configure limites
+/etc/pam.d/common￾session session required pam_unix.so
+===== page 47 =====
+High-Tech Administration Sous Unix
+46 Prof SALAMA Adib
+Un même module PAM, comme pam_unix.so, peut remplir plusieurs missions selon le type de 
+règle PAM dans lequel il est utilisé : c'est un module polyvalent, qui peut intervenir à différentes 
+étapes de la gestion d'un utilisateur.
+Remarque : les règles présentées illustrent les différentes fonctions de pam_unix.so et ne 
+représentent pas une configuration PAM réelle et complète.
+Cas d’usage:
+pam_pwquality.so
+• Permet de contrôler la robustesse des mots de passe lors de leur modification :
+password required pam_pwquality.so retry=3 minlen=10 difok=3
+• retry=3 : autorise 3 tentatives de saisie.
+• minlen=10 : exige une longueur minimale évaluée à 10, avec prise en compte éventuelle 
+de crédits de complexité.
+• difok=3 : exige un niveau de différence d'au moins 3 par rapport à l'ancien mot de passe.
+pam_limits.so
+• Limite les ressources système :
+session required pam_limits.so
+→ associé à /etc/security/limits.conf
+pam_listfile.so
+• Autorise ou bloque certains utilisateurs :
+auth required pam_listfile.so item=user sense=deny file=/etc/ssh/ssh_deny onerr=fail
+• auth : contrôle effectué lors de l'authentification.
+• required : un échec entraîne le refus final.
+• item=user : vérifie le nom d'utilisateur.
+• sense=deny : refuse les utilisateurs présents dans la liste.
+• file=… : fichier contenant les utilisateurs interdits.
+• onerr=fail : refuse l'accès en cas d'erreur de lecture du fichier.
+Exemple simplifié : fichier /etc/pam.d/login
+auth required pam_securetty.so
+auth requisite pam_nologin.so
+===== page 48 =====
+High-Tech Administration Sous Unix
+47 Prof SALAMA Adib
+auth required pam_unix.so
+account required pam_unix.so
+password required pam_unix.so
+session required pam_limits.so
+session optional pam_motd.so
+pam_securetty.so → limite la connexion de root aux terminaux considérés comme sécurisés.
+pam_nologin.so → refuse la connexion aux utilisateurs non-root lorsque /etc/nologin ou 
+/run/nologin existe.
+pam_unix.so → gère l'authentification locale, la validité du compte et les mots de passe selon le 
+type PAM.
+pam_limits.so → applique les limites de ressources aux sessions utilisateur.
+pam_motd.so → affiche le message du jour (Message of the Day) à l'ouverture de session.
+7. Exemple de configuration (limitation des ressources utilisateur)
+Ajouter dans /etc/security/limits.conf :
+ahmed hard nproc 50
+ahmed hard nofile 100
+ahmed hard maxlogins 2
+→ Limite ahmed à 50 processus/threads, à 100 descripteurs de fichiers ouverts par 
+processus et à 2 sessions de connexion simultanées.
+• nproc 50 — limite des processus : l'utilisateur ne peut pas avoir plus de 50 
+processus/threads simultanés (limite comptabilisée par UID réel). Exemple : il lance 
+plusieurs commandes bash, sleep, python… Si la limite est atteinte, il ne pourra 
+généralement plus créer de nouveaux processus.
+• nofile 100 — limite des fichiers ouverts : chaque processus de l'utilisateur peut ouvrir 
+au maximum 100 descripteurs de fichiers simultanément. Exemple : un programme 
+Python qui utilise 20 fichiers ouverts, 30 connexions réseau (sockets) et 10 autres 
+descripteurs consomme 60 descripteurs sur les 100 autorisés.
+===== page 49 =====
+High-Tech Administration Sous Unix
+48 Prof SALAMA Adib
+Architecture Linux-PAM : comment une application délègue ses vérifications à PAM
+1. Application → PAM : une application (sshd, login, sudo…) sollicite PAM pour effectuer 
+une opération d'authentification ou de gestion de compte/session.
+2. PAM → /etc/pam.d/ : PAM consulte la configuration du service pour connaître les règles 
+et les modules à utiliser.
+3. PAM → Modules PAM : PAM charge et exécute les modules (pam_unix.so, pam_limits.so, 
+etc.) selon les règles configurées.
+4. PAM → Application : PAM retourne le résultat au service, qui décide de poursuivre ou de 
+refuser l'opération.
+PAM est un intermédiaire entre les applications Linux et les modules d'authentification. Il 
+consulte les règles de configuration, exécute les modules appropriés et transmet leurs résultats 
+aux applications.
+===== page 50 =====
+High-Tech Administration Sous Unix
+49 Prof SALAMA Adib
+OpenLDAP
+1. Qu’est-ce qu’un annuaire LDAP ?
+Un annuaire LDAP (Lightweight Directory Access Protocol) est une base de données 
+hiérarchique optimisée pour stocker des informations sur des entités :
+• utilisateurs,
+• groupes,
+• ordinateurs,
+• imprimantes,
+• services réseau, etc.
+→ LDAP est orienté lecture, conçu pour des recherches rapides, et représente les données sous 
+forme d’arborescence.
+Exemple d’arborescence LDAP:
+Les suffixes dc (Domain Component), ou (Organizational Unit), et cn (Common Name) forment 
+la structure hiérarchique de l’annuaire.
+Donc: 
+LDAP = Lightweight Directory Access Protocol
+C’est un protocole d’annuaire permettant de centraliser les comptes utilisateurs dans une base 
+de données hiérarchique (souvent utilisée en entreprise).
+→ Au lieu d’avoir les utilisateurs dans /etc/passwd, ils sont stockés dans un annuaire LDAP 
+accessible à plusieurs serveurs.
+LDAP (Lightweight Directory Access Protocol) est un protocole standard, indépendant du 
+système d'exploitation.
+===== page 51 =====
+High-Tech Administration Sous Unix
+50 Prof SALAMA Adib
+Comparaison Linux et Windows :
+Élément Linux (OpenLDAP) Windows (Active Directory)
+Service d'annuaire OpenLDAP Active Directory Domain Services 
+(AD DS)
+Protocole d'accès LDAP LDAP
+Serveur slapd Contrôleur de domaine (DC)
+Utilisateurs et groupes Oui Oui
+Authentification LDAP Bind, SASL… Principalement Kerberos, également 
+NTLM
+Gestion des stratégies 
+GPO Non native Oui
+2. Pourquoi utiliser OpenLDAP ?
+Objectif Explication
+Centraliser l’authentification Un seul identifiant et mot de passe pour tous les serveurs, 
+applications et services.
+Simplifier l’administration Les comptes et groupes sont gérés à partir d’un point unique.
+Gestion unifiée des 
+utilisateurs
+Ajout, suppression et modification des comptes depuis le serveur 
+LDAP.
+Interopérabilité Compatible avec Linux, Windows, applications web, etc.
+Automatisation Les scripts et systèmes (ex. PAM, SSSD) peuvent interroger LDAP 
+directement.
+→ OpenLDAP joue le même rôle qu’un Active Directory, mais en environnement Linux/Unix.
+===== page 52 =====
+High-Tech Administration Sous Unix
+51 Prof SALAMA Adib
+Avantages d’OpenLDAP
+• Centralisation de la gestion des utilisateurs.
+• Authentification unique (SSO).
+• Compatible avec PAM, SSH, Samba, etc.
+• Très utilisé dans les environnements d’entreprise.
+3. Structure de l’annuaire LDAP
+Hiérarchie arborescente (comme un arbre DNS) :
+Élément Signification
+dc Domain Component (ex. entreprise.com)
+ou Organizational Unit (groupes logiques)
+uid / cn Identifiants d’utilisateurs ou de groupes
+===== page 53 =====
+High-Tech Administration Sous Unix
+52 Prof SALAMA Adib
+4. Architecture Client / Serveur LDAP
+Élément Rôle
+Serveur LDAP Contient la base d’annuaire (base de données des comptes).
+Client LDAP Machine ou service qui interroge le serveur (ex. un serveur 
+Linux, un outil d’administration, un service SSH).
+• Serveur LDAP : héberge l'annuaire centralisé contenant les utilisateurs, groupes et 
+autres informations.
+• Client LDAP : application ou service qui communique avec le serveur LDAP pour 
+rechercher, consulter ou modifier des informations, selon ses autorisations.
+5. Intégration de Linux avec LDAP – NSS et PAM
+Pour permettre à Linux d'utiliser des comptes stockés dans un annuaire LDAP, deux 
+mécanismes interviennent :
+Composant Rôle
+NSS (Name Service 
+Switch)
+Permet à Linux de retrouver les informations des utilisateurs et 
+des groupes (UID, GID, groupes…), localement ou via LDAP.
+PAM (Pluggable 
+Authentication Modules)
+Gère l'authentification, les contrôles d'accès et les sessions 
+des utilisateurs.
+===== page 54 =====
+High-Tech Administration Sous Unix
+53 Prof SALAMA Adib
+NSS permet à Linux de retrouver un utilisateur, tandis que PAM permet de vérifier son 
+authentification et de contrôler son accès. SSSD peut faire l'intermédiaire avec un annuaire 
+LDAP.
+• NSS : recherche l'utilisateur dans /etc/passwd ou via LDAP (avec SSSD, par exemple). Il 
+récupère son UID, son GID, ses groupes, etc.
+• PAM : gère la vérification du mot de passe et les autorisations d'accès, à l'aide de 
+modules comme pam_unix.so ou pam_sss.so.
+Exemple : Authentification via LDAP avec SSSD
+Pour qu'un utilisateur LDAP puisse se connecter à un système Linux :
+1. PAM utilise le module pam_sss.so pour gérer l'authentification via SSSD.
+2. NSS est configuré dans /etc/nsswitch.conf pour retrouver les utilisateurs et groupes 
+locaux ou LDAP :
+passwd: files sss
+group: files sss
+shadow: files sss
+3. SSSD assure la communication entre Linux et le serveur OpenLDAP, avec possibilité de 
+mise en cache des informations.
+• NSS = Qui est cet utilisateur ?
+• PAM = Peut-il s'authentifier et accéder au service ?
+En résumé : NSS permet à Linux de retrouver un compte LDAP, PAM gère son authentification, et 
+SSSD fait l'intermédiaire entre ces deux mécanismes et le serveur OpenLDAP.
+PAM & LDAP
+1. Objectif de l’authentification PAM/LDAP
+L'intégration de Linux avec LDAP permet à un utilisateur défini dans un annuaire centralisé (ex. 
+ahmed) de se connecter à plusieurs machines Linux sans créer de compte utilisateur local sur 
+chacune d'elles.
+Pour cela, trois composants interviennent :
+• NSS : permet à Linux de retrouver les informations de l'utilisateur LDAP (UID, GID, 
+groupes…).
+• PAM : gère son authentification, les contrôles d'accès et sa session.
+• SSSD : sert d'intermédiaire entre NSS/PAM et le serveur LDAP, avec un mécanisme de 
+cache.
+===== page 55 =====
+High-Tech Administration Sous Unix
+54 Prof SALAMA Adib
+LDAP centralise les comptes, NSS les rend visibles à Linux, PAM contrôle leur authentification et 
+SSSD assure l'intégration entre ces composants.
+PAM & LDAP: Architecture logique
+• NSS et PAM : deux mécanismes complémentaires. NSS recherche les informations 
+d'identité, tandis que PAM gère l'authentification et les contrôles d'accès.
+• NSS → libnss_sss.so.2 : permet de récupérer les utilisateurs et groupes via SSSD.
+• PAM → pam_sss.so : permet notamment d'authentifier les utilisateurs LDAP via SSSD.
+• SSSD → OpenLDAP : communique avec l'annuaire et conserve certaines informations 
+en cache local.
+• sshd : reçoit les résultats des vérifications et décide d'autoriser ou de refuser la 
+connexion SSH.
+===== page 56 =====
+High-Tech Administration Sous Unix
+55 Prof SALAMA Adib
+PAM & LDAP: Étapes de l’authentification
+• Étape 1 – L’utilisateur initie la connexion
+# ssh ahmed@serveur
+→ Le service SSH appelle PAM via /etc/pam.d/sshd.
+• Étape 2 – PAM consulte les modules « auth »
+o Fichier /etc/pam.d/sshd :
+@include common-auth
+@include common-account
+@include common-session
+o Et dans /etc/pam.d/common-auth :
+pam_unix.so → authentification locale
+pam_sss.so → authentification via SSSD
+PAM teste d’abord pam_sss.so : pam_sss.so communique avec SSSD, qui peut 
+interroger OpenLDAP pour authentifier ahmed.
+• Étape 3 – Vérification LDAP (Bind)
+1. PAM sollicite SSSD pour authentifier l'utilisateur : PAM → pam_sss.so → SSSD → 
+OpenLDAP.
+SSSD utilise une connexion LDAP sécurisée pour vérifier les identifiants de 
+l'utilisateur.
+Exemple de DN : uid=ahmed,ou=People,dc=hightech,dc=local
+2. Le serveur OpenLDAP répond :
+Mot de passe correct → Bind successful (code LDAP 0).
+Identifiants incorrects → Invalid credentials (code LDAP 49).
+3. SSSD transmet le résultat à PAM. PAM interprète ce résultat selon les règles 
+configurées, puis le transmet à sshd.
+Si l'authentification réussit, les autres contrôles d'accès et de session doivent 
+également réussir pour que la connexion soit autorisée.
+• Étape 4 – Vérification des droits de compte
+1. PAM consulte les règles account. Dans /etc/pam.d/sshd :
+@include common-account
+Exemple de règle dans common-account :
+account required pam_sss.so
+2. SSSD vérifie les conditions d'accès, selon les politiques configurées :
+▪ Le compte est-il actif et non expiré ?
+▪ L'utilisateur appartient-il à un groupe autorisé, si cette restriction existe ?
+▪ L'utilisateur est-il autorisé à accéder à cette machine ou à ce service ?
+===== page 57 =====
+High-Tech Administration Sous Unix
+56 Prof SALAMA Adib
+3. Résultat de la vérification :
+Compte autorisé → PAM poursuit le traitement de la connexion.
+Compte refusé → PAM signale l'échec à sshd.
+• Étape 5 – Création de la session utilisateur
+1. PAM exécute les modules session. Dans /etc/pam.d/common-session :
+session required pam_mkhomedir.so skel=/etc/skel umask=0022
+session required pam_limits.so
+2. Rôle des modules :
+Module Fonction
+pam_mkhomedir.so Crée automatiquement le répertoire personnel s'il n'existe pas.
+pam_limits.so Applique les limites de ressources définies dans 
+/etc/security/limits.conf et /etc/security/limits.d/.
+Exemple avec etudiant1, lors de sa première connexion SSH :
+o NSS/SSSD fournit les informations de l'utilisateur, notamment son répertoire 
+personnel.
+o pam_mkhomedir.so crée ce répertoire s'il n'existe pas et si les permissions le 
+permettent.
+o pam_limits.so applique les restrictions de ressources.
+o sshd termine l'ouverture de la session si les contrôles réussissent.
+Attention : le répertoire sera /home/etudiant1 uniquement si ce chemin est défini pour 
+l'utilisateur, par exemple dans son attribut LDAP homeDirectory.
+• Étape 6 – La connexion est ouverte
+Si l'authentification, les contrôles d'accès et l'ouverture de session réussissent, 
+l'utilisateur ahmed peut se connecter au serveur Linux sans posséder de compte dans 
+/etc/passwd.
+Pour vérifier que Linux reconnaît l'utilisateur LDAP :
+# getent passwd ahmed
+Exemple de résultat :
+ahmed:*:10001:10001:Ahmed:/home/ahmed:/bin/bash
+Cette réponse est obtenue grâce à NSS → SSSD → LDAP, ou depuis le cache SSSD.
+Pour vérifier que la connexion SSH fonctionne réellement :
+# ssh ahmed@serveur
+===== page 58 =====
+High-Tech Administration Sous Unix
+57 Prof SALAMA Adib
+Vue d'ensemble : authentification LDAP sous Linux avec SSSD
+1. NSS — Identification : recherche l'utilisateur et récupère ses informations (UID, GID, 
+groupes, répertoire personnel…), depuis les fichiers locaux ou via SSSD.
+2. PAM — Authentification et contrôle d'accès : vérifie le mot de passe, la validité du 
+compte, les autorisations et prépare la session en appliquant les règles configurées 
+(limitations, etc.).
+3. SSSD — Intermédiaire et cache : permet à NSS et PAM de communiquer avec 
+l'annuaire LDAP et conserve certaines informations en cache.
+===== page 59 =====
+High-Tech Administration Sous Unix
+58 Prof SALAMA Adib
+Fichiers de configuration OpenLDAP
+Composant Rôle Chemin
+slapd (daemon) Service qui exécute le serveur 
+LDAP /usr/sbin/slapd
+Configuration dynamique 
+(cn=config)
+Configuration du serveur 
+(équivalent de l’ancien slapd.conf) /etc/ldap/slapd.d/
+Base de données (ton 
+annuaire)
+Contient tes entrées LDAP 
+(dc=hightech,dc=local, 
+utilisateurs, etc.)
+/var/lib/ldap/
+Installer OpenLDAP (Debian/Ubuntu)
+$ sudo apt install slapd ldap-utils
+$ sudo dpkg-reconfigure slapd
+# domaine DNS : hightech.local -> base dc=hightech,dc=local
+# organisation : HighTech ; mot de passe de l'administrateur
+$ sudo systemctl status slapd
+$ ldapsearch -x -LLL -H ldap://localhost -b dc=hightech,dc=local
+dn: dc=hightech,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+• L'administrateur de l'annuaire est cn=admin,dc=hightech,dc=local
+• La configuration est stockée dans l'annuaire lui-même (cn=config) : on la modifie avec 
+ldapmodify, pas en éditant /etc/ldap/slapd.d/
+Fichier LDIF : unités, groupe et utilisateur
+Fichier base.ldif :
+dn: ou=People,dc=hightech,dc=local
+objectClass: organizationalUnit
+ou: People
+dn: ou=Groups,dc=hightech,dc=local
+objectClass: organizationalUnit
+ou: Groups
+dn: cn=etudiants,ou=Groups,dc=hightech,dc=local
+objectClass: posixGroup
+===== page 60 =====
+High-Tech Administration Sous Unix
+59 Prof SALAMA Adib
+cn: etudiants
+gidNumber: 10000
+Fichier etudiant1.ldif :
+dn: uid=etudiant1,ou=People,dc=hightech,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: etudiant1
+cn: Etudiant Un
+sn: Un
+uidNumber: 10001
+gidNumber: 10000
+homeDirectory: /home/reseau/etudiant1
+loginShell: /bin/bash
+# empreinte générée avec slappasswd
+userPassword: {SSHA}xxxxxxxxxxxxxxxx
+→ posixAccount apporte uidNumber, gidNumber, homeDirectory et loginShell : ce sont eux que 
+Linux utilise via NSS/SSSD.
+Manipuler l'annuaire en ligne de commande
+Commande Rôle
+ldapadd -x -D cn=admin,dc=hightech,dc=local -W -f 
+base.ldif
+Ajouter les entrées d'un fichier 
+LDIF
+ldapsearch -x -LLL -b dc=hightech,dc=local 
+"(uid=etudiant1)" Rechercher avec un filtre
+ldapmodify -x -D cn=admin,dc=hightech,dc=local -W -f 
+modif.ldif Modifier des entrées
+ldapdelete -x -D cn=admin,dc=hightech,dc=local -W 
+"uid=..." Supprimer une entrée
+ldappasswd -x -D cn=admin,dc=hightech,dc=local -W -S 
+"uid=..." Changer un mot de passe
+slappasswd Générer une empreinte 
+{SSHA} pour userPassword
+===== page 61 =====
+High-Tech Administration Sous Unix
+60 Prof SALAMA Adib
+Exemple de fichier modif.ldif :
+dn: uid=etudiant1,ou=People,dc=hightech,dc=local
+changetype: modify
+replace: loginShell
+loginShell: /bin/zsh
+OpenLDAP – Interface Graphique
+il existe plusieurs interfaces graphiques (web-UI) pour gérer un annuaire OpenLDAP. En voici 
+deux très réputées:
+1. phpLDAPadmin (PLA):
+PHP-based, open-source, permet de naviguer dans l’arborescence LDAP, ajouter/modifier des 
+entrées, importer/exporter des LDIF
+Points à noter :
+• Interface assez simple, adaptée pour débuter.
+• Ne remplace pas une gestion complète entreprise.
+• Comme toutes les interfaces, veille à la sécurisation (accès web, mot de passe admin, 
+HTTPS si exposé)
+2. LDAP Account Manager (LAM)
+Web-frontend plus orienté “gestion utilisateurs/groups” (et parfois Samba, DHCP, etc) que 
+simple interface technique. 
+Avantages :
+===== page 62 =====
+High-Tech Administration Sous Unix
+61 Prof SALAMA Adib
+• Interface plus “user friendly” pour gestion d’utilisateurs, groupes, templates, etc.
+• Peut être plus facile à utiliser par des personnes non-techniques.
+À prendre en compte :
+• Nécessite généralement Apache/Nginx + PHP + modules PHP.
+• Comme toujours, l’accès web doit être sécurisé.
+OpenLDAP vs Active Directory
+Caractéristique OpenLDAP Active Directory
+Système d’exploitation Linux / Unix Windows
+Protocole LDAP standard LDAP + Kerberos + DNS
+Authentification centralisée Oui Oui
+Gestion de politiques (GPO) Non Oui
+Ouvert / Libre Open Source Propriétaire
+Compatibilité Applications, Linux Windows principalement
+===== page 63 =====
+High-Tech Administration Sous Unix
+62 Prof SALAMA Adib
+VI. NFS
+NFS (Network File System) est un protocole développé initialement par Sun Microsystems.
+Il permet à un ordinateur (client) d’accéder à des fichiers distants comme s’ils étaient stockés 
+localement.
+Il est pour le but de partager des répertoires entre plusieurs systèmes Linux/Unix via le réseau, 
+de manière transparente.
+Principe de fonctionnement
+• Le serveur NFS exporte (partage) un ou plusieurs répertoires.
+• Le client NFS monte ce répertoire distant dans son système de fichiers local.
+Exemple :
+Un répertoire /srv/partage du serveur devient /mnt/partage sur le client.
+===== page 64 =====
+High-Tech Administration Sous Unix
+63 Prof SALAMA Adib
+Avantages du NFS
+Avantage Description
+Centralisation Les données sont stockées sur un serveur unique.
+Transparence L’utilisateur accède aux fichiers distants comme à des fichiers locaux.
+Collaboration Plusieurs utilisateurs ou serveurs peuvent partager les mêmes fichiers.
+Simplicité Intégré nativement dans Linux (kernel supporté).
+Évolution des versions NFS
+Version Année Protocole Port Sécurité ACLs Performance Statut / 
+Usage
+NFSv2 1989 UDP Ports multiples 
+(RPC) Basique Non Moyenne Obsolète
+NFSv3 1995 UDP / TCP Ports multiples Basique Partielle Bonne
+Ancienne, 
+encore 
+utilisée
+NFSv4 2000 TCP 2049 unique Kerberos Oui Excellente Standard 
+actuel
+NFSv4.1 2010 TCP 2049 Kerberos Oui Multi-session 
+(pNFS)
+Serveurs & 
+clusters
+NFSv4.2 2016 TCP 2049 Kerberos + 
+chiffrement Oui Optimisée 
+(copy offload)
+Cloud & 
+virtualisation
+===== page 65 =====
+High-Tech Administration Sous Unix
+64 Prof SALAMA Adib
+Rétrocompatibilité entre les versions NFS
+Client NFS Serveur 
+NFS Compatibilité Remarques
+v2 v2 Compatible Ancienne version, très limitée.
+v3 v2 Partielle Le client peut forcer vers=2 pour fonctionner.
+v2 v3 Partielle Le serveur doit autoriser explicitement v2.
+v4 v3
+Possible si le serveur 
+supporte plusieurs 
+versions
+Le client doit préciser vers=3 au montage (mount -t 
+nfs -o vers=3).
+v3 v4 Non directe NFSv4 utilise un protocole différent (TCP, port 2049 
+unique).
+v4.1 / v4.2 v4 Compatible Rétrocompatible : un client v4.2 peut dialoguer avec 
+un serveur v4.
+v4.x v3 ou v2 Partielle Possible uniquement si le serveur prend en charge 
+plusieurs versions.
+Résumé : versions et compatibilité NFS
+Quelle version ?
+• NFSv3 : simple, sans état, encore présent sur d'anciens systèmes et NAS.
+• NFSv4 : standard actuel — un seul port (2049), ACL, authentification Kerberos possible.
+• NFSv4.1 / 4.2 : sessions, pNFS, copie côté serveur — serveurs et cloud.
+Compatibilité
+• Un serveur Linux (nfs-kernel-server) sert v3 et v4.x en même temps par défaut.
+• Le client négocie la version la plus haute supportée par les deux.
+• Forcer une version : mount -o vers=3 ou vers=4.2 ; vérifier : nfsstat -m
+• NFSv2 est désactivé par défaut sur les distributions récentes.
+===== page 66 =====
+High-Tech Administration Sous Unix
+65 Prof SALAMA Adib
+Architecture NFS
+Composants principaux:
+Élément Rôle
+nfs-server (ou nfs-kernel-server) Fournit les partages côté serveur
+rpcbind Traduit les requêtes NFS vers les bons ports RPC
+mountd Gère les requêtes de montage
+nfsd Fournit l’accès effectif aux fichiers partagés
+client nfs-utils Utilisé côté client pour monter les partages
+Permissions et sécurité
+• Les permissions Unix (rwx) s’appliquent aussi sur NFS.
+• Le serveur mappe les UID/GID du client → d’où l’importance d’une gestion cohérente des 
+utilisateurs.
+• NFSv4 ajoute :
+• Authentification via Kerberos 
+• Support des ACLs étendues
+• Meilleure sécurité réseau
+Permissions Unix locales (niveau fichier)
+Type Commande / Fichier Description
+Propriétaire (user) chmod u+rwx fichier Contrôle total sur le fichier ou répertoire
+Groupe (group) chmod g+rw dossier Accès partagé entre utilisateurs du même 
+groupe
+Autres (others) chmod o+r Accès pour tout autre utilisateur
+Visualisation ls -l Affiche les permissions (ex. -rw-r--r--)
+Modification 
+propriétaire
+chown user:group 
+fichier Change le propriétaire et le groupe
+===== page 67 =====
+High-Tech Administration Sous Unix
+66 Prof SALAMA Adib
+Les permissions rwx (read/write/execute) s’appliquent aussi à distance via NFS, car elles sont 
+gérées par le système de fichiers du serveur.
+Mappage des UID et GID entre serveur et client
+NFS n’échange pas les noms d’utilisateurs, mais les UID (User ID) et GID (Group ID)
+numériques.
+Pour éviter les problèmes :
+• Les UID/GID doivent correspondre entre le client et le serveur.
+• Exemple :
+• Serveur : etudiant1:x:1001:1001:...
+• Client : etudiant1:x:1001:1001:...
+• Sinon, le client verra les fichiers comme appartenant à un autre utilisateur.
+→ Dans les environnements professionnels, LDAP par exemple est utilisé pour synchroniser les 
+UID/GID
+Options de sécurité dans /etc/exports
+Option Description Effet sur les permissions
+rw Lecture et écriture autorisées Le client peut modifier les fichiers
+ro Lecture seule Le client ne peut pas écrire
+sync
+Écrit les données immédiatement sur 
+le disque Réduit les risques de perte de données
+async
+Plus rapide, mais risque de perte si 
+crash À éviter pour la fiabilité
+root_squash 
+(par défaut)
+Le root du client devient nobody sur 
+le serveur
+Protège le serveur contre les privilèges 
+root distants
+no_root_squash Root client = root serveur Très risqué — accès total distant
+all_squash Tous les utilisateurs mappés sur 
+nobody
+Utile pour des partages totalement 
+publics
+anonuid=UID, 
+anongid=GID
+Définit l’utilisateur anonyme 
+(nobody)
+Permet de contrôler le mapping 
+anonyme
+===== page 68 =====
+High-Tech Administration Sous Unix
+67 Prof SALAMA Adib
+Exemple :
+/srv/partage 192.168.1.0/24(rw,sync,root_squash)
+→ Tous les clients du réseau peuvent lire/écrire,mais leurs actions root sont “écrasées” en 
+utilisateur nobody.
+Mettre en place le serveur NFS
+$ sudo apt install nfs-kernel-server
+$ sudo mkdir -p /srv/partage
+$ sudo chown nobody:nogroup /srv/partage
+Fichier /etc/exports :
+/srv/partage 192.168.1.0/24(rw,sync,root_squash,no_subtree_check)
+/srv/home 192.168.1.0/24(rw,sync,root_squash,no_subtree_check)
+$ sudo exportfs -ra # relire /etc/exports
+$ sudo exportfs -v # exports actifs
+$ sudo systemctl enable --now nfs-server
+→ Pas d'espace avant la parenthèse : 192.168.1.0/24 (rw) exporte en lecture seule pour le 
+réseau… et en écriture pour tout le monde.
+Montage à la demande : autofs (Pour aller plus loin)
+autofs monte un partage au premier accès et le démonte après inactivité — idéal pour les /home 
+réseau.
+$ sudo apt install autofs
+Fichier /etc/auto.master (point de montage et fichier de règles) :
+/home/reseau /etc/auto.home --timeout=300
+Fichier /etc/auto.home (« * » = n'importe quel nom, « & » = ce même nom) :
+* -rw 192.168.1.10:/srv/home/&
+$ sudo systemctl restart autofs
+$ ls /home/reseau/etudiant1 # déclenche le montage
+→ Avec LDAP, c'est l'équivalent Linux des profils itinérants Windows.
+===== page 69 =====
+High-Tech Administration Sous Unix
+68 Prof SALAMA Adib
+VII. SAMBA
+Qu’est-ce que Samba ?
+• Samba est une implémentation libre du protocole SMB/CIFS (Server Message Block).
+• Permet de partager des fichiers et des imprimantes entre systèmes Linux/Unix et 
+Windows.
+• Fonctionne en mode client ou serveur.
+• Peut aussi jouer le rôle de contrôleur de domaine (depuis Samba 4).
+→ But : rendre possible la communication entre un serveur Linux et un client Windows.
+Architecture de Samba
+Composants principaux :
+Service Rôle
+smbd Gère le partage des fichiers et l’authentification
+nmbd Gère la résolution des noms NetBIOS
+winbindd Permet l’intégration dans un domaine Windows/AD
+/etc/samba/smb.conf Fichier de configuration principal
+Schéma d’architecture
+===== page 70 =====
+High-Tech Administration Sous Unix
+69 Prof SALAMA Adib
+Les protocoles SMB et CIFS
+1. SMB (Server Message Block)
+• Protocole créé par IBM dans les années 1980, repris et amélioré par Microsoft.
+• Sert à partager des fichiers, imprimantes et ports entre machines sur un réseau local.
+• Fonctionne sur TCP/IP (port 445) ou NetBIOS (ports 137–139).
+• Permet :
+• L’accès distant à des fichiers/dossiers,
+• Le verrouillage de fichiers (file locking),
+• L’authentification des utilisateurs.
+Versions principales :
+Version Année Remarques
+SMB1 1983 Ancien, peu sécurisé, vulnérable (désactivé aujourd’hui).
+SMB2 2006 Optimisé, plus rapide, introduit avec Windows Vista.
+SMB3 2012 Sécurisé (cryptage, compression, multicanal).
+2. CIFS (Common Internet File System)
+• Version étendue de SMB1, standardisée par Microsoft dans les années 1990.
+• Permet un accès plus large via Internet (d’où “Common Internet File System”).
+• Introduit de nouvelles fonctions (authentification NTLM, Unicode, grands fichiers).
+• Aujourd’hui considéré comme obsolète — remplacé par SMB2/SMB3.
+Comparatif : SMB vs CIFS 
+Caractéristique SMB (moderne) CIFS (hérité)
+Période SMB2 (2006), SMB3 (2012) SMB1 (années 90)
+Performance Rapide, compression intégrée Lent, overhead réseau élevé
+Sécurité Chiffrement AES, signatures Vulnérable (WannaCry, EternalBlue)
+Taille des fichiers > 4 Go supportée Limité à 2–4 Go
+Support actuel Recommandé Déconseillé / désactivé
+===== page 71 =====
+High-Tech Administration Sous Unix
+70 Prof SALAMA Adib
+Samba aujourd’hui
+Quand on installe Samba sur une distribution moderne (Ubuntu, Debian, RHEL, etc.),
+il utilise le protocole SMB, pas CIFS.
+Plus précisément :
+• Samba 4.x implémente SMB2 et SMB3 (les versions modernes du protocole SMB).
+• CIFS (basé sur SMB1) est désactivé par défaut, car :
+• il est obsolète,
+• incompatible avec certaines sécurités modernes,
+• et a été abandonné officiellement par Microsoft et les distributions Linux.
+Configurer un partage : smb.conf
+Fichier /etc/samba/smb.conf :
+[global]
+ workgroup = HIGHTECH
+ server string = Serveur de fichiers
+ server min protocol = SMB2_10
+ map to guest = never
+[projets]
+ path = /srv/projets
+ valid users = @devs
+ read only = no
+ browseable = yes
+ create mask = 0660
+ directory mask = 2770
+• Une section [nom] = un partage, visible sous \\serveur\nom
+• valid users = @devs : réservé aux membres du groupe Linux devs
+• create mask / directory mask : droits Unix des fichiers créés depuis Windows (2770 = 
+SGID du groupe)
+• server min protocol : refuse SMB1 (déjà le comportement par défaut depuis Samba 4.11)
+• Les droits Linux du dossier s'appliquent en plus de ceux de Samba
+===== page 72 =====
+High-Tech Administration Sous Unix
+71 Prof SALAMA Adib
+Utilisateurs Samba et tests
+Commande Rôle
+sudo smbpasswd -a ahmed Créer le mot de passe Samba d'un utilisateur 
+Linux existant
+sudo pdbedit -L Lister les comptes Samba
+testparm Vérifier la syntaxe de smb.conf
+sudo systemctl restart smbd Appliquer la configuration
+smbclient -L //192.168.1.10 -U ahmed Lister les partages du serveur
+smbclient //192.168.1.10/projets -U 
+ahmed Session interactive (ls, get, put)
+sudo smbstatus Connexions et fichiers ouverts
+Gestion des comptes avec smbpasswd :
+Commande Rôle
+smbpasswd -a ahmed Ajouter l'utilisateur à Samba
+smbpasswd -e ahmed Activer le compte Samba
+smbpasswd -d ahmed Désactiver le compte Samba
+smbpasswd -x ahmed Supprimer le compte Samba
+→ Samba a sa propre base de mots de passe : un compte Linux sans smbpasswd -a ne peut pas 
+se connecter (sauf intégration LDAP ou AD).
+Accéder au partage depuis les clients
+Depuis Windows
+• Explorateur : \\192.168.1.10\projets
+• En ligne de commande :
+net use Z: \\192.168.1.10\projets
+===== page 73 =====
+High-Tech Administration Sous Unix
+72 Prof SALAMA Adib
+Depuis Linux
+$ sudo apt install cifs-utils
+$ sudo mount -t cifs //192.168.1.10/projets /mnt/projets -o 
+credentials=/root/.smbcred,vers=3.1.1
+Fichier /root/.smbcred (chmod 600) :
+username=ahmed
+password=********
+→ Le type de montage s'appelle encore cifs, mais le client du noyau parle bien SMB3 (-t smb3 
+fonctionne aussi).
+Joindre un serveur Linux à l'Active Directory (Pour aller plus loin)
+Lien avec l'Élément Windows : le serveur Linux utilise les comptes du domaine Windows Server 
+2019.
+$ sudo apt install realmd sssd sssd-tools adcli krb5-user samba-common-bin
+$ realm discover hightech.local
+$ sudo realm join -U Administrateur hightech.local
+$ id ahmed@hightech.local # compte AD vu par Linux
+$ sudo realm permit -g "Admins Linux" # restreindre les connexions
+• realm configure automatiquement SSSD, Kerberos et PAM
+• Le DNS du serveur Linux doit pointer vers le contrôleur de domaine
+• Pour un serveur de fichiers Samba membre du domaine : security = ads dans smb.conf, 
+avec winbind ou SSSD
+Samba 4 comme Contrôleur de Domaine Active Directory
+Samba 4 = un Active Directory libre et complet
+• Depuis Samba 4, le service ne fait pas que partager des fichiers :
+il implémente toutes les fonctions d’un Active Directory (AD) Microsoft.
+• Samba 4 fournit :
+• LDAP : annuaire des utilisateurs, groupes, ordinateurs.
+• Kerberos : authentification sécurisée (SSO).
+• DNS interne : résolution des noms du domaine.
+• SMB/CIFS : communication et partage de fichiers.
+• RPC : gestion distante et GPO.
+===== page 74 =====
+High-Tech Administration Sous Unix
+73 Prof SALAMA Adib
+Comparaison NFS vs Samba
+Caractéristique NFS Samba (SMB)
+Système cible Linux / Unix Windows / Linux
+Protocole NFSv3 / NFSv4 SMB / CIFS
+Authentification UID/GID Utilisateurs Samba
+Sécurité Permissions Unix Authentification + options Samba
+Performances Plus rapides sous Linux Légèrement plus lent
+Montage /etc/fstab, mount mount -t cifs, ou Windows GUI

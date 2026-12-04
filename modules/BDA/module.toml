@@ -1,0 +1,3 @@
+nom = "Bases de données avancées (Oracle PL/SQL)"
+semestre = "S5"
+langage = "sql"          # coloration du code : "sql", "java" ou rien

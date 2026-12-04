@@ -1,0 +1,124 @@
+a_retenir = "DNS traduit les noms en adresses IP ; sans lui, Active Directory ne marche pas. Ordre sous Windows : fichier hosts, cache, serveur DNS. Le client pose UNE question récursive ; le résolveur enchaîne PLUSIEURS questions itératives : racine, TLD, autoritaire."
+fiche = '''
+L'IMAGE : DNS = le répertoire du téléphone. Tu cherches un nom, il te donne le numéro.
+
+À QUOI IL SERT DANS UN RÉSEAU WINDOWS (p. 26) : trouver les serveurs internes par leur nom ; LOCALISER LES SERVICES D'AD (enregistrements SRV).
+   -> « Active Directory ne peut pas fonctionner sans DNS. » Phrase en rouge dans le cours.
+
+L'ORDRE DE RECHERCHE (p. 28)      1. fichier HOSTS      2. CACHE DNS du poste      3. SERVEUR DNS configuré
+   Détail : les lignes de hosts sont chargées dans le cache ; l'ordre du cours reste celui-là.
+
+RÉCURSIF CONTRE ITÉRATIF (p. 28-30) : LA question de cours
+   RÉCURSIVE  « Donne-moi la réponse FINALE, débrouille-toi. »        client -> résolveur
+   ITÉRATIVE  « Je ne sais pas, mais demande à celui-là. »            résolveur -> racine, TLD, autoritaire
+   Chemin de www.example.com (rien en cache) :
+      PC --(récursive)--> résolveur --> serveur RACINE      « pour .com, va voir ceux-là »
+                                    --> serveur TLD .com    « pour example.com, va voir celui-là »
+                                    --> AUTORITAIRE         « l'adresse est ... »
+                          résolveur : met en CACHE et répond au PC
+   Le client émet UNE requête récursive, le résolveur enchaîne PLUSIEURS requêtes itératives.
+   Ton serveur DNS Windows joue 2 rôles : autoritaire pour lab.local, récursif pour le reste.
+
+LE NOM COMPLET : FQDN (p. 31)       hightech-rabat.lab.local.   =   hôte . domaine . racine (le point final)
+
+LES ZONES (p. 30)
+   Directe       NOM -> IP                         Inverse       IP -> NOM
+   Intégrée à AD stockée dans AD, répliquée automatiquement entre contrôleurs de domaine
+   Secondaire    copie en LECTURE SEULE d'une autre zone
+
+LES ENREGISTREMENTS (p. 31) : à savoir par coeur
+   A      nom -> IPv4            AAAA   nom -> IPv6            CNAME  alias vers un autre NOM
+   MX     serveur de messagerie  PTR    IP -> nom (inverse)    NS     serveurs DNS autoritaires de la zone
+   SRV    localise un SERVICE (LDAP, Kerberos) : c'est lui qu'utilise Active Directory
+
+QUAND LE SERVEUR NE CONNAÎT PAS LE NOM (p. 32)
+   REDIRECTEUR (forwarder) configuré -> il envoie la question à un autre DNS (8.8.8.8).
+   Aucun redirecteur -> il utilise les ROOT HINTS : la liste des serveurs racine (un FICHIER, pas un serveur).
+   Redirecteur CONDITIONNEL : seulement pour un domaine précis (partenaire.local -> 10.20.0.5).
+
+LES ACTEURS (p. 33-34)
+   Racine        sait seulement qui gère chaque extension ; 13 identités (a à m)
+   TLD           sait qui fait autorité sur chaque domaine de son extension
+   Autoritaire   détient les vraies données de la zone
+   Primaire      copie MODIFIABLE            Secondaire   copie en LECTURE SEULE, obtenue par transfert de zone
+   Résolveur     fait tout le travail        Stub resolver   le petit client intégré à Windows
+   Cache seul    n'héberge aucune zone
+
+LES COMMANDES (p. 34-35)
+   nslookup srv1.lab.local      tester un nom               nslookup 192.168.10.10   tester l'inverse
+   ipconfig /displaydns         voir le cache               ipconfig /flushdns       LE VIDER
+   Install-WindowsFeature DNS -IncludeManagementTools
+   Add-DnsServerPrimaryZone -Name "lab.local" -ReplicationScope "Domain"
+   Add-DnsServerResourceRecordA -ZoneName "lab.local" -Name "srv1" -IPv4Address "192.168.10.10"
+   Set-DnsServerForwarder -IPAddress 8.8.8.8,1.1.1.1
+
+EXERCICE CORRIGÉ : « srv1 a changé d'IP, mais un poste va encore à l'ancienne adresse »
+   1. Vérifier l'enregistrement A sur le serveur.   2. Sur le poste : ipconfig /flushdns.   3. nslookup srv1.lab.local.
+   4. Toujours faux ? Regarder C:\Windows\System32\drivers\etc\hosts : il passe avant le serveur DNS.
+'''
+memo = [
+  "hosts -> cache -> serveur DNS.",
+  "Client = 1 requête récursive ; résolveur = plusieurs itératives.",
+  "Racine -> TLD -> autoritaire.",
+  "A, AAAA, CNAME, MX, PTR, NS, SRV.",
+  "SRV = indispensable à Active Directory.",
+  "Forwarder sinon root hints (un fichier).",
+  "Primaire modifiable ; secondaire en lecture seule.",
+  "ipconfig /flushdns vide le cache ; nslookup teste.",
+]
+pieges = ["Inverser récursive et itérative.", "Prendre les root hints pour un serveur.", "Confondre CNAME (nom -> nom) et A (nom -> IP).", "Croire que le serveur racine connaît l'adresse des sites.", "Confondre zone inverse et zone secondaire."]
+
+[[quiz]]
+q = "Quel type de requête le PC envoie-t-il à son serveur DNS ?"
+choix = ["Itérative", "Inverse", "Récursive", "Secondaire"]
+bonne = 3
+expl = "Pages 28-29 : il veut la réponse finale. Les itératives partent du résolveur."
+
+[[quiz]]
+q = "Quel enregistrement permet à un poste de trouver un contrôleur de domaine ?"
+choix = ["SRV", "MX", "PTR", "CNAME"]
+bonne = 1
+expl = "Pages 26 et 31 : _ldap._tcp.dc._msdcs.lab.local."
+
+[[quiz]]
+q = "Dans quel ordre Windows cherche-t-il un nom, selon le cours ?"
+choix = ["Serveur DNS, cache, hosts", "Cache, serveur DNS, hosts", "Serveur racine, TLD, hosts", "Hosts, cache, serveur DNS"]
+bonne = 4
+expl = "Page 28."
+
+[[quiz]]
+q = "Que répond un serveur RACINE à « www.example.com ? »"
+choix = ["L'adresse IP du site", "La liste des serveurs responsables de .com", "Une erreur", "L'adresse MAC du serveur"]
+bonne = 2
+expl = "Pages 29 et 33 : il connaît seulement qui gère chaque extension."
+
+[[quiz]]
+q = "Que fait cet enregistrement ?"
+code = '''www  ->  srvweb.lab.local'''
+choix = ["C'est un CNAME : un alias", "C'est un A : une adresse IPv4", "C'est un PTR : une résolution inverse", "C'est un MX : la messagerie"]
+bonne = 1
+expl = "Page 31 : le CNAME pointe vers un autre NOM, pas vers une IP."
+
+[[quiz]]
+q = "Ton serveur DNS ne connaît pas un nom et aucun redirecteur n'est configuré. Que fait-il ?"
+choix = ["Il abandonne", "Il demande au DHCP", "Il interroge un autre client", "Il utilise les root hints"]
+bonne = 4
+expl = "Page 32."
+
+[[quiz]]
+q = "Quelle zone traduit 192.168.10.10 en srv1.lab.local ?"
+choix = ["Zone directe", "Zone secondaire", "Zone inverse", "Zone intégrée à AD uniquement"]
+bonne = 3
+expl = "Page 30 : IP -> nom, avec des enregistrements PTR."
+
+[[quiz]]
+q = "Un enregistrement a été corrigé sur le serveur, mais ton PC garde l'ancienne adresse. Quelle commande ?"
+choix = ["ipconfig /release", "ipconfig /flushdns", "ipconfig /displaydns", "arp -d *"]
+bonne = 2
+expl = "Page 34 : vide le cache DNS local. /displaydns le montre seulement."
+
+[[quiz]]
+q = "Quelle différence entre serveur DNS primaire et secondaire ?"
+choix = ["Le primaire a la copie modifiable, le secondaire une copie en lecture seule", "Le secondaire est plus rapide", "Le primaire ne sert qu'à Internet", "Aucune, ce sont deux synonymes"]
+bonne = 1
+expl = "Page 34 : le secondaire reçoit la zone par transfert."

@@ -1,0 +1,162 @@
+id = 33
+titre = "Package : spécification, corps, éléments publics et privés"
+chapitre = "13 - Les packages"
+pages = "161-168"
+difficulte = 2
+duree_min = 35
+notions = ["CREATE PACKAGE (spécification)", "CREATE PACKAGE BODY (corps)", "appel package.element", "élément privé (dans le corps seulement)"]
+style = "objets"
+base = "exemples"
+requiert = ["PACKAGE:GEST_EMP", "PACKAGE_BODY:GEST_EMP"]
+relire = "p. 162 (définition), p. 164 (spécification et corps), p. 166-168 (exemple 1 : GEST_EMP)"
+
+enonce = '''
+Créez le package GEST_EMP, inspiré de l'exemple 1 du support (p. 166-168), en DEUX ordres :
+CREATE OR REPLACE PACKAGE GEST_EMP (la spécification) puis CREATE OR REPLACE PACKAGE BODY GEST_EMP (le corps).
+
+Éléments PUBLICS (déclarés dans la spécification) :
+  - PROCEDURE EMP_LE_PLUS_PAYE (p_nom OUT E_EMPLOYE.NOM%TYPE, p_salaire OUT E_EMPLOYE.SALAIRE%TYPE)
+        rend le nom et le salaire de l'employé le mieux payé ;
+  - FUNCTION MASSE_SALAIRE RETURN NUMBER
+        retourne la somme de tous les salaires ;
+  - FUNCTION NB_EMPLOYES (p_service IN NUMBER) RETURN NUMBER
+        retourne le nombre d'employés du service, ou -1 si ce service n'existe pas dans E_SERVICE.
+
+Élément PRIVÉ (présent dans le corps, ABSENT de la spécification) :
+  - FUNCTION SERVICE_EXISTE (p_service IN NUMBER) RETURN BOOLEAN
+        vraie si le service existe ; NB_EMPLOYES doit l'utiliser.
+
+Test rapide :   BEGIN DBMS_OUTPUT.PUT_LINE(GEST_EMP.MASSE_SALAIRE); END;
+'''
+
+indices = [
+  "La spécification ne contient que des en-têtes terminés par ; (pas de BEGIN). Le corps reprend chaque en-tête à l'identique, suivi de IS ... BEGIN ... END nom;",
+  "Dans le corps, une fonction privée doit être écrite AVANT les sous-programmes qui l'appellent.",
+  "SERVICE_EXISTE : SELECT COUNT(*) INTO v_nb FROM E_SERVICE WHERE NO = p_service;  RETURN v_nb > 0;   Dans NB_EMPLOYES : IF NOT SERVICE_EXISTE(p_service) THEN RETURN -1; END IF;",
+]
+
+solution = '''
+CREATE OR REPLACE PACKAGE GEST_EMP AS                    -- SPÉCIFICATION : la partie publique (l'interface)
+  PROCEDURE EMP_LE_PLUS_PAYE (p_nom OUT E_EMPLOYE.NOM%TYPE, p_salaire OUT E_EMPLOYE.SALAIRE%TYPE);
+  FUNCTION MASSE_SALAIRE RETURN NUMBER;
+  FUNCTION NB_EMPLOYES (p_service IN NUMBER) RETURN NUMBER;
+END GEST_EMP;
+/
+
+CREATE OR REPLACE PACKAGE BODY GEST_EMP AS               -- CORPS : le code, et les éléments privés
+  FUNCTION SERVICE_EXISTE (p_service IN NUMBER) RETURN BOOLEAN IS   -- absente de la spécification : privée
+    v_nb NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO v_nb FROM E_SERVICE WHERE NO = p_service;
+    RETURN v_nb > 0;                                     -- expression booléenne
+  END SERVICE_EXISTE;
+
+  PROCEDURE EMP_LE_PLUS_PAYE (p_nom OUT E_EMPLOYE.NOM%TYPE, p_salaire OUT E_EMPLOYE.SALAIRE%TYPE) IS
+  BEGIN
+    SELECT NOM, SALAIRE INTO p_nom, p_salaire
+    FROM   E_EMPLOYE
+    WHERE  SALAIRE = (SELECT MAX(SALAIRE) FROM E_EMPLOYE);   -- sous-requête : le salaire maximum
+  END EMP_LE_PLUS_PAYE;
+
+  FUNCTION MASSE_SALAIRE RETURN NUMBER IS
+    v_masse NUMBER;
+  BEGIN
+    SELECT SUM(SALAIRE) INTO v_masse FROM E_EMPLOYE;
+    RETURN v_masse;
+  END MASSE_SALAIRE;
+
+  FUNCTION NB_EMPLOYES (p_service IN NUMBER) RETURN NUMBER IS
+    v_nb NUMBER;
+  BEGIN
+    IF NOT SERVICE_EXISTE(p_service) THEN               -- appel de la fonction privée (sans préfixe, même package)
+      RETURN -1;
+    END IF;
+    SELECT COUNT(*) INTO v_nb FROM E_EMPLOYE WHERE SERVICE_NO = p_service;
+    RETURN v_nb;
+  END NB_EMPLOYES;
+END GEST_EMP;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PACKAGE GEST_EMP AS
+  PROCEDURE EMP_LE_PLUS_PAYE (p_nom OUT E_EMPLOYE.NOM%TYPE, p_salaire OUT E_EMPLOYE.SALAIRE%TYPE);
+  FUNCTION MASSE_SALAIRE RETURN NUMBER;
+  FUNCTION NB_EMPLOYES (p_service IN NUMBER) RETURN NUMBER;
+  FUNCTION SERVICE_EXISTE (p_service IN NUMBER) RETURN BOOLEAN;
+END GEST_EMP;
+/
+CREATE OR REPLACE PACKAGE BODY GEST_EMP AS
+  FUNCTION SERVICE_EXISTE (p_service IN NUMBER) RETURN BOOLEAN IS BEGIN RETURN p_service BETWEEN 1 AND 5; END;
+  PROCEDURE EMP_LE_PLUS_PAYE (p_nom OUT E_EMPLOYE.NOM%TYPE, p_salaire OUT E_EMPLOYE.SALAIRE%TYPE) IS
+  BEGIN p_nom := 'Bahja'; p_salaire := 6000.34; END;
+  FUNCTION MASSE_SALAIRE RETURN NUMBER IS BEGIN RETURN 42361.89; END;
+  FUNCTION NB_EMPLOYES (p_service IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN IF NOT SERVICE_EXISTE(p_service) THEN RETURN -1; END IF;
+    SELECT COUNT(*) INTO v FROM E_EMPLOYE WHERE SERVICE_NO = p_service; RETURN v; END;
+END GEST_EMP;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "call"
+titre = "GEST_EMP.MASSE_SALAIRE"
+expr = "GEST_EMP.MASSE_SALAIRE"
+attendu = "42361.89"
+
+[[cas.verifs]]
+type = "call"
+titre = "GEST_EMP.EMP_LE_PLUS_PAYE"
+plsql = "DECLARE n VARCHAR2(50); s NUMBER; BEGIN GEST_EMP.EMP_LE_PLUS_PAYE(n, s); :r := n || '|' || TO_CHAR(s * 100); END;"
+attendu = "Bahja|600034"
+msg = "Attendu : nom Bahja, salaire 6000,34."
+
+[[cas.verifs]]
+type = "call"
+titre = "GEST_EMP.NB_EMPLOYES(3)"
+expr = "GEST_EMP.NB_EMPLOYES(3)"
+attendu = "3"
+
+[[cas.verifs]]
+type = "call"
+titre = "GEST_EMP.NB_EMPLOYES d'un service inexistant : -1"
+expr = "GEST_EMP.NB_EMPLOYES(99)"
+attendu = "-1"
+
+[[cas.verifs]]
+type = "raises"
+titre = "SERVICE_EXISTE est privée : inaccessible de l'extérieur"
+plsql = "DECLARE b BOOLEAN; BEGIN b := GEST_EMP.SERVICE_EXISTE(1); END;"
+ora = 6550
+msg = "SERVICE_EXISTE ne doit PAS être déclarée dans la spécification : un appel extérieur doit échouer à la compilation (PLS-00302)."
+
+[[cas.verifs]]
+type = "source"
+titre = "SERVICE_EXISTE existe bien dans le corps"
+exige = ['FUNCTION\s+SERVICE_EXISTE', 'SERVICE_EXISTE\s*\(\s*p_service\s*\)']
+msg = "Le corps doit contenir la fonction privée SERVICE_EXISTE et NB_EMPLOYES doit l'appeler."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_SERVICE VALUES (6, 'Informatique');
+UPDATE E_EMPLOYE SET SALAIRE = 9000, SERVICE_NO = 6 WHERE NO = 8;
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "employé le mieux payé après modification"
+plsql = "DECLARE n VARCHAR2(50); s NUMBER; BEGIN GEST_EMP.EMP_LE_PLUS_PAYE(n, s); :r := n || '|' || TO_CHAR(s * 100) || '|' || TO_CHAR(GEST_EMP.MASSE_SALAIRE * 100); END;"
+attendu = "ElBasri|900000|4851611"
+msg = "Les résultats doivent être calculés à partir de la table."
+
+[[cas.verifs]]
+type = "call"
+titre = "nouveau service 6 : 1 employé"
+expr = "GEST_EMP.NB_EMPLOYES(6)"
+attendu = "1"
+msg = "SERVICE_EXISTE doit interroger la table E_SERVICE."

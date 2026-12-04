@@ -1,0 +1,34 @@
+SOURCE : ressources/atelier journalisation (1).docx
+
+ADMINISTRATION DES BASES DE DONNEES ORACLEAtelier N°2 : Journalisation & ArchivageADMINISTRATION DES BASES DE DONNEES ORACLEAtelier N°2 : Journalisation & Archivage
+ADMINISTRATION DES BASES DE DONNEES ORACLE
+Atelier N°2 : Journalisation & Archivage
+ADMINISTRATION DES BASES DE DONNEES ORACLE
+Atelier N°2 : Journalisation & Archivage
+Répertoriez le nombre et l'emplacement des fichiers journaux existants et affichez le nombre de groupes de fichiers de journalisation et de membres que contient votre base de données. 
+Dans quel mode la base de données est-elle configurée ? L'archivage est-il activé ? 
+Ajoutez un membre à chaque groupe de fichiers de journalisation de la base de données : 
+Ajoutez un membre au groupe 1 : log01b.rdo
+Ajoutez un membre au groupe 2 : log02b.rdo 
+Ajoutez un membre au groupe 3 : log03b.rdo 
+Vérifiez le résultat obtenu. 
+Ajoutez un groupe de fichiers de journalisation à votre base de données et placez deux membres sur les disques C et D. (Ajoutez le groupe 4 : log04a.rdo et log04b.rdo )
+Vérifiez le résultat obtenu. 
+Supprimez le groupe de fichiers de journalisation créé à l'étape 5. 
+Indices : 
+- Exécutez la commande ALTER DATABASE DROP LOGFILE GROUP pour supprimer le groupe de fichiers de journalisation.
+- Interrogez la vue dynamique V$LOG pour vérifier le résultat.
+- Supprimez du groupe les fichiers du système d'exploitation.  
+Redimensionnez tous les fichiers de journalisation en ligne en leur attribuant la taille 1024 Ko. (Les fichiers journaux ne pouvant pas être redimensionnés, vous devez ajouter de nouveaux journaux et supprimer les anciens.) 
+Indices : 
+- Exécutez  ALTER DATABASE ADD LOGFILE GROUP pour ajouter deux nouveaux groupes d'une taille de 1024 Ko.
+- Interrogez la vue dynamique V$LOG pour vérifier le groupe actif.
+- Exécutez la commande ALTER SYSTEM SWITCH LOGFILE pour forcer les changements de fichier de journalisation et attribuer au groupe le statut inactif. 
+Exécutez la commande ALTER DATABASE DROP LOGFILE pour supprimer les groupes inactifs.
+ Interrogez la vue dynamique V$LOG pour vérifier le résultat.
+Activez l’archivage
+Archiver les fichiers journaux vers deux destinations : les répertoires $HOME/ORADATA/ARCHIVE1 et $HOME/ORADATA/ARCHIVE2. $HOME/ORADATA/ARCHIVE1 est une destination obligatoire, tandis que $HOME/ORADATA/ARCHIVE2 est une destination facultative
+Générer dynamiquement deux processus d'archivage au démarrage de l'instance 
+Forcez un basculement de fichiers de journalisation
+Arrêtez l'archivage automatique.
+Exécutez la commande ALTER SYSTEM SWITCH LOGFILE autant de fois que nécessaire pour passer en revue tous les groupes de fichiers de journalisation en ligne. Que se passe-t-il et pourquoi ?

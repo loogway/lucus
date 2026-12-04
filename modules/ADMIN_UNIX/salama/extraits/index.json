@@ -1,0 +1,42 @@
+{
+ "ressources/Administration_UNIX_v1.1.pdf": {
+  "source": "ressources/Administration_UNIX_v1.1.pdf",
+  "membre": null,
+  "md5": "4df3665ca31e24869d8ad32d8da15b7b",
+  "taille": 1819494,
+  "genre": "texte",
+  "fichier": "ressources_Administration_UNIX_v1.1.pdf.txt",
+  "pages": 74,
+  "caracteres": 85644
+ },
+ "ressources/NFS - TP.pdf": {
+  "source": "ressources/NFS - TP.pdf",
+  "membre": null,
+  "md5": "ededc56bd8aafdbc8df332dd5355ee3a",
+  "taille": 4009852,
+  "genre": "texte",
+  "fichier": "ressources_NFS_-_TP.pdf.txt",
+  "pages": 7,
+  "caracteres": 5802
+ },
+ "ressources/SAMBA.pdf": {
+  "source": "ressources/SAMBA.pdf",
+  "membre": null,
+  "md5": "c1096d420769cb7c3ae04dea602d00c0",
+  "taille": 135865,
+  "genre": "texte",
+  "fichier": "ressources_SAMBA.pdf.txt",
+  "pages": 4,
+  "caracteres": 3171
+ },
+ "ressources/TP_OpenLDAP_Ubuntu_24_04_LTS.pdf": {
+  "source": "ressources/TP_OpenLDAP_Ubuntu_24_04_LTS.pdf",
+  "membre": null,
+  "md5": "e870fc99f9415ce8a631d84f39afefdc",
+  "taille": 355179,
+  "genre": "texte",
+  "fichier": "ressources_TP_OpenLDAP_Ubuntu_24_04_LTS.pdf.txt",
+  "pages": 8,
+  "caracteres": 8257
+ }
+}

@@ -1,0 +1,55 @@
+a_retenir = "L'analyse modélise le PROBLÈME sans technique. Pour trouver les classes : les noms de l'énoncé deviennent des classes ou attributs, les verbes des opérations (pas des associations !)."
+fiche = '''
+ANALYSE (p. 62) : comprendre et modéliser le domaine et le comportement attendu, INDÉPENDAMMENT de toute solution technique.
+   3 points de vue :  fonctionnel  « que fait-il ? »          -> cas d'utilisation
+                      statique     « de quoi est-il fait ? »  -> classes, objets, packages
+                      dynamique    « comment se comporte-t-il ? » -> séquence, activités, états
+
+ANALYSE LINGUISTIQUE (p. 64) : on lit l'énoncé mot par mot.
+   Nom / groupe nominal  -> classe (ou attribut)        Adjectif         -> attribut
+   Possessif (son, sa)   -> association ou attribut     Pluriel          -> multiplicité 0..*
+   « ou » exclusif       -> généralisation              VERBE            -> opération ou message (PAS une association)
+   Pièges : synonymes (stage = formation), FAUX synonymes (session != formation), rôles (participant = rôle d'un employé),
+            le mot « liste » n'est pas une classe.
+
+EXEMPLE (p. 67) : « Le responsable formation reçoit une demande de formation de la part d'un employé »
+   Employé 1 --émet-- 0..* DemandeFormation 0..* --traite-- 1 ResponsableFormation.
+   « reçoit » est une action : on nomme l'association de façon neutre et stable (traite).
+FAUX SYNONYMES (p. 69) : Formation (intitulé, durée) / Session (dateDébut, lieu). Une session se reporte sans toucher la formation -> 2 classes.
+
+LIVRABLES (p. 72) : modèle des cas d'utilisation, modèle du domaine (classes d'analyse), diagrammes de séquence système et d'activités, glossaire.
+   En analyse on NE parle PAS de langage, base de données, interface graphique, ArrayList...
+
+Piège classique : transformer un verbe (« emprunte ») en association nommée par l'action, ou créer une classe « ListeDesLivres ».
+'''
+memo = [
+  "Analyse = le quoi du domaine, sans technique ; conception = le comment.",
+  "Nom -> classe/attribut ; adjectif -> attribut ; verbe -> opération ; pluriel -> 0..* ; « ou » exclusif -> généralisation.",
+  "Faux synonymes : formation (le contenu) != session (une date + un lieu).",
+  "Livrables : cas d'utilisation, modèle du domaine, séquences système, activités, glossaire.",
+]
+pieges = ["Faire d'un verbe une association.", "Faire du mot « liste » une classe.", "Parler d'ArrayList ou de MySQL en analyse."]
+
+[[quiz]]
+q = "Dans l'analyse linguistique, un VERBE de l'énoncé devient en général :"
+choix = ["une classe", "une association", "une opération (méthode) ou un message", "un attribut"]
+bonne = 3
+expl = "Tableau p. 64 : verbe -> opération ou message, pas une association."
+
+[[quiz]]
+q = "« Un étudiant peut emprunter au plus 3 livres en même temps. » Quelle multiplicité côté Emprunt pour un Étudiant (emprunts en cours) ?"
+choix = ["1", "0..3", "1..*", "3"]
+bonne = 2
+expl = "« au plus 3 » et il peut n'en avoir aucun : 0..3 (exercice 1.3)."
+
+[[quiz]]
+q = "Pourquoi Formation et Session sont-elles deux classes distinctes ?"
+choix = ["Parce que ce sont deux mots différents", "Parce qu'une session ajoute une date et un lieu et peut être reportée sans changer la formation", "Parce que Java l'impose", "Elles ne le sont pas : ce sont des synonymes"]
+bonne = 2
+expl = "Faux synonymes (p. 69) : une formation a plusieurs sessions (multiplicité 0..*)."
+
+[[quiz]]
+q = "Lequel de ces éléments N'APPARAÎT PAS dans un livrable d'analyse ?"
+choix = ["Le glossaire du domaine", "Le modèle du domaine", "Le choix d'une ArrayList pour stocker les emprunts", "Les diagrammes de séquence système"]
+bonne = 3
+expl = "Les types de collections sont un choix de conception, pas d'analyse (p. 72)."

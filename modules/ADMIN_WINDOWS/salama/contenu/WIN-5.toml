@@ -1,0 +1,106 @@
+a_retenir = "DHCP donne automatiquement IP, masque, passerelle et DNS, en 4 messages : Discover, Offer, Request, Acknowledge (DORA). L'adresse est prêtée : c'est le bail, renouvelé à 50 %, puis à 87,5 %. Le pare-feu autorise ou bloque selon des règles et un profil : domaine, privé, public."
+fiche = '''
+PARTIE A : DHCP (p. 35-39)
+   L'IMAGE : l'hôtel. « Une chambre ? » - « La 55 est libre. » - « Je la prends. » - « Voici la clé, jusqu'à dimanche. »
+
+   DORA (p. 35) : à savoir par coeur
+   D  Discover      client  -> tous      y a-t-il un serveur DHCP ?
+   O  Offer         serveur -> client    je te propose 192.168.10.55
+   R  Request       client  -> serveur   je veux cette adresse
+   A  Acknowledge   serveur -> client    confirmé, voici ton bail
+   OFFER et ACK contiennent : IP, masque, passerelle, DNS, adresse du serveur DHCP, durée du bail.
+
+   L'ÉTENDUE (p. 36)
+   Scope (étendue)   plage distribuable : 192.168.10.50 à .100
+   Exclusion         adresses de la plage qu'on ne distribue PAS (serveurs, imprimantes)
+   Réservation       toujours la MÊME IP pour une adresse MAC donnée
+   Options           passerelle, DNS, nom de domaine      (complément : option 003 = passerelle, 006 = DNS, 015 = domaine)
+   Durée du bail     8 h, 24 h, 8 jours...
+
+   LA VIE DU BAIL (p. 39)                           exemple avec 8 jours
+   T1 = 50 %      renouvellement auprès du MÊME serveur                  jour 4
+   T2 = 87,5 %    rebinding : à N'IMPORTE QUEL serveur, en broadcast     jour 7
+   100 %          adresse perdue, on recommence à Discover               jour 8
+
+   CÔTÉ CLIENT (p. 37)     ipconfig /all voir     ipconfig /release rendre l'IP     ipconfig /renew en redemander une
+   DHCP + DNS (p. 37)      le serveur DHCP peut mettre à jour le DNS à chaque attribution.
+   JOURNAUX (p. 37-38)     C:\Windows\System32\dhcp\DhcpSrvLog-*.log        et l'Observateur d'événements (eventvwr.msc)
+   GROUPES (p. 38)         DHCP Administrators = gère tout           DHCP Users = lecture seule
+   Complément, vu dans le TP final : dans un domaine, le serveur DHCP doit être AUTORISÉ dans Active Directory.
+
+PARTIE B : LE PARE-FEU (p. 39-42)
+   Il autorise ou bloque selon l'IP, le port, le protocole ou l'application.
+   Types : matériel (Cisco, Fortinet), logiciel (Windows Defender Firewall), applicatif (proxy, WAF).
+
+   LES 3 PROFILS (p. 41)
+   Domaine   PC relié au réseau de l'entreprise (AD)
+   Privé     réseau de confiance : maison, bureau
+   Public    Wi-Fi d'hôtel ou de café : sécurité MAXIMALE
+   LES RÈGLES   entrante (inbound) = trafic REÇU : autoriser RDP 3389        sortante (outbound) = trafic ÉMIS : bloquer HTTP
+
+   LES PORTS (p. 41-42) : à savoir par coeur
+   DNS 53 TCP/UDP         DHCP 67/68 UDP (67 serveur, 68 client)      Kerberos 88 TCP/UDP      LDAP 389 TCP/UDP
+   LDAPS 636 TCP          Catalogue global 3268 / 3269 TCP            SMB 445 TCP              RDP 3389 TCP
+
+EXERCICE CORRIGÉ : « Un poste a 169.254.8.3, que fais-tu ? »
+   1. C'est une adresse APIPA : aucun DHCP n'a répondu.     2. Câble et réseau virtuel corrects ?
+   3. Service DHCP démarré, étendue activée, adresses encore libres, serveur autorisé dans AD ?
+   4. Sur le poste : ipconfig /release, puis /renew, puis /all.
+'''
+memo = [
+  "DORA : Discover, Offer, Request, Acknowledge.",
+  "Réservation = même IP pour une MAC ; exclusion = jamais distribuée.",
+  "Bail : 50 % même serveur, 87,5 % tout serveur, 100 % perdu.",
+  "ipconfig /release puis /renew.",
+  "Profils du pare-feu : domaine, privé, public.",
+  "53 DNS, 67/68 DHCP, 88 Kerberos, 389 LDAP, 636 LDAPS, 445 SMB, 3389 RDP, 3268 GC.",
+]
+pieges = ["Confondre réservation et exclusion.", "Inverser Offer (propose) et Acknowledge (confirme).", "Confondre T1 (même serveur) et T2 (tous les serveurs).", "Confondre 389 (LDAP) et 3389 (RDP)."]
+
+[[quiz]]
+q = "Quel est le bon ordre des messages DHCP ?"
+choix = ["Request, Offer, Discover, Acknowledge", "Discover, Request, Offer, Acknowledge", "Offer, Discover, Acknowledge, Request", "Discover, Offer, Request, Acknowledge"]
+bonne = 4
+expl = "Page 35 : DORA."
+
+[[quiz]]
+q = "L'imprimante doit toujours recevoir la même IP par DHCP. Que configures-tu ?"
+choix = ["Une exclusion", "Une réservation liée à son adresse MAC", "Un bail de 8 heures", "Une règle sortante"]
+bonne = 2
+expl = "Page 36."
+
+[[quiz]]
+q = "Bail de 8 jours. Que fait le client au bout de 4 jours ?"
+choix = ["Il demande le renouvellement au serveur qui lui a donné l'adresse", "Il perd son adresse", "Il interroge tous les serveurs en broadcast", "Rien avant le 8e jour"]
+bonne = 1
+expl = "Page 39 : T1 = 50 %. Le broadcast vient à 87,5 %, soit 7 jours."
+
+[[quiz]]
+q = "Tu te connectes au Wi-Fi d'un café. Quel profil de pare-feu choisir ?"
+choix = ["Domaine", "Privé", "Public", "Aucun"]
+bonne = 3
+expl = "Page 41 : réseau non sécurisé, sécurité maximale."
+
+[[quiz]]
+q = "Tu veux pouvoir prendre la main sur un serveur par le Bureau à distance. Quelle règle créer sur ce serveur ?"
+choix = ["Sortante, port 389", "Entrante, port 3389", "Entrante, port 445", "Sortante, port 53"]
+bonne = 2
+expl = "Page 41 : le serveur REÇOIT la connexion, donc règle entrante ; RDP = 3389."
+
+[[quiz]]
+q = "Quel port utilise Kerberos ?"
+choix = ["636", "53", "67", "88"]
+bonne = 4
+expl = "Page 41."
+
+[[quiz]]
+q = "Un collègue doit consulter les baux DHCP sans rien modifier. Dans quel groupe le mettre ?"
+choix = ["DHCP Users", "DHCP Administrators", "Administrateurs", "Invités"]
+bonne = 1
+expl = "Page 38 : lecture seule."
+
+[[quiz]]
+q = "Quelle suite de commandes redemande une adresse au DHCP ?"
+choix = ["ipconfig /flushdns puis /displaydns", "arp -d * puis arp -a", "ipconfig /release puis ipconfig /renew", "nslookup puis ping"]
+bonne = 3
+expl = "Page 37."

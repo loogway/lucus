@@ -1,0 +1,7 @@
+id = "ADMIN_BD_ORACLE"                      # identifiant unique ; tous les chapitres commencent par lui ou par son abrégé (voir CONTRIBUER.md)
+professeur = "Professeur du groupe D7 (nom à compléter)"
+annee = "2026-2027"
+groupe = "D7"
+periode = "P2"
+etat = "en_cours"          # "fini", "en_cours" ou "pas_commence"
+remarques = "Parties 1 à 3 et deux ateliers. Suite logique des bases de données avancées."

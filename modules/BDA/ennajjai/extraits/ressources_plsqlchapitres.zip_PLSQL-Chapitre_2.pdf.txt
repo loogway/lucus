@@ -1,0 +1,2809 @@
+SOURCE : ressources/plsqlchapitres.zip::PLSQL-Chapitre 2.pdf
+
+
+===== page 1 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Bases de Données Avancées PL/SQL
+Chapitre 2 : Types Composés - Collections et Enregistrements
+Pr. Abidi Ilham
+Année universaitaire 2025/2026
+1/74
+===== page 2 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Sommaire
+1 Introduction
+2 Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY TABLES
+Tableaux NESTED TABLES
+3 Les Enregistrements
+Enregistrements RECORD
+4 Les Méthodes associées aux Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et NEXT(n)
+2/74
+===== page 3 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Sommaire
+1 Introduction
+2 Les Collections
+3 Les Enregistrements
+4 Les Méthodes associées aux Collections
+3/74
+===== page 5 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Introduction
+Ces types de données n’existent qu’en PL/SQL et n’ont pas
+d’équivalent dans la base Oracle.
+Les Collections :
+,→ Une collection est un ensemble ordonné d’éléments de même
+type.
+,→ Elle est indexée par une valeur de type numérique ou
+alphanumérique.
+,→ Elle ne peut avoir qu’une seule dimension (mais en créant des
+collections de collections on peut obtenir des tableaux à
+plusieurs dimensions)
+4/74
+===== page 8 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Introduction
+Les Collections :
+,→ On peut distinguer trois types différents de collections :
+1 - Les Tableaux associatifs (ou INDEX BY TABLES) qui peuvent être
+indicées par des variables numériques ou alpha-numériques.
+Ces tables ne peuvent pas être stockées directement dans la
+base.
+→ La dimension du tableau n’est pas précisée au moment de la
+déclaration. Alors, c’est un Tableau Dynamique.
+2 - Les Tableaux Imbriqués (ou NESTED TABLES) qui sont indicées
+par des variables numériques et peuvent être lues et écrites
+directement depuis les colonnes d’une table (peuvent être
+stockées directement dans la base).
+→ La dimension du tableau n’est pas précisée au moment de la
+déclaration. Alors, c’est un Tableau Dynamique.
+3 - Les Tableaux pré-dimensionnés aussi appelés Tableaux de taille
+variable (ou VARRAY), indicés par des variables numériques, dont
+le nombre d’éléments maximum est fixé dès leur déclaration et
+peuvent être lus et écrits directement depuis les colonnes d’une
+table (peuvent être stockées directement dans la base).
+5/74
+===== page 10 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Introduction
+Les Collections :
+,→ Les collections de type NESTED TABLE et VARRAY doivent-être
+initialisées après leur déclaration, à l’aide de leur constructeur
+qui porte le même nom que la collection (elles sont assignées à
+NULL lors de leur déclaration. Il est donc possible de tester leur
+nullité).
+Les Enregistrement ou Structures (RECORD) :
+,→ Un enregistrement ressemble à une structure d’un L3G (ex. le
+langage C).
+,→ Il est composé des champs qui peuvent être de type différent.
+,→ Il n’est pas possible de stocker un enregistrement directement
+dans la base.
+6/74
+===== page 11 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Sommaire
+1 Introduction
+2 Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY TABLES
+Tableaux NESTED TABLES
+3 Les Enregistrements
+4 Les Méthodes associées aux Collections
+7/74
+===== page 20 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Déclaration de Tableaux
+VARRAYS
+VARRAY est un tableau dont on déclare à l’avance la longueur.
+Elle possède une longueur fixe (la dimension maximale). et donc la
+suppression d’éléments ne permet pas de gagner de place en mémoire.
+Ses éléments sont numérotés à partir de la valeur 1.
+Les tableaux doivent d’abord être déclarés comme un type particulier
+de variable dans la partie DECLARE .
+=⇒ Syntaxe :
+TYPE nom_type IS VARRAY (taille_max) OF type_element [NOT
+NULL] ;
+nom_type est un nom de variable habituel ;
+type_element est un type de variable Oracle PL/SQL : scalaire,
+tableau, structure.Aussi type_element peut être un type
+dérivé (variable%TYPE, table.colonne%TYPE ou table%ROWTYPE) ;
+taille_max est le dernier indice du VARRAY.
+=⇒ Exemple :
+TYPE mytable_tytab IS VARRAY(5) OF VARCHAR2(10) ;
+→ Déclaration d’un tableau VARRAY de 5 éléments de type
+VARCHAR2(10).
+8/74
+===== page 21 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Instanciation de Tableaux
+VARRAYS
+Une fois le type déclaré, il faut encore déclarer une variable de ce
+type. C’est tout simple :
+=⇒ Syntaxe :
+nom_var nom_type ;
+nom_var est le nom du tableau ;
+nom_type est le type tableau qui vient d’être déclaré.
+=⇒ Exemple :
+TYPE mytable_tytab IS VARRAY(5) OF
+VARCHAR2(10) ;
+tab_ar mytable_tytab ;
+Rien n’empêche d’instancier plusieurs tableaux du même type.
+9/74
+===== page 28 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Initialisation et Affectation de
+Tableaux VARRAYS
+Les collections de type VARRAY doivent être initialisées avant toute
+utilisation.
+Pour initialiser une collection, il faut se référer à son constructeur.
+Celui-ci, créé automatiquement par Oracle porte le même nom que la
+collection.
+=⇒ Affectation :
+tab_ar := mytable_tytab(’eau’, ’lait’, ’huile’, ’jus’, ’the’) ; - -ou
+tab_ar := mytable_tytab(’ ’, ’ ’, ’ ’, ’ ’, ’ ’) ; - -des chaines vides
+Il n’est pas obligatoire d’initialiser tous les éléments d’une collection.
+tab_ar := mytable_tytab(’eau’, ’lait’, ’huile’, ’jus’) ;
+On peut même n’en initialiser aucun. Dans ce cas l’appel de la
+méthode constructeur se fait sans argument.
+tab_ar mytable_tytab := mytable_tytab() ;
+Cette collection n’a aucun élément initialisé. On dit qu’elle est vide.
+Pour ajouter des éléments dans un tableau déjà initialisé, il faut
+l’étendre sans dépasser sa taille maximale, puis insérer les nouveaux
+éléments.
+Une collection non initialisée n’est pas vide mais NULL. TYPE
+mytable_tytab IS VARRAY(5) OF VARCHAR2(10) ;
+tab_ar mytable_tytab ; - - collection NULL 10/74
+===== page 29 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Accès aux éléments de Tableaux
+VARRAYS
+Pour une collection de type VARRAY, l’indice doit être un nombre
+entier valide compris entre 1 et la taille maximum du tableau.
+L’indice peut être un littéral, une variable ou une expression.
+=⇒ La syntaxe d’accès à un élément d’une collection est la suivante :
+Nom_collection( indice )
+=⇒ Exemple :
+11/74
+===== page 30 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : Remplir et Afficher un Tableau
+VARRAY
+12/74
+===== page 31 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : Remplir et Afficher un Tableau
+VARRAY
+13/74
+===== page 44 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Déclaration de Tableaux INDEX
+BY TABLES
+Les tableaux associatifs sont de taille dynamique et il n’existe pas forcément
+de valeur pour toutes les positions. Alors, on ne précise pas la longueur à la
+déclaration.
+Ils doivent d’abord être déclarés comme un type particulier de variable dans
+la partie DECLARE.
+=⇒ Syntaxe :
+TYPE nom_type IS TABLE OF type_element [NOT NULL] INDEX BY
+type_index ;
+nom_type est un nom de variable habituel ;
+type_element est un type de variable Oracle PL/SQL : scalaire, tableau,
+structure. Aussi type_element peut être un type dérivé (variable%TYPE,
+table.colonne%TYPE ou table%ROWTYPE) ;
+type_index est le type d’indice qui peut être numérique ou alpha-numérique.
+Les types numériques admis pour l’indice sont :
+BINARY_INTEGER : les entiers allant de –((2**31)-1) à
+((2**31)-1)
+PLS_INTEGER (9i) : les entiers compris entre –((2**31)-1) et
+((2**31)-1), Ce type est plus rapide que BINARY_INTEGER car il
+utilise les registres du processeur.
+Les types alpha-numériques( STRING ) admis pour l’indice sont :
+VARCHAR(longueur)
+VARCHAR2(longueur)
+LONG
+14/74
+===== page 46 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections :Déclaration de Tableaux INDEX
+BY TABLES
+=⇒ Exemple :
+TYPE myInd1_tytab IS TABLE OF NUMBER INDEX BY BINARY_INTEGER ;
+TYPE myInd2_tytab IS TABLE OF NUMBER INDEX BY VARCHAR2(10) ;
+TYPE myInd3_tytab IS TABLE OF VARCHAR2(50) INDEX BY VARCHAR2(10) ;
+Remarque
+L’option BY BINARY_INTEGER est facultative depuis la version 8 de
+PL/SQL.
+Si elle est omise, le type déclaré est considéré comme un
+Tableau Imbriqué (NESTED TABLE).
+Si elle est présente, l’indexation ne commence pas
+nécessairement à 1 (comme le cas de NESTED TABLE) et peut être
+même négative (l’intervalle de valeurs du type BINARY_INTEGER
+va de – 2 147 483 647 à 2 147 483 647 car (2**31)-1 = 2 147 483 647).
+15/74
+===== page 47 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Instanciation de Tableaux INDEX
+BY TABLES
+Une fois le type déclaré, il faut encore déclarer une variable de ce
+type. C’est tout simple :
+=⇒ Syntaxe :
+nom_var nom_type ;
+nom_var est le nom du tableau ;
+nom_type est le type tableau qui vient d’être déclaré.
+=⇒ Exemple :
+TYPE myInd1_tytab IS TABLE OF NUMBER INDEX BY
+BINARY_INTEGER ;
+tab_ind myInd1_tytab ;
+On instancié un tableau associatif (encore vide) nommé
+tab_ind, dont les valeurs et les clés seront des types définis par
+l’affectation.
+16/74
+===== page 48 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Initialisation et Affectation de
+Tableaux INDEX BY TABLES
+Les collections de type INDEX BY TABLE n’ont pas besoin d’être
+initialisées avant l’utilisation (avec un constructeur).
+=⇒ Affectation :
+Avec une clé (indice) déclarée comme BINARY_INTEGER :
+tab_ind(-10) := 109 ;
+Avec une clé (indice) déclarée comme VARCHAR2 :
+tab_ind(’a’) := 109 ;
+17/74
+===== page 49 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Accès aux éléments de Tableaux
+INDEX BY TABLES
+Pour une collection de type INDEX BY TABLE indicée par
+BINARY_INTEGER et PLS_INTEGER, l’indice doit être un nombre
+entier valide compris entre -2**31 et 2**31.
+Dans le cas d’une collection de type INDEX BY TABLE indicée
+par VARCHAR, VARCHAR2 ou LONG, l’indice représente toute valeur
+possible du type concerné.
+L’indice peut être un littéral, une variable ou une expression.
+=⇒ La syntaxe d’accès à un élément d’une collection est la suivante :
+Nom_collection( indice )
+18/74
+===== page 50 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Accès aux éléments de Tableaux
+INDEX BY TABLES
+=⇒ Exemple :
+19/74
+===== page 51 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : Remplir et Afficher un Tableau INDEX
+BY TABLE (sans ACCEPT)
+20/74
+===== page 52 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : Remplir et Afficher un Tableau INDEX
+BY TABLE (avec ACCEPT)
+21/74
+===== page 58 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Déclaration de Tableaux NESTED
+TABLES
+Les tableaux Imbriqués sont de taille dynamique et il n’existe pas
+forcément de valeur pour toutes les positions. Alors, on ne
+précise pas la longueur à la déclaration.
+Ils doivent d’abord être déclarés comme un type particulier de
+variable dans la partie DECLARE.
+=⇒ Syntaxe :
+TYPE nom_type IS TABLE OF type_element [NOT NULL] ;
+nom_type est un nom de variable habituel ;
+type_element est un type de variable Oracle PL/SQL : scalaire,
+tableau, structure. Aussi type_element peut être un type
+dérivé (variable%TYPE, table.colonne%TYPE ou table%ROWTYPE).
+=⇒ Exemple :
+TYPE myNes_tytab IS TABLE OF VARCHAR2(100) ;
+,→ Déclaration d’un tableau NESTED TABLE de type VARCHAR2(100).
+22/74
+===== page 59 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Instanciation de Tableaux
+NESTED TABLES
+Une fois le type déclaré, il faut encore déclarer une variable de ce
+type. C’est tout simple :
+=⇒ Syntaxe :
+nom_var nom_type ;
+nom_var est le nom du tableau ;
+nom_type est le type tableau qui vient d’être déclaré.
+=⇒ Exemple :
+TYPE myNes_tytab IS TABLE OF VARCHAR2(100) ;
+tab_nes myNes_tytab ;
+Rien n’empêche d’instancier plusieurs tableaux du même type.
+23/74
+===== page 65 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Initialisation et Affectation de
+Tableaux NESTED TABLES
+Les collections de type NESTED TABLE doivent être initialisées
+avant toute utilisation.
+Pour initialiser une collection, il faut se référer à son
+constructeur. Celui-ci, créé automatiquement par Oracle porte le
+même nom que la collection.
+=⇒ Affectation :
+tab_nes := myNes_tytab(’Lundi’, ’Mardi’, ’Mercredi’, ’Jeudi’ ) ;
+On peut même n’initialiser aucun élément. Dans ce cas l’appel
+de la méthode constructeur se fait sans argument.
+tab_nes := myNes_tytab() ;
+Cette collection n’a aucun élément initialisé. On dit qu’elle est
+vide.
+Pour ajouter des éléments dans un tableau déjà initialisé, il faut
+l’étendre, puis insérer les nouveaux éléments.
+Une collection non initialisée n’est pas vide mais NULL.
+TYPE myNes_tytab IS TABLE OF VARCHAR2(100) ;
+tab_nes myNes_tytab ; – collection NULL
+24/74
+===== page 66 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Collections : Accès aux éléments de Tableaux
+NESTED TABLES
+Pour une collection de type NESTED TABLE, l’indice doit
+être un nombre entier valide compris entre 1 et 2**31.
+L’indice peut être un littéral, une variable ou une expression.
+=⇒ La syntaxe d’accès à un élément d’une collection est la suivante :
+Nom_collection( indice )
+=⇒ Exemple :
+25/74
+===== page 67 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : Remplir et Afficher un Tableau
+NESTED TABLE
+26/74
+===== page 68 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : Remplir et Afficher un Tableau
+NESTED TABLE
+27/74
+===== page 69 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Sommaire
+1 Introduction
+2 Les Collections
+3 Les Enregistrements
+Enregistrements RECORD
+4 Les Méthodes associées aux Collections
+28/74
+===== page 70 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Déclaration
+d’Enregistrements RECORD
+Un enregistrement ou une structure est un type regroupant
+plusieurs champs de différents types.
+Il doit d’abord être déclarés comme un type particulier de
+variable dans la partie DECLARE.
+=⇒ Syntaxe :
+TYPE nom_type IS RECORD(
+nom_champ1 type_element [ [ NOT NULL] := expression ] [ ,
+nom_champ2 type_element [ [ NOT NULL] := expression ] ,
+. . .]
+) ;
+nom_type est un nom de variable habituel pour
+l’enregistrement ;
+nom_champ est le nom de variable pour l’élément de
+l’enregistrement ;
+type_element est un type de variable Oracle PL/SQL : scalaire,
+tableau, structure. Aussi type_element peut être un type dérivé
+Comme pour la déclaration des variables, il est possible
+d’initialiser les champs lors de leur déclaration.
+29/74
+===== page 71 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Déclaration
+d’Enregistrements RECORD
+=⇒ Exemple :
+,→ Déclaration d’un enregistrement de cinq composantes.
+Remarque
+Les types RECORD sont différents des types VARRAYS et NESTED TABLES,
+mais ils sont similaires aux types INDEX BY TABLES. Ceci veut dire qu’ils ne
+peuvent pas être créés et stockés dans la base directement.
+30/74
+===== page 72 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Instanciation
+d’Enregistrements RECORD
+Une fois le type déclaré, il faut encore déclarer une variable de ce
+type. C’est tout simple :
+=⇒ Syntaxe :
+nom_var nom_type ;
+nom_var est le nom de l’enregistrement ;
+nom_type est le type enregistrement qui vient d’être déclaré.
+=⇒ Exemple :
+,→ On instancié un enregistrement (encore vide) nommé r_prs,
+dont les valeurs seront définis par l’affectation.
+31/74
+===== page 73 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Initialisation et Affectation
+d’Enregistrements RECORD
+Les enregistrements RECORD n’ont pas besoin d’être initialisées
+avant l’utilisation (avec un constructeur).
+Il y a deux façons pour initialiser et affecter un enregistrement
+(voir ci-dessous) :
+Par exemple : on suppose deux variables de type
+enregistrement Personne_rec :
+r_prs1 Personne_rec ;
+r_prs2 Personne_rec ;
+=⇒ Initialisation de chacun des champs d’un enregistrement :
+r_prs1.numID := 29871 ;
+r_prs1.nom := ’BONETH’ ;
+r_prs1.prenom := ’SID’ ;
+r_prs1.dateNaiss := ’24-08-1978’ ;
+r_prs1.numPassport :=’ZE1234567’ ;
+=⇒ Affectation d’un enregistrement à un autre : r_prs2 :=r_prs1 ;
+32/74
+===== page 74 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Accès aux éléments
+d’Enregistrements RECORD
+Pour un enregistrement RECORD, l’accès à une composante se
+fait en utilisant le point suivi du nom du champ.
+=⇒ La syntaxe d’accès à une composante d’un enregistrement est la
+suivante :
+Nom_enregistrement.nom_champ
+nom_var est le nom de l’enregistrement ;
+nom_type est le type enregistrement qui vient d’être déclaré.
+33/74
+===== page 76 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Enregistrements : Accès aux éléments
+d’Enregistrements RECORD
+=⇒ Exemple(suite) :
+35/74
+===== page 77 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : Les éléments d’un enregistrement
+(RECORD) peuvent être des types dérivés
+36/74
+===== page 78 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : Il est possible de gérer des tableaux
+d’enregistrements
+37/74
+===== page 79 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3 : Les éléments d’un enregistrement peuvent être
+des objets, des collections ou d’autres enregistrements
+38/74
+===== page 80 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3(suite) : Les éléments d’un enregistrement peuvent
+être des objets, des collections ou d’autres enregistrements
+39/74
+===== page 81 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Sommaire
+1 Introduction
+2 Les Collections
+3 Les Enregistrements
+4 Les Méthodes associées aux Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et NEXT(n)
+40/74
+===== page 82 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Méthodes associées aux Collections (Tableaux)
+Les Méthodes associées aux Collections (Tableaux) sont des
+fonctions ou des procédures qui s’appliquent uniquement aux
+collections.
+L’appel de ces méthodes s’effectue en préfixant le nom de la
+méthode par le nom de la collection de la manière suivante :
+Nom_collection.nom_methode[(paramètre, . . .)]
+La liste des méthode associées aux collections est la suivante :
+Les méthodes ne peuvent pas être utilisées à l’intérieur de
+commandes SQL.
+Seule la méthode EXISTS peut être utilisée sur une collection
+NULL.
+L’utilisation de toute autre méthode sur une collection NULL
+provoque l’exception COLLECTION_IS_NULL.
+41/74
+===== page 83 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Les Méthodes associées aux Collections (Tableaux)
+Les Méthodes associées aux Collections (Tableaux) sont des
+fonctions ou des procédures qui s’appliquent uniquement aux
+collections.
+L’appel de ces méthodes s’effectue en préfixant le nom de la
+méthode par le nom de la collection de la manière suivante :
+Nom_collection.nom_methode[(paramètre, . . .)]
+La liste des méthode associées aux collections est la suivante :
+DELETE[(n[,m])] LAST
+TRIM[(n)] COUNT
+EXTEND[(n[,i])] LIMIT
+EXISTS(n) PRIOR(n)
+FIRST NEXT(n)
+Les méthodes ne peuvent pas être utilisées à l’intérieur de
+commandes SQL.
+Seule la méthode EXISTS peut être utilisée sur une collection
+NULL.
+L’utilisation de toute autre méthode sur une collection NULL
+provoque l’exception COLLECTION_IS_NULL.
+42/74
+===== page 84 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections :
+DELETE[(n[,m])]
+La méthode DELETE[(n[,m])] est une procédure qui permet de
+supprimer un, plusieurs, ou la totalité des éléments d’une collection.
+Cette méthode a trois formes de syntaxe :
+DELETE : supprime tous les éléments d’une collection de
+n’importe quel type.
+Les deux formes de syntaxe suivantes sont valables pour les
+collections INDEX BY TABLE et NESTED TABLE (mais pas un
+VARRAY).
+DELETE(n) : supprime l’élément d’indice n de la collection, si cet
+élément existe ; sinon elle ne fait rien.
+DELETE(n, m) : Supprime tous les éléments dont les indices sont
+compris entre n et m (inclus), si m et n existent et n <= m ;
+sinon, aucun élément n’est supprimé.
+Pour ces deux dernières formes de DELETE[(n[,m])], PL/SQL conserve
+des espaces réservés pour les éléments supprimés. Par conséquent, les
+éléments supprimés sont inclus dans la taille interne de la collection et
+vous pouvez restaurer un élément supprimé en lui attribuant une
+valeur valide.
+La collection VARRAY n’utilise que la première forme de la syntaxe
+DELETE pour supprimer tous ses éléments.
+43/74
+===== page 85 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : la Méthode DELETE[(n[,m])] avec
+NESTED TABLE
+44/74
+===== page 86 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : la Méthode DELETE[(n[,m])] avec
+INDEX BY TABLE
+45/74
+===== page 87 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3 : la Méthode DELETE[(n[,m])] avec
+VARRAY
+Remarque
+La méthode DELETE sans paramètre, de plus qu’elle supprime tous les éléments d’une
+collection elle rend aussi cette collection vide (l’espace mémoire assigné aux éléments
+supprimés n’est pas conservé). Ceci veut dire qu’au niveau des collections VARRAY et
+NESTED TABLE il faut les étendre afin réinsérer des nouveaux éléments. 46/74
+===== page 88 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : TRIM[(n)]
+La méthode TRIM[(n)] est une procédure qui supprime un ou
+plusieurs éléments situés à la fin d’une collection VARRAY ou
+NESTED TABLE. Elle dispose de deux formes de syntaxe
+différentes :
+TRIM : supprime le dernier élément de la collection, si la
+collection a au moins un élément ; sinon, l’exception prédéfinie
+SUBSCRIPT_BEYOND_COUNT est générée.
+TRIM(n) : supprime les n derniers éléments de la collection, s’il y
+a au moins n éléments dans la collection ; sinon (i.e. le nombre
+d’éléments que l’on veut supprimer est supérieur au nombre total
+d’éléments de la collection) l’exception prédéfinie
+SUBSCRIPT_BEYOND_COUNT est générée.
+47/74
+===== page 89 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : TRIM[(n)]
+TRIM[(n)] fonctionne sur la taille interne d’une collection.
+Autrement dit, si DELETE[(n[,m])] supprime un élément mais
+conserve un espace réservé pour lui, alors TRIM[(n)] considère que
+l’élément existe. Par conséquent, TRIM[(n)] peut supprimer un
+élément supprimé.
+PL/SQL ne conserve pas les espaces réservés pour les éléments
+supprimés en utilisant TRIM[(n)] . Par conséquent, les éléments
+supprimés par TRIM[(n)] ne sont pas inclus dans la taille interne
+de la collection et vous ne pouvez pas restaurer un élément
+supprimé par TRIM[(n)] en lui attribuant une valeur valide.
+Attention
+Veuillez ne pas dépendre de l’interaction entre TRIM[(n)] et
+DELETE[(n[,m])]. Traitez les NESTED TABLES comme des tableaux de
+taille fixe (et utilisez uniquement DELETE[(n[,m])]) ou des piles (et
+utilisez uniquement TRIM[(n)] et EXTEND[(n[,m])]).
+48/74
+===== page 90 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : la Méthode DELETE[(n[,m])] avec
+NESTED TABLE
+49/74
+===== page 91 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : la Méthode TRIM[(n)] avec VARRAY
+50/74
+===== page 92 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections :
+EXTEND[(n[,i])]
+La méthode EXTEND[(n[,i])] est une procédure qui permet
+d’étendre une collection VARRAY ou NESTED TABLE par ajout de
+nouveaux éléments à la fin. La collection peut être vide, mais
+pas NULL (pour rendre une collection vide ou ajouter des
+éléments à une collection NULL, il faut utiliser un constructeur).
+Cette méthode a trois formes de syntaxe différentes :
+EXTEND : ajoute un seul élément NULL à la fin de la collection.
+EXTEND(n) : ajoute n éléments NULL à la fin de la collection.
+EXTEND(n, i) : ajoute n copies du i-ème élément à la fin de la
+collection. D’une autre manière, elle ajoute n éléments à la fin
+de la collection où chaque élément ajouté contient une copie de
+la valeur contenue dans l’élément d’indice i.
+EXTEND(n, i) est la seule forme que vous pouvez utiliser pour une
+collection dont les éléments ont la contrainte NOT NULL.
+EXTEND[(n[,i])] agit sur la taille interne d’une collection.
+Autrement dit, si DELETE[(n[,m])]) supprime un élément mais
+conserve un espace réservé pour celui-ci, alors EXTEND[(n[,i])]
+considère que l’élément existe.
+51/74
+===== page 93 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : la Méthode EXTEND[(n[,i])] avec
+NESTED TABLE
+52/74
+===== page 94 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : la Méthode EXTEND[(n[,i])] avec
+VARRAY
+53/74
+===== page 95 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : EXISTS(n)
+La méthode EXISTS(n) est une fonction qui vous indique si
+l’élément spécifié d’une VARRAY ou NESTED TABLE existe ou non.
+EXISTS(n) retourne TRUE si l’élément n-ième de la collection existe
+et FALSE sinon. Si n est hors de portée (i.e. un élément qui
+n’appartient pas à la collection), EXISTS(n) retourne FALSE au lieu
+de lancer l’exception prédéfinie SUBSCRIPT_OUTSIDE_LIMIT.
+Pour un élément supprimé, EXISTS(n) renvoie FALSE, même si
+DELETE[(n[,m])]) a conservé un espace réservé pour celui-ci.
+54/74
+===== page 96 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : la Méthode EXISTS(n) avec NESTED
+TABLE
+55/74
+===== page 97 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : la Méthode EXISTS(n) avec VARRAY
+56/74
+===== page 98 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : FIRST et
+LAST
+Les méthodes FIRST et LAST sont des fonctions. Si la collection a au moins
+un élément, FIRST et LAST retourne respectivement les indices des premier
+et dernier éléments (en ignorant les éléments supprimés, même si
+DELETE[(n[,m])] a conservé des espaces réservés pour eux). Si la collection
+n’a qu’un seul élément, FIRST et LAST retournent le même indice. Si la
+collection est vide, FIRST et LAST retournent NULL.
+Pour une collection INDEX BY TABLE indexé par PLS_INTEGER (ou
+BINARY_INTEGER), le premier (FIRST) et le dernier (LAST) éléments sont
+ceux avec les indices les plus petits et les plus grands, respectivement.
+Pour une collection INDEX BY TABLE indexé par une chaîne de caractères,
+le premier (FIRST) et le dernier (LAST) éléments sont ceux avec les valeurs
+de clé les plus faibles et les plus élevées, respectivement. Les indices sont
+triés dans l’ordre alphabétique.
+Pour une collection VARRAY qui n’est pas vide, FIRST retourne toujours 1 et
+LAST retourne toujours la même valeur que la méthode COUNT (voir
+Exemple 3 de COUNT).
+Pour une collection NESTED TABLE, LAST retourne la même valeur que la
+méthode COUNT, sauf si vous supprimez des éléments situés au milieu de la
+collection, dans ce cas, LAST est plus grand que la valeur retournée par
+COUNT (voir Exemple 4 de COUNT).
+57/74
+===== page 99 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : les Méthodes FIRST et LAST avec
+INDEX BY TABLE indexée par PLS_INTEGER
+58/74
+===== page 100 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : les Méthodes FIRST et LAST avec
+INDEX BY TABLE indexée par VARCHAR2(10)
+59/74
+===== page 101 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3 : les Méthodes FIRST et LAST avec
+VARRAY
+60/74
+===== page 102 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 4 : les Méthodes FIRST et LAST avec
+NESTED TABLE
+61/74
+===== page 103 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : COUNT
+La méthode COUNT est une fonction qui retourne le nombre
+d’éléments de la collection (en ignorant les éléments supprimés, même
+si DELETE[(n[,m])] a conservé des espaces réservés pour eux).
+Cette méthode est particulièrement utile pour effectuer des
+traitements sur l’ensemble des éléments d’une collection.
+Pour une collection INDEX BY TABLE, COUNT change sa valeur lorsque
+vous augmentez ou diminuez la taille de cette collection (avec
+l’insertion directe d’un élément ou la méthode DELETE[(n[,m])]).
+Pour une collection VARRAY, COUNT est toujours égale à LAST. Si vous
+augmentez ou diminuez la taille de la collection VARRAY (avec la
+méthode EXTEND[(n[,i])] ou TRIM[(n)]), la valeur de COUNT change.
+Pour une collection NESTED TABLE, COUNT est égale à LAST, sauf si
+vous supprimez des éléments situés au milieu de cette collection, dans
+ce cas COUNT est inférieur à LAST. Si vous augmentez ou diminuez la
+taille de la collection NESTED TABLE (avec la méthode EXTEND[(n[,i])]
+ou DELETE[(n[,m])] et TRIM[(n)]), la valeur de COUNT change.
+62/74
+===== page 104 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : les Méthodes COUNT avec INDEX
+BY TABLE indexée par PLS_INTEGER
+63/74
+===== page 105 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : les Méthodes COUNT avec INDEX
+BY TABLE indexée par VARCHAR2(10)
+64/74
+===== page 106 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3 : les Méthodes COUNT avec VARRAY
+65/74
+===== page 107 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 4 : les Méthodes COUNT avec NESTED
+TABLE
+66/74
+===== page 108 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : LIMIT
+La méthode LIMIT est une fonction qui retourne le nombre
+maximum d’éléments que la collection peut avoir.
+Si la collection n’a pas de nombre maximum d’éléments (cas de
+INDEX BY TABLE et NESTED TABLE), LIMIT retourne NULL. Seul une
+collection VARRAY a une taille maximale.
+Cette méthode n’est utile que pour les collections de type
+VARRAY.
+67/74
+===== page 109 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple : la Méthode LIMIT avec INDEX BY
+TABLE , VARRAY et NESTED TABLE
+68/74
+===== page 110 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : PRIOR(n) et
+NEXT(n)
+Les méthodes PRIOR(n) et NEXT(n) sont des fonctions qui vous
+permettent de vous déplacer en arrière et en avant dans la
+collection (en ignorant les éléments supprimés, même si
+DELETE[(n[,m])] a conservé des espaces réservés pour eux).
+Ces deux méthodes sont utiles pour parcourir des collections
+clairsemées (i.e. des collections qui contiennent des éléments
+dispersés).
+Pour une collection INDEX BY TABLE indexé par une chaîne de
+caractères, les indices précédent (PRIOR(n)) et suivant (NEXT(n))
+sont déterminés par des valeurs de clé (indice), qui sont triées
+par l’ordre alphabétique.
+69/74
+===== page 111 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Méthodes associées aux Collections : PRIOR(n) et
+NEXT(n)
+Étant donné un indice existant :
+PRIOR(n) retourne l’indice de l’élément précédent de l’indice
+donné en argument, s’il en existe un. Sinon, PRIOR(n) retourne
+NULL.
+✓Pour toute collection C, C.PRIOR (C.FIRST) retourne NULL.
+→ Elle retourne NULL si l’indice en argument correspond
+au premier élément de la collection.
+NEXT(n) retourne l’indice de l’élément suivant de l’indice donné
+en argument, s’il en existe un. Sinon, NEXT(n) retourne NULL.
+✓Pour toute collection C, C.NEXT (C.LAST) retourne NULL.
+→ Elle retourne NULL si l’indice en argument correspond
+au dernier élément de la collection.
+L’indice donné n’a pas besoin d’exister. Cependant, si la
+collection C est un VARRAY et que l’indice dépasse C.LIMIT, alors :
+C.PRIOR(n) retourne C.LAST.
+C.NEXT(n) retourne NULL.
+70/74
+===== page 112 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 1 : les Méthodes PRIOR(n) et NEXT(n)
+avec VARRAY
+71/74
+===== page 113 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 2 : les Méthodes PRIOR(n) et NEXT(n)
+avec NESTED TABLE
+72/74
+===== page 114 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 3 : les Méthodes PRIOR(n) et NEXT(n)
+avec NESTED TABLE clairsemée
+73/74
+===== page 115 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction
+Les Collections
+Tableaux VARRAYS
+Tableaux INDEX BY
+TABLES
+Tableaux NESTED
+TABLES
+Les
+Enregistrements
+Enregistrements
+RECORD
+Les Méthodes
+associées aux
+Collections
+DELETE[(n[,m])]
+TRIM[(n)]
+EXTEND[(n[,i])]
+EXISTS(n)
+FIRST et LAST
+COUNT
+LIMIT
+PRIOR(n) et
+NEXT(n)
+Exemple 4 : Les Méthodes PRIOR(n) et NEXT(n) avec INDEX BY TABLE
+clairsemée indexée par PLS_INTEGER
+74/74

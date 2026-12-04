@@ -1,0 +1,81 @@
+a_retenir = "FOR UPDATE verrouille les lignes du curseur ; WHERE CURRENT OF met à jour ou supprime la ligne que le curseur vient de lire ; COMMIT seulement après la boucle."
+memo = [
+  "CURSOR c IS SELECT ... FOR UPDATE; : les lignes sont verrouillées à l'OPEN.",
+  "UPDATE t SET ... WHERE CURRENT OF c;   DELETE FROM t WHERE CURRENT OF c;  (ligne courante du curseur).",
+  "Interdits dans la requête d'un curseur FOR UPDATE : DISTINCT, GROUP BY, UNION / INTERSECT / MINUS, fonction d'agrégation.",
+  "COMMIT à la fin, sinon les modifications seront annulées ; jamais dans la boucle (ORA-01002 au FETCH suivant).",
+  "Dans une boucle de curseur, r.colonne contient la valeur LUE (l'ancienne), même après le UPDATE.",
+  "Une colonne calculée du curseur doit avoir un alias : SUM(TOTAL) AS TOTAL_GERE, lu par r.TOTAL_GERE.",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN (et c'est le gros TP du support : 10 questions, p. 127-132).
+
+Syntaxe (p. 125) :
+   CURSOR nom_curseur [(paramètres)] IS requête_select FOR UPDATE;
+
+Objectif : VERROUILLER les lignes du curseur que l'on va modifier ou supprimer, pour qu'aucune autre session
+ne les change pendant le traitement.
+
+Conditions (p. 125) : pas de DISTINCT, pas de GROUP BY, pas de UNION / INTERSECT / MINUS, pas de fonction
+d'agrégation dans la requête du curseur.
+Précaution (p. 125) : un COMMIT à la fin, sinon les modifications et les suppressions seront annulées.
+
+Exemple minimal (p. 126) :
+   DECLARE
+     CURSOR c IS SELECT NO, VILLE FROM E_CLIENT WHERE VILLE = 'Rabat' FOR UPDATE;
+   BEGIN
+     FOR r IN c LOOP
+       UPDATE E_CLIENT SET VILLE = 'TANTAN' WHERE CURRENT OF c;     -- la ligne que le curseur vient de lire
+     END LOOP;
+     COMMIT;
+   END;
+
+Schéma général des questions du TP : un curseur fournit les lignes ; dans la boucle, un IF décide, un UPDATE
+modifie, un INSERT garde une trace dans E_AUGMENTATION ou E_RESULTAT ; COMMIT après la boucle.
+
+Pièges : COMMIT DANS la boucle d'un curseur FOR UPDATE libère les verrous et fait échouer le FETCH suivant
+(ORA-01002) ; WHERE CURRENT OF sans FOR UPDATE dans la déclaration ne compile pas.
+'''
+
+[[quiz]]
+q = "À quoi sert FOR UPDATE dans la déclaration d'un curseur ?"
+choix = ["À accélérer la requête", "À verrouiller les lignes du curseur que l'on va modifier ou supprimer", "À valider automatiquement après chaque ligne", "À trier les lignes"]
+bonne = 2
+expl = "Objectif p. 125 : verrouiller les tuples du curseur à modifier ou à supprimer."
+
+[[quiz]]
+q = "Que désigne WHERE CURRENT OF c dans un UPDATE ?"
+choix = ["Toutes les lignes du curseur c", "La dernière ligne lue par le curseur c", "La première ligne de la table", "Les lignes non encore lues"]
+bonne = 2
+expl = "La ligne courante = celle que le dernier FETCH (ou le tour de boucle FOR en cours) vient de ramener."
+
+[[quiz]]
+q = "Laquelle de ces requêtes est INTERDITE pour un curseur FOR UPDATE ?"
+choix = ["SELECT NO, NOM FROM E_CLIENT WHERE VILLE = 'Rabat'", "SELECT VILLE, COUNT(*) FROM E_CLIENT GROUP BY VILLE", "SELECT * FROM E_PRODUIT WHERE PRIX_CONSEILLE > 100", "SELECT NO FROM E_PRODUIT WHERE NO NOT IN (SELECT PRODUIT_NO FROM E_LIGNE)"]
+bonne = 2
+expl = "Pas de GROUP BY ni de fonction d'agrégation : on ne peut pas verrouiller « une ligne » d'un résultat regroupé."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (le produit 7 coûte 400) ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NO, PRIX_CONSEILLE FROM E_PRODUIT WHERE NO = 7 FOR UPDATE;
+  v_apres NUMBER;
+BEGIN
+  FOR r IN c LOOP
+    UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE / 2 WHERE CURRENT OF c;
+    SELECT PRIX_CONSEILLE INTO v_apres FROM E_PRODUIT WHERE NO = 7;
+    DBMS_OUTPUT.PUT_LINE(r.PRIX_CONSEILLE || ' ' || v_apres);
+  END LOOP;
+END;
+'''
+choix = ["400 400", "200 200", "400 200", "200 400"]
+bonne = 3
+sortie = ["400 200"]
+expl = "r garde la valeur lue par le curseur (400) ; la table, elle, contient la nouvelle valeur (200)."
+
+[[quiz]]
+q = "Où placer le COMMIT quand on met à jour avec un curseur FOR UPDATE ?"
+choix = ["Dans la boucle, après chaque UPDATE", "Après la boucle", "Avant le OPEN", "Il ne faut jamais de COMMIT"]
+bonne = 2
+expl = "Le COMMIT libère les verrous : placé dans la boucle, le FETCH suivant échoue (ORA-01002). Sans COMMIT du tout, tout est annulé (p. 125)."

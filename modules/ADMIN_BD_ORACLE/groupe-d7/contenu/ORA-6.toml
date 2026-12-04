@@ -1,0 +1,115 @@
+a_retenir = "Pour démarrer, l'instance lit un fichier de paramètres : PFILE (texte, modifié à la main, effet au redémarrage) ou SPFILE (binaire, modifié par ALTER SYSTEM, persistant). SCOPE = MEMORY (maintenant), SPFILE (au prochain démarrage), BOTH (les deux). Étapes du démarrage : NOMOUNT, MOUNT, OPEN."
+fiche = '''
+PFILE CONTRE SPFILE (p. 5-23) : LA comparaison à connaître
+                      PFILE                              SPFILE
+   Nom                initSID.ora                        spfileSID.ora
+   Nature             texte                              binaire
+   Modification       éditeur de texte, à la main        par le serveur : ALTER SYSTEM (à la main, il devient inutilisable)
+   Prise en compte    au démarrage suivant               immédiate et/ou au démarrage suivant (SCOPE)
+   Sauvegarde RMAN    non                                oui
+   Emplacement        $ORACLE_HOME/dbs                   $ORACLE_HOME/dbs, toujours côté serveur
+   Seul paramètre obligatoire à la création d'une base : DB_NAME (8 caractères maximum) (p. 31).
+
+PASSER DE L'UN À L'AUTRE (privilège SYSDBA, avant ou après le démarrage) (p. 16-19)
+   CREATE SPFILE FROM PFILE;
+   CREATE PFILE FROM SPFILE;       -- pour lire, modifier ou sauvegarder un SPFILE
+   Voir le contenu du SPFILE : V$SPPARAMETER.
+
+QUEL FICHIER STARTUP UTILISE-T-IL ? (p. 24-25) : dans l'ordre
+   1. spfileSID.ora    2. SPFILE par défaut    3. initSID.ora    4. PFILE par défaut
+   STARTUP PFILE = ...  force un PFILE. Pour un SPFILE placé ailleurs : PFILE contenant la ligne SPFILE=<chemin complet>.
+
+MODIFIER UN PARAMÈTRE (p. 26-29)
+   ALTER SYSTEM SET undo_tablespace = 'UNDO2' SCOPE = BOTH;
+   SCOPE=MEMORY : instance en cours seulement, perdu au redémarrage.
+   SCOPE=SPFILE : fichier seulement, effet au prochain démarrage.
+   SCOPE=BOTH   : les deux.
+   ALTER SYSTEM RESET parametre SCOPE=... SID='*';      -- retire le paramètre ou rétablit le défaut
+   Complément : un paramètre STATIQUE (SGA_MAX_SIZE, LOG_BUFFER...) n'accepte que SCOPE=SPFILE.
+
+--- COMPLÉMENT : démarrage et arrêt. Absent de la Partie 2 reçue, mais INDISPENSABLE pour l'atelier 1. ---
+
+STARTUP : 3 marches
+   NOMOUNT : lit le fichier de PARAMÈTRES, crée l'instance (SGA + processus).      -> créer une base
+   MOUNT   : ouvre les fichiers de CONTRÔLE.                                       -> activer ARCHIVELOG, récupération
+   OPEN    : ouvre les fichiers de DONNÉES et de JOURNALISATION.                   -> accès des utilisateurs
+   STARTUP MOUNT;   puis   ALTER DATABASE OPEN;          Mémo : Paramètres, Contrôle, Données.
+
+SHUTDOWN : 4 façons
+   NORMAL        attend que tous les utilisateurs se déconnectent.
+   TRANSACTIONAL attend la fin des transactions en cours, puis déconnecte.
+   IMMEDIATE     annule les transactions en cours et déconnecte.
+   ABORT         coupe net, sans point de reprise -> SMON récupère l'instance au démarrage suivant.
+
+ATELIER 1 CORRIGÉ (connecté en SYS AS SYSDBA)
+   1a  SHUTDOWN IMMEDIATE;   STARTUP MOUNT;   ALTER DATABASE OPEN READ ONLY;
+   1b  L'INSERT de SCOTT échoue : la base est ouverte en lecture seule (ORA-16000).
+   1c  SHUTDOWN IMMEDIATE;   STARTUP;                              -- lecture-écriture par défaut
+   2b  SHUTDOWN TRANSACTIONAL;  -> la session SYS reste EN ATTENTE : elle attend la transaction de SCOTT.
+   2c  ROLLBACK chez SCOTT -> plus de transaction : SCOTT est déconnecté (erreur à sa commande suivante),
+       et chez SYS l'arrêt se termine (base fermée, démontée, instance arrêtée).
+   3c  ALTER SYSTEM ENABLE RESTRICTED SESSION;
+   3d  Le SELECT de SCOTT MARCHE : sa session était déjà ouverte. Après déconnexion, il ne peut plus revenir :
+       ORA-01035 (réservé au privilège RESTRICTED SESSION).
+   3e  ALTER SYSTEM DISABLE RESTRICTED SESSION;
+   Avant d'essayer sur ton PC : les labs de l'application ont besoin d'Oracle ouvert ; termine toujours par STARTUP et le point 3e.
+   Le compte SCOTT n'existe pas d'office sur une installation récente : utilise un autre compte et une autre table.
+'''
+memo = [
+  "PFILE = texte, à la main ; SPFILE = binaire, ALTER SYSTEM.",
+  "STARTUP cherche d'abord spfileSID.ora, puis SPFILE défaut, initSID.ora, PFILE défaut.",
+  "SCOPE : MEMORY, SPFILE, BOTH.",
+  "NOMOUNT = paramètres ; MOUNT = contrôle ; OPEN = données + redo.",
+  "SHUTDOWN : NORMAL, TRANSACTIONAL, IMMEDIATE, ABORT.",
+  "Mode restreint : les sessions déjà ouvertes continuent.",
+]
+pieges = ["Modifier un SPFILE avec un éditeur de texte : il devient inutilisable.", "SCOPE=MEMORY puis s'étonner que le réglage ait disparu au redémarrage.", "Croire qu'ABORT fait un point de reprise."]
+
+[[quiz]]
+q = "Tu veux un changement immédiat ET conservé après redémarrage. Quel SCOPE ?"
+choix = ["MEMORY", "SPFILE", "BOTH", "ALL"]
+bonne = 3
+expl = "Page 27 : BOTH modifie l'instance en cours et le fichier SPFILE. ALL n'existe pas."
+
+[[quiz]]
+q = "Que se passe-t-il si tu modifies spfileSID.ora avec le Bloc-notes ?"
+choix = ["Le fichier devient inutilisable", "Les valeurs changent immédiatement", "Les valeurs changent au prochain démarrage", "Oracle le convertit en PFILE"]
+bonne = 1
+expl = "Page 23 : fichier binaire. Passe par ALTER SYSTEM, ou exporte-le en PFILE, édite, puis recrée le SPFILE."
+
+[[quiz]]
+q = "spfileORCL.ora et initORCL.ora existent tous les deux au bon endroit (SID = ORCL). Tu tapes STARTUP. Lequel est lu ?"
+choix = ["initORCL.ora", "Les deux, fusionnés", "Aucun, il faut préciser PFILE", "spfileORCL.ora"]
+bonne = 4
+expl = "Pages 24-25 : le spfileSID.ora est prioritaire."
+
+[[quiz]]
+q = "À quelle étape du démarrage les fichiers de contrôle sont-ils ouverts ?"
+choix = ["NOMOUNT", "MOUNT", "OPEN", "Avant NOMOUNT"]
+bonne = 2
+expl = "NOMOUNT = paramètres ; MOUNT = contrôle ; OPEN = données et journalisation (complément, utile pour l'atelier 1)."
+
+[[quiz]]
+q = "SCOTT a un INSERT non validé. SYS lance SHUTDOWN TRANSACTIONAL. Que se passe-t-il ?"
+choix = ["L'arrêt attend la fin de la transaction de SCOTT", "L'INSERT est annulé et la base s'arrête aussitôt", "Une erreur : utilisateurs connectés", "La base redémarre"]
+bonne = 1
+expl = "Atelier 1, question 2. Avec IMMEDIATE, la transaction aurait été annulée tout de suite."
+
+[[quiz]]
+q = "SCOTT est connecté. SYS exécute cette commande. SCOTT fait ensuite un SELECT sans se déconnecter : que se passe-t-il ?"
+code = '''ALTER SYSTEM ENABLE RESTRICTED SESSION;'''
+choix = ["Erreur ORA-01035", "Sa session est tuée", "Le SELECT fonctionne", "Le SELECT attend"]
+bonne = 3
+expl = "Le mode restreint bloque seulement les NOUVELLES connexions sans le privilège RESTRICTED SESSION (atelier 1, question 3)."
+
+[[quiz]]
+q = "Quelle commande produit un fichier texte lisible à partir du fichier de paramètres persistant ?"
+choix = ["CREATE SPFILE FROM PFILE;", "ALTER SYSTEM RESET PFILE;", "STARTUP PFILE;", "CREATE PFILE FROM SPFILE;"]
+bonne = 4
+expl = "Page 19 : c'est aussi une façon de sauvegarder le SPFILE."
+
+[[quiz]]
+q = "Après quel arrêt SMON doit-il récupérer l'instance au démarrage suivant ?"
+choix = ["SHUTDOWN NORMAL", "SHUTDOWN ABORT", "SHUTDOWN IMMEDIATE", "SHUTDOWN TRANSACTIONAL"]
+bonne = 2
+expl = "Les trois autres font un point de reprise lors de l'arrêt (Partie 3, p. 16)."

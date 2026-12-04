@@ -1,0 +1,184 @@
+titre = "Examen blanc 1 - niveau standard"
+duree_min = 120
+
+[[exercices]]
+fichier = "ex1.toml"
+points = 4
+
+[[exercices]]
+fichier = "ex2.toml"
+points = 5
+
+[[exercices]]
+fichier = "ex3.toml"
+points = 5
+
+[[questions]]
+genre = "théorie"
+q = "Quelle est la différence entre une base de données et un SGBD ?"
+choix = ["Aucune", "La base de données est l'ensemble des données ; le SGBD est le logiciel qui les gère", "Le SGBD est l'ensemble des données ; la base de données est le logiciel", "Le SGBD est un langage de requêtes"]
+bonne = 2
+expl = "Rappels p. 4."
+
+[[questions]]
+genre = "théorie"
+q = "Quelle propriété ACID dit qu'une transaction validée survit à une panne ?"
+choix = ["Atomicité", "Cohérence", "Isolation", "Durabilité"]
+bonne = 4
+expl = "Durabilité (p. 74) : les effets d'une transaction validée sont permanents."
+
+[[questions]]
+genre = "théorie"
+q = "Pourquoi PL/SQL améliore-t-il les performances par rapport à des ordres SQL envoyés un par un ?"
+choix = ["Il compresse les données", "Un bloc entier est envoyé et exécuté côté serveur en un seul échange", "Il n'utilise pas le moteur SQL", "Il désactive les contraintes"]
+bonne = 2
+expl = "Motivation p. 11 : exécution globale au lieu d'une exécution requête par requête."
+
+[[questions]]
+genre = "théorie"
+q = "Quelles sections d'un bloc PL/SQL sont optionnelles ?"
+choix = ["BEGIN et END", "DECLARE et EXCEPTION", "DECLARE et BEGIN", "EXCEPTION et END"]
+bonne = 2
+expl = "Page 17."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  v NUMBER := 0;
+BEGIN
+  FOR i IN 1..4 LOOP
+    IF i = 3 THEN
+      EXIT;
+    END IF;
+    v := v + i;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE(v);
+END;
+'''
+choix = ["3", "6", "10", "0"]
+bonne = 1
+sortie = ["3"]
+expl = "i = 1 et 2 sont additionnés (3) ; à i = 3, EXIT sort de la boucle avant l'addition."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc sur la base d'exemples (deux employés s'appellent Bahja) ?"
+code = '''
+DECLARE
+  v_no NUMBER;
+BEGIN
+  SELECT NO INTO v_no FROM E_EMPLOYE WHERE NOM = 'Bahja';
+  DBMS_OUTPUT.PUT_LINE(v_no);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('aucun');
+  WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE('plusieurs');
+END;
+'''
+choix = ["9", "aucun", "plusieurs", "10"]
+bonne = 3
+sortie = ["plusieurs"]
+expl = "Deux lignes pour un SELECT INTO : TOO_MANY_ROWS (p. 39)."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc sur la base d'exemples (3 clients à Casa) ?"
+code = '''
+BEGIN
+  UPDATE E_CLIENT SET PAYS = 'MA' WHERE VILLE = 'Casa';
+  IF SQL%FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('modifies : ' || SQL%ROWCOUNT);
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('rien');
+  END IF;
+END;
+'''
+choix = ["rien", "modifies : 1", "modifies : 3", "modifies : 13"]
+bonne = 3
+sortie = ["modifies : 3"]
+expl = "SQL%FOUND est vrai (au moins une ligne) et SQL%ROWCOUNT vaut 3."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  e_fin EXCEPTION;
+  v NUMBER := 1;
+BEGIN
+  v := v + 1;
+  RAISE e_fin;
+  v := v + 10;
+EXCEPTION
+  WHEN e_fin THEN
+    DBMS_OUTPUT.PUT_LINE(v);
+END;
+'''
+choix = ["1", "2", "12", "Une erreur ORA-06510"]
+bonne = 2
+sortie = ["2"]
+expl = "RAISE interrompt le BEGIN : v + 10 n'est jamais exécuté."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce bloc ne compile pas. Pourquoi ?"
+code = '''
+DECLARE
+  v_total NUMBER;
+BEGIN
+  SELECT SUM(TOTAL) FROM E_COMMANDE WHERE CLIENT_NO = 1;
+  DBMS_OUTPUT.PUT_LINE(v_total);
+END;
+'''
+choix = ["SUM est interdit en PL/SQL", "Il manque la clause INTO v_total dans le SELECT", "Il manque un COMMIT", "v_total devrait être déclarée CONSTANT"]
+bonne = 2
+expl = "Dans un bloc, un SELECT doit ranger son résultat quelque part : SELECT ... INTO variable (p. 34)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Cette boucle ne s'arrête jamais. Que manque-t-il ?"
+code = '''
+OPEN c;
+FETCH c INTO v_nom;
+WHILE c%FOUND LOOP
+  DBMS_OUTPUT.PUT_LINE(v_nom);
+END LOOP;
+CLOSE c;
+'''
+choix = ["Un EXIT WHEN c%ISOPEN", "Un FETCH c INTO v_nom; à la fin du corps de la boucle", "Un COMMIT après le OPEN", "Le mot FOR UPDATE dans le curseur"]
+bonne = 2
+expl = "Sans nouveau FETCH, c%FOUND reste vrai pour toujours (p. 119 : FETCH avant la boucle ET en fin de boucle)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Quel est le problème de ce trigger ?"
+code = '''
+CREATE OR REPLACE TRIGGER CHECK_SAL
+BEFORE UPDATE ON E_EMPLOYE
+BEGIN
+  IF :NEW.SALAIRE < :OLD.SALAIRE THEN
+    RAISE_APPLICATION_ERROR(-20200, 'Le salaire ne peut pas baisser');
+  END IF;
+END;
+'''
+choix = ["Il faut AFTER au lieu de BEFORE", "Il manque FOR EACH ROW : sans cette clause, :OLD et :NEW n'existent pas", "Le numéro -20200 est interdit", "Il manque un COMMIT"]
+bonne = 2
+expl = ":OLD et :NEW ne sont utilisables que dans un trigger de ligne (p. 190-192)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Cette fonction compile mais échoue à l'exécution pour certains clients. Pourquoi ?"
+code = '''
+CREATE OR REPLACE FUNCTION CATEGORIE (p_total IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  IF p_total >= 100000 THEN
+    RETURN 'OR';
+  ELSIF p_total >= 50000 THEN
+    RETURN 'ARGENT';
+  END IF;
+END;
+'''
+choix = ["RETURN ne peut apparaître qu'une fois", "Si p_total est inférieur à 50000, aucun RETURN n'est exécuté (ORA-06503)", "VARCHAR2 doit avoir une taille dans RETURN", "ELSIF est interdit dans une fonction"]
+bonne = 2
+expl = "Une fonction doit retourner une valeur sur tous les chemins : il manque un ELSE RETURN ...;"

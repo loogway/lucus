@@ -1,0 +1,114 @@
+a_retenir = "Le 1er caractère de ls -l donne le type (- d l b c p s). Les 9 suivants sont les droits, par 3 : propriétaire, groupe, autres. En octal r=4, w=2, x=1 : on additionne par catégorie. rwxr-xr-- = 754."
+fiche = '''
+LIRE UNE LIGNE DE ls -l
+   -rwxr-x---  1  ahmed  devs  512  2 déc. 10:00  script.sh
+   |\_/\_/\_/     |      |
+   | u  g  o      |      groupe
+   type           propriétaire
+
+LES TYPES DE FICHIERS (p. 13-15) : à savoir par coeur
+   -   fichier ordinaire          texte, binaire
+   d   répertoire                 contient d'autres fichiers ; chaque entrée a un nom et un numéro d'INODE
+   l   lien symbolique            raccourci ; si la cible disparaît, le lien est cassé
+   b   fichier spécial BLOC       disque dur
+   c   fichier spécial CARACTÈRE  terminal, souris
+   p   tube (pipe / FIFO)         relie la sortie d'un processus à l'entrée d'un autre
+   s   socket                     communication entre programmes de la même machine
+   Le cours annonce « 6 types » : les spéciaux (b et c) comptent pour un seul.
+
+LES RÉPERTOIRES PRINCIPAUX (p. 13), norme FHS
+   /bin commandes de base      /sbin outils d'administration    /etc CONFIGURATION       /var données variables, LOGS
+   /usr applications           /home dossiers personnels        /tmp temporaire
+   /dev périphériques          /proc noyau et processus (virtuel, rien sur le disque)
+
+LES DROITS (p. 15)      u = propriétaire, g = groupe, o = autres (a = tous)
+                     sur un FICHIER              sur un RÉPERTOIRE
+   r (4)             lire le contenu             lister les noms
+   w (2)             modifier le contenu         créer, supprimer, renommer dedans (il faut aussi x)
+   x (1)             exécuter                    entrer dedans (cd)
+
+CHMOD SYMBOLIQUE (p. 16) : + ajoute, - retire, = fixe exactement
+   chmod u+x script.sh        chmod g-w f.txt        chmod o+r f.txt        chmod u=rwx,g=rx,o=r f.txt
+
+CHMOD OCTAL (p. 17) : méthode en 2 pas
+   1. Couper en 3 paquets :    rwx     r-x     r--
+   2. Additionner :           4+2+1   4+0+1   4+0+0   ->  754
+   Dans l'autre sens, 640 :  6 = 4+2 = rw-   4 = r--   0 = ---   ->  rw-r-----
+   À connaître : 777 tout pour tous (À ÉVITER)   755 script/dossier public   644 fichier courant   600 privé
+
+PROPRIÉTAIRE ET GROUPE (p. 16)
+   chown ahmed f.txt      chown ahmed:devs f.txt      chgrp devs f.txt      (-R = tout le contenu du dossier)
+
+UMASK : LES DROITS PAR DÉFAUT. Le cours le cite seulement (p. 16) ; COMPLÉMENT :
+   umask = les droits qu'on RETIRE. Départ : 666 pour un fichier, 777 pour un dossier.
+   umask 022 -> fichier 644, dossier 755.        umask 027 -> fichier 640, dossier 750.
+
+EXERCICE CORRIGÉ (testé sur Ubuntu)
+   Fichier en 640. On tape : chmod u+x,g-r,o+r f
+   rw- r-- ---   ->   rwx --- r--   ->   704.
+POUR T'ENTRAÎNER : tape « wsl » dans un terminal Windows, tu es dans Ubuntu (à installer une fois : wsl --install).
+'''
+memo = [
+  "Types : - d l b c p s.",
+  "r=4, w=2, x=1 ; ordre : propriétaire, groupe, autres.",
+  "754 = rwxr-xr-- ; 644 = rw-r--r-- ; 600 = privé.",
+  "x sur un répertoire = le droit d'y entrer.",
+  "chown ahmed:devs f = propriétaire et groupe ; chgrp = groupe seul.",
+  "umask retire : 022 -> 644 (fichier) et 755 (dossier).",
+  "/etc = configuration ; /var = logs ; /dev = périphériques.",
+]
+pieges = ["Compter le 1er caractère (le type) dans les droits.", "Oublier le x sur un dossier : sans x, pas de cd, même avec r.", "Donner 777 « pour que ça marche ».", "Confondre b (bloc, disque) et c (caractère, terminal)."]
+
+[[quiz]]
+q = "Que vaut cette ligne en octal ?"
+code = '''-rwxr-x---'''
+choix = ["754", "740", "750", "650"]
+bonne = 3
+expl = "rwx=7, r-x=5, ---=0. C'est l'exemple de la page 16."
+
+[[quiz]]
+q = "Quel fichier est un périphérique de stockage ?"
+code = '''crw-rw----  fichierA
+prw-rw-r--  fichierB
+srwxr-xr-x  fichierC
+brw-rw----  fichierD'''
+choix = ["fichierD", "fichierA", "fichierB", "fichierC"]
+bonne = 1
+expl = "Page 15 : b = bloc = disque. c = caractère, p = tube, s = socket."
+
+[[quiz]]
+q = "Un fichier est en 640. Quels sont ses droits après cette commande ?"
+code = '''chmod u+x,g-r,o+r fichier'''
+choix = ["744", "714", "644", "704"]
+bonne = 4
+expl = "6+1=7 pour u ; 4-4=0 pour g ; 0+4=4 pour o. Testé sur Ubuntu."
+
+[[quiz]]
+q = "Un fichier de mots de passe ne doit être lu et modifié que par son propriétaire. Quelle commande ?"
+choix = ["chmod 644 secret", "chmod 600 secret", "chmod 700 secret", "chmod 666 secret"]
+bonne = 2
+expl = "Page 17 : 600 = rw-------. 700 ajoute une exécution inutile."
+
+[[quiz]]
+q = "À quoi sert le droit x sur un RÉPERTOIRE ?"
+choix = ["À exécuter tous les scripts qu'il contient", "À supprimer le répertoire", "À entrer dedans", "À lister son contenu"]
+bonne = 3
+expl = "Page 15. Lister les noms, c'est r."
+
+[[quiz]]
+q = "Quelle commande donne le fichier à ahmed ET au groupe devs ?"
+choix = ["chown ahmed:devs f.txt", "chgrp ahmed:devs f.txt", "chmod ahmed:devs f.txt", "usermod ahmed:devs f.txt"]
+bonne = 1
+expl = "Syntaxe user:group, page 66. chmod change les droits, pas le propriétaire."
+
+[[quiz]]
+q = "Le fichier cible d'un lien symbolique est supprimé. Que devient le lien ?"
+choix = ["Il garde une copie du contenu", "Il est supprimé aussi", "Il devient un fichier ordinaire vide", "Il reste, mais il est invalide"]
+bonne = 4
+expl = "Page 14 : le lien ne contient que le chemin de la cible."
+
+[[quiz]]
+q = "Avec umask 027, quels droits reçoit un nouveau FICHIER ?"
+choix = ["750", "640", "644", "027"]
+bonne = 2
+expl = "Départ 666, on retire 2 au groupe et tout aux autres : 640. 750 serait pour un dossier. (Complément, testé sur Ubuntu.)"

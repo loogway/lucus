@@ -1,0 +1,62 @@
+a_retenir = "Une jointure suit une flèche du schéma : clé étrangère = clé primaire. Une sous-requête calcule une valeur ou une liste pour la requête principale."
+memo = [
+  "t1 JOIN t2 ON t2.cle_primaire = t1.cle_etrangere ; une jointure de plus par table ajoutée.",
+  "Alias : FROM E_COMMANDE co JOIN E_CLIENT cl ON cl.NO = co.CLIENT_NO ; obligatoire si deux colonnes portent le même nom.",
+  "JOIN ... USING (colonne) : colonne de même nom dans les deux tables, écrite ensuite SANS préfixe.",
+  "LEFT JOIN garde les lignes de gauche sans correspondance (colonnes de droite à NULL).",
+  "Sous-requête avec = ou > : une seule valeur. Avec IN / NOT IN : une liste.",
+  "Ancienne syntaxe du support : FROM a, b WHERE a.x = b.y (même résultat que JOIN ... ON).",
+]
+fiche = '''
+JOINTURE : rapprocher les lignes de deux tables. La condition suit une flèche du schéma p. 33.
+
+   SELECT co.NO, cl.NOM
+   FROM   E_COMMANDE co                           -- co et cl sont des alias de table
+   JOIN   E_CLIENT cl ON cl.NO = co.CLIENT_NO;    -- clé primaire = clé étrangère
+
+   ... JOIN E_TITRE t USING (TITRE)               -- quand la colonne a le même nom des deux côtés
+   ... LEFT JOIN E_COMMANDE co ON ...             -- garde aussi les lignes de gauche sans correspondance
+
+Le support utilise l'ancienne écriture, équivalente (p. 201) :
+   FROM E_CLIENT CL, E_COMMANDE CO WHERE CO.CLIENT_NO = CL.NO
+
+SOUS-REQUÊTE : une requête entre parenthèses dans une autre.
+   WHERE SALAIRE = (SELECT MAX(SALAIRE) FROM E_EMPLOYE)          -- rend UNE valeur : =, <, >
+   WHERE NO IN (SELECT CLIENT_NO FROM E_COMMANDE)                -- rend une LISTE : IN, NOT IN
+   WHERE SALAIRE >= ALL (SELECT SALAIRE FROM E_EMPLOYE)          -- forme du support, p. 167
+
+Pièges :
+   - oublier la condition de jointure donne un produit cartésien (13 clients x 10 commandes = 130 lignes) ;
+   - une sous-requête utilisée avec = qui rend plusieurs lignes : ORA-01427 ;
+   - NOT IN ne rend rien si la liste contient un NULL.
+'''
+
+[[quiz]]
+q = "E_COMMANDE.CLIENT_NO référence E_CLIENT.NO. Quelle est la bonne condition de jointure ?"
+choix = ["ON E_COMMANDE.NO = E_CLIENT.NO", "ON E_COMMANDE.CLIENT_NO = E_CLIENT.NO", "ON E_COMMANDE.CLIENT_NO = E_CLIENT.NOM", "Aucune condition n'est nécessaire"]
+bonne = 2
+expl = "On égalise la clé étrangère et la clé primaire qu'elle référence."
+
+[[quiz]]
+q = "Sans condition de jointure entre E_CLIENT (13 lignes) et E_COMMANDE (10 lignes), combien de lignes ?"
+choix = ["10", "13", "23", "130"]
+bonne = 4
+expl = "Produit cartésien : chaque client est combiné avec chaque commande, 13 x 10 = 130."
+
+[[quiz]]
+q = "Quel type de jointure affiche aussi les clients qui n'ont aucune commande ?"
+choix = ["JOIN ... ON (jointure interne)", "JOIN ... USING", "LEFT JOIN, avec E_CLIENT à gauche", "Aucune jointure ne le permet"]
+bonne = 3
+expl = "La jointure externe gauche garde toutes les lignes de la table de gauche ; les colonnes de droite valent NULL."
+
+[[quiz]]
+q = "WHERE SALAIRE = (SELECT SALAIRE FROM E_EMPLOYE WHERE SERVICE_NO = 2) : le service 2 a trois employés. Résultat ?"
+choix = ["Les trois employés", "Le premier employé seulement", "Erreur ORA-01427 : la sous-requête rend plus d'une ligne", "Aucune ligne"]
+bonne = 3
+expl = "Avec =, la sous-requête doit rendre une seule valeur. Pour une liste : IN."
+
+[[quiz]]
+q = "Avec JOIN E_TITRE USING (TITRE), comment écrire la colonne commune dans le SELECT ?"
+choix = ["E_EMPLOYE.TITRE", "E_TITRE.TITRE", "TITRE, sans préfixe", "USING.TITRE"]
+bonne = 3
+expl = "La colonne de USING n'appartient plus à une table en particulier : un préfixe provoque ORA-25154."

@@ -1,0 +1,54 @@
+id = 1
+titre = "Une requête SELECT simple"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_1.sql"
+domaine = "sql_base"
+gabarit = '''
+-- Q1
+
+'''
+
+enonce = '''
+    Table E_EMPLOYE (NO, NOM, PRENOM, DT_ENTREE, TITRE, SERVICE_NO, COMMENTAIRE, SALAIRE, PCT_COMMISSION).
+    Sous le repère « -- Q1 », écrivez UNE requête qui affiche le NOM et le SALAIRE des employés
+    du service numéro 2, du salaire le plus élevé au plus bas.
+'''
+
+solution = '''
+-- Q1
+SELECT NOM, SALAIRE          -- projection : les deux colonnes demandées, dans cet ordre
+FROM   E_EMPLOYE
+WHERE  SERVICE_NO = 2        -- sélection : seulement le service 2
+ORDER  BY SALAIRE DESC;      -- tri décroissant
+'''
+
+piege = '''
+-- Q1
+SELECT NOM, SALAIRE FROM E_EMPLOYE WHERE NO IN (2, 3, 4) ORDER BY SALAIRE DESC;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "employés du service 2, par salaire décroissant"
+q = 1
+ordonne = true
+attendu = [["Hayani", 4500.5], ["Ansari", 4079.2], ["Filali", 3794.22]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE E_EMPLOYE SET SERVICE_NO = 2 WHERE NO = 7;
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "avec un employé de plus dans le service 2"
+q = 1
+ordonne = true
+attendu = [["Touzani", 5400.5], ["Hayani", 4500.5], ["Ansari", 4079.2], ["Filali", 3794.22]]
+msg = "La requête doit filtrer sur SERVICE_NO, pas sur des numéros d'employés précis."

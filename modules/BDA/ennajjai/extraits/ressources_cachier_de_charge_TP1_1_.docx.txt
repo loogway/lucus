@@ -1,0 +1,107 @@
+SOURCE : ressources/cachier de charge TP1 (1).docx
+
+📘 Cahier des charges — Base de données Gestion_Universite
+
+
+🔹 1. Contexte du projet
+L’université souhaite mettre en place un système de gestion de données centralisé pour suivre :
+les étudiants inscrits,
+les départements existants,
+les cours proposés,
+et les inscriptions des étudiants à ces cours.
+L’objectif est de disposer d’une base relationnelle fiable permettant :
+la consultation rapide des informations,
+le calcul de statistiques (moyennes, effectifs, taux de réussite),
+la cohérence et intégrité des données entre entités.
+
+🔹 2. Objectifs du système
+Objectifs fonctionnels :
+Gérer les informations des étudiants (identité, date de naissance, département).
+Gérer les départements universitaires.
+Gérer les cours dispensés (nom, crédits).
+Enregistrer les inscriptions des étudiants aux cours et leurs notes.
+Permettre des requêtes statistiques :
+Moyenne des notes par cours.
+Moyenne par étudiant.
+Nombre d’étudiants par département.
+Assurer la traçabilité et la mise à jour des données (ajout, modification, suppression).
+Objectifs non fonctionnels :
+Base de données relationnelle conforme au modèle SQL standard.
+Respect des contraintes d’intégrité référentielle.
+Interface ou scripts SQL facilement déployables sur tout SGBD (MySQL, Oracle, PostgreSQL).
+Performance acceptable même avec des milliers d’enregistrements.
+
+
+🔹 4. Modèle conceptuel de données (MCD)
+Entités principales :
+Étudiant
+Identifiant : id_etudiant
+Attributs : nom, prenom, date_naissance, id_dept
+Relation : appartient à un Département, inscrit à plusieurs Cours.
+Département
+Identifiant : id_dept
+Attribut : nom_dept
+Relation : contient plusieurs Étudiants.
+Cours
+Identifiant : id_cours
+Attributs : nom_cours, credit
+Relation : plusieurs Étudiants peuvent y être inscrits.
+Inscription
+Identifiant composite : (id_etudiant, id_cours)
+Attribut : note
+Relation : fait le lien entre Étudiant et Cours.
+
+🔹 5. Modèle logique de données (MLD)
+Table
+Clé primaire
+Clés étrangères
+Attributs
+Departement
+id_dept
+-
+nom_dept
+Etudiant
+id_etudiant
+id_dept → Departement.id_dept
+nom, prenom, date_naissance
+Cours
+id_cours
+-
+nom_cours, credit
+Inscription
+(id_etudiant, id_cours)
+id_etudiant → Etudiant.id_etudiant ; id_cours → Cours.id_cours
+note
+
+🔹 6. Contraintes d’intégrité
+Clé primaire : chaque table a une clé unique (id_...).
+Clé étrangère :
+Etudiant.id_dept doit exister dans Departement.id_dept.
+Inscription.id_etudiant doit exister dans Etudiant.id_etudiant.
+Inscription.id_cours doit exister dans Cours.id_cours.
+Contraintes de domaine :
+credit > 0
+note entre 0 et 20 (optionnel).
+Contraintes d’unicité :
+Un étudiant ne peut être inscrit qu’une seule fois à un même cours (clé composite).
+
+🔹 7. Règles de gestion
+Un étudiant appartient à un seul département.
+Un département contient plusieurs étudiants.
+Un cours peut être suivi par plusieurs étudiants.
+Une inscription associe un étudiant et un cours.
+La suppression d’un étudiant doit supprimer ses inscriptions (intégrité en cascade si activée).
+
+🔹 8. Cas d’utilisation principaux
+Cas 1 — Ajouter un nouvel étudiant
+Acteur : AdministrateurObjectif : Enregistrer un nouvel étudiant avec son département.Précondition : Le département doit exister.Postcondition : L’étudiant apparaît dans la table Etudiant.
+
+Cas 2 — Inscrire un étudiant à un cours
+Acteur : Administrateur ou enseignantObjectif : Associer un étudiant à un cours et enregistrer sa note (éventuellement ultérieurement).Postcondition : Enregistrement dans Inscription avec la clé (id_etudiant, id_cours).
+
+Cas 3 — Afficher la moyenne par cours
+Acteur : EnseignantRequête SQL utilisée :
+SELECT c.nom_cours, AVG(i.note) AS moyenne
+FROM Cours c
+JOIN Inscription i ON c.id_cours = i.id_cours
+GROUP BY c.nom_cours;

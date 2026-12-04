@@ -1,0 +1,52 @@
+a_retenir = "Abstraction = ne garder d'un objet réel que ce qui est utile au problème. La même chose réelle donne des classes différentes selon le point de vue."
+fiche = '''
+ABSTRACTION (p. 54) : ne retenir, d'un objet réel, que les caractéristiques UTILES pour le problème, et ignorer les autres.
+   Salma (taille, âge, yeux, loisirs, CNE, filière, notes, salaire, poste, matricule, groupe sanguin...)
+     point de vue scolarité -> classe Étudiant (cne, filière, notes)
+     point de vue RH        -> classe Salarié  (matricule, salaire, poste)
+   La même personne donne DEUX classes : tout dépend du point de vue.
+
+LE MÊME LIVRE, TROIS PROBLÈMES (p. 59)
+   bibliothèque  Livre(titre, auteur, cote, disponible)
+   librairie     Livre(titre, prix, stock)
+   imprimeur     Livre(nbPages, format, papier)
+   Parking : une Voiture garde immatriculation, heure d'entrée, catégorie ; ignore couleur des sièges, puissance...
+
+TROIS NIVEAUX D'ABSTRACTION (p. 63), de plus en plus de détails :
+   Analyse      concepts du métier          Livre, Adherent, Emprunt
+   Conception   classes techniques          EmpruntControleur, LivreDAO
+   Code         détails                     ArrayList, int, if, boucles
+PROGRAMMER VERS L'ABSTRACTION : le code manipule un Document sans savoir si c'est un livre ou un DVD (-> polymorphisme).
+
+Piège classique : vouloir modéliser TOUS les attributs du réel « pour être complet ». Un bon modèle est volontairement incomplet.
+'''
+memo = [
+  "Abstraction = garder l'essentiel selon le point de vue.",
+  "Salma -> Étudiant (scolarité) ou Salarié (RH).",
+  "Niveaux : analyse (métier), conception (technique), code (détails).",
+  "Programmer vers l'abstraction (Document), pas vers l'implémentation (Livre).",
+]
+
+[[quiz]]
+q = "Pour une application de LIBRAIRIE, quels attributs d'un Livre garder ?"
+choix = ["nbPages, format, papier", "titre, prix, stock", "cote, disponible", "tous les attributs possibles"]
+bonne = 2
+expl = "Librairie -> vendre : titre, prix, stock. Imprimeur -> nbPages, format, papier ; bibliothèque -> cote, disponible (p. 59)."
+
+[[quiz]]
+q = "L'abstraction consiste à :"
+choix = ["cacher les attributs avec private", "ne garder que les caractéristiques utiles au problème", "réutiliser le code d'une classe mère", "découper en packages"]
+bonne = 2
+expl = "Cacher avec private, c'est l'encapsulation ; réutiliser, l'héritage ; découper, la modularité."
+
+[[quiz]]
+q = "À quel niveau d'abstraction appartient « ArrayList » ?"
+choix = ["Analyse", "Conception", "Code", "Spécification"]
+bonne = 3
+expl = "Les détails (ArrayList, int, if) appartiennent au code (p. 63)."
+
+[[quiz]]
+q = "Quel concept favorise surtout la COMPRÉHENSIBILITÉ ?"
+choix = ["L'abstraction", "L'héritage", "Le polymorphisme", "La surcharge"]
+bonne = 1
+expl = "Tableau p. 154 : abstraction -> compréhensibilité, on ne manipule que l'essentiel."

@@ -1,0 +1,98 @@
+a_retenir = "La SGA est la mémoire PARTAGÉE, allouée au démarrage de l'instance. Trois zones principales : shared pool (instructions SQL et dictionnaire), database buffer cache (copies des blocs de données), redo log buffer (journal des modifications). Deux zones facultatives : large pool et java pool."
+fiche = '''
+L'IDÉE : lire un disque est lent. La SGA garde en mémoire ce qui a déjà servi pour ne pas refaire le travail.
+
+VUE D'ENSEMBLE (zone : ce qu'elle garde -> paramètre de taille)
+   Zone de mémoire partagée  (SHARED POOL)            : SQL déjà analysé + dictionnaire   -> SHARED_POOL_SIZE
+   Cache de tampons          (DATABASE BUFFER CACHE)  : copies des blocs de données       -> DB_CACHE_SIZE
+   Tampon de journalisation  (REDO LOG BUFFER)        : modifications faites aux blocs    -> LOG_BUFFER
+   LARGE POOL  (facultatif)  : sauvegarde/RMAN, serveur partagé, requêtes parallèles      -> LARGE_POOL_SIZE
+   JAVA POOL   (facultatif)  : commandes Java                                             -> JAVA_POOL_SIZE
+   Taille maximale de l'ensemble : SGA_MAX_SIZE.   Pour voir la SGA :  SHOW SGA
+
+1. SHARED POOL (p. 24-29) = deux caches
+   Cache « library » (géré par LRU) :
+      zone SQL partagée    : plan d'exécution + arbre d'analyse des instructions SQL ;
+      zone PL/SQL partagée : procédures, fonctions, packages, triggers compilés.
+      Réutilisation SEULEMENT si le texte, le schéma et les variables attachées sont identiques en tous points.
+   Cache du dictionnaire (row cache) : définitions des tables, noms des fichiers et segments, privilèges des utilisateurs.
+      Pendant l'analyse, le processus serveur y vérifie que l'objet existe et que tu y as droit.
+   Trop petit -> les instructions sont sans cesse rechargées -> lenteur.
+   Ces deux caches n'ont pas de paramètre à eux : leur taille dépend de SHARED_POOL_SIZE.
+
+2. DATABASE BUFFER CACHE (p. 30-35)
+   Le processus serveur cherche d'abord le bloc ici ; absent -> il le lit dans le fichier de données et en place une copie ici.
+   LRU (Least Recently Used) : on retire d'abord les tampons qui n'ont pas servi récemment.
+   Un tampon = un bloc Oracle = DB_BLOCK_SIZE. Trois sous-caches :
+      DB_CACHE_SIZE (défaut, jamais zéro), DB_KEEP_CACHE_SIZE (à conserver), DB_RECYCLE_CACHE_SIZE (à recycler).
+   DB_CACHE_ADVICE = ON / OFF / READY -> statistiques lisibles dans V$DB_CACHE_ADVICE.
+
+3. REDO LOG BUFFER (p. 36-37)
+   Tampon CIRCULAIRE qui enregistre toutes les modifications des blocs. But principal : la RÉCUPÉRATION des données.
+
+4. LARGE POOL (p. 38-41) : soulage le shared pool. Pas de liste LRU.
+5. JAVA POOL (p. 42-43) : nécessaire seulement si Java est installé et utilisé.
+
+SGA DYNAMIQUE (p. 20-23) : depuis Oracle9i, on change la taille sans arrêter l'instance.
+      ALTER SYSTEM SET SHARED_POOL_SIZE = 64M;      ALTER SYSTEM SET DB_CACHE_SIZE = 96M;
+   Unité d'allocation : le GRANULE (4 Mo si la SGA estimée < 128 Mo, sinon 16 Mo). SGA minimale = 3 granules.
+
+EXERCICE 1 (p. 92-93) : Q2 -> b (la PGA n'est pas dans la SGA).   Q4 -> d.   Q5 -> Vrai.
+   Q3 -> b et d. Attention : c reprend presque une phrase du cours (p. 25), la question est ambiguë. Demande au prof.
+
+Nuance de version : ces pages décrivent Oracle 9i. Les tailles par défaut et les tailles de granule ont changé depuis ;
+   à l'examen, réponds avec les valeurs du cours.
+'''
+memo = [
+  "SGA = mémoire partagée, allouée au démarrage de l'instance.",
+  "Shared pool = cache library + cache du dictionnaire.",
+  "Buffer cache = copies des blocs de données, algorithme LRU.",
+  "Redo log buffer = circulaire, sert à la récupération (LOG_BUFFER).",
+  "Large pool et Java pool = facultatifs ; le large pool n'a pas de LRU.",
+  "SGA_MAX_SIZE = plafond ; granule = 4 Mo (SGA < 128 Mo) ou 16 Mo.",
+]
+pieges = ["Mettre la PGA dans la SGA.", "Croire que le buffer cache contient des instructions SQL (c'est le shared pool).", "Croire que deux requêtes presque pareilles partagent le même plan : le texte doit être identique."]
+
+[[quiz]]
+q = "Quelle zone mémoire ne fait PAS partie de la SGA ?"
+choix = ["Le cache de tampons de la base de données", "Le tampon de journalisation", "La PGA", "La zone de mémoire partagée"]
+bonne = 3
+expl = "Exercice 1, question 2 : la PGA est privée, propre à chaque processus."
+
+[[quiz]]
+q = "Tu exécutes deux fois exactement le même SELECT. Où Oracle retrouve-t-il le plan d'exécution la deuxième fois ?"
+choix = ["Dans le cache library (shared pool)", "Dans le database buffer cache", "Dans le redo log buffer", "Dans le fichier de contrôle"]
+bonne = 1
+expl = "La zone SQL partagée du cache library garde le plan et l'arbre d'analyse (p. 27). Le buffer cache garde les blocs de données."
+
+[[quiz]]
+q = "Ces deux requêtes peuvent-elles partager la même zone SQL, d'après le cours ?"
+code = '''SELECT nom FROM emp WHERE id = 10;
+select nom from emp where id = 10;'''
+choix = ["Oui, elles donnent le même résultat", "Oui, si elles sont lancées par le même utilisateur", "Oui, SQL ignore la casse", "Non, le texte doit être identique en tous points"]
+bonne = 4
+expl = "Page 27 : texte, schéma et variables attachées doivent être identiques. Majuscules et minuscules comptent dans la comparaison du texte."
+
+[[quiz]]
+q = "Pendant l'analyse d'une requête, où le serveur vérifie-t-il que la table existe et que tu as le droit de la lire ?"
+choix = ["Dans le large pool", "Dans le cache du dictionnaire de données", "Dans le redo log buffer", "Dans la zone SQL partagée"]
+bonne = 2
+expl = "Page 28 : il y résout les noms d'objet et valide l'accès."
+
+[[quiz]]
+q = "Quel paramètre fixe la taille du tampon de journalisation ?"
+choix = ["REDO_POOL_SIZE", "DB_CACHE_SIZE", "SGA_MAX_SIZE", "LOG_BUFFER"]
+bonne = 4
+expl = "Page 36. REDO_POOL_SIZE n'existe pas."
+
+[[quiz]]
+q = "Le buffer cache est plein et un nouveau bloc doit être chargé. Quels tampons sont libérés en priorité ?"
+choix = ["Les plus gros", "Ceux qui n'ont pas été utilisés récemment", "Les plus récents", "Ceux de l'utilisateur SYSTEM"]
+bonne = 2
+expl = "Algorithme LRU, Least Recently Used (p. 31)."
+
+[[quiz]]
+q = "À quoi sert surtout le LARGE POOL ?"
+choix = ["À stocker les très grandes tables", "À conserver les journaux archivés", "À décharger le shared pool : RMAN, serveur partagé, requêtes parallèles", "À remplacer la PGA"]
+bonne = 3
+expl = "Pages 38-39. C'est une zone facultative, sans liste LRU."

@@ -1,0 +1,110 @@
+a_retenir = "IF ... ELSIF ... END IF pour choisir ; LOOP + EXIT WHEN, WHILE et FOR pour répéter ; seul FOR gère son compteur tout seul."
+memo = [
+  "IF c1 THEN ... ELSIF c2 THEN ... ELSE ... END IF;   (ELSIF en un mot, sans E).",
+  "CASE x WHEN 1 THEN ... ELSE ... END CASE;  ou  CASE WHEN x = 1 THEN ... END CASE;  sans ELSE et sans correspondance : ORA-06592.",
+  "LOOP ... EXIT WHEN condition; ... END LOOP;  (au moins un passage, sortie à programmer).",
+  "WHILE condition LOOP ... END LOOP;  (condition testée avant ; 0 passage possible).",
+  "FOR i IN [REVERSE] a..b LOOP ... END LOOP;  i déclaré automatiquement, non modifiable, inconnu après la boucle.",
+  "<<etiquette>> avant une boucle ; EXIT etiquette WHEN ... sort de cette boucle-là, même depuis une boucle interne.",
+]
+fiche = '''
+CONDITIONS (p. 42-45, 59-60)
+   IF condition1 THEN ...                      CASE selecteur                      CASE
+   ELSIF condition2 THEN ...                     WHEN valeur1 THEN ...;              WHEN condition1 THEN ...;
+   ELSE ...                                      ELSE ...;                           ELSE ...;
+   END IF;                                     END CASE;                           END CASE;
+
+BOUCLES (p. 47-57)
+   LOOP                                        WHILE condition LOOP                FOR i IN [REVERSE] 1..10 LOOP
+     ...                                         ...                                 ...
+     EXIT WHEN condition;                      END LOOP;                             [EXIT WHEN condition;]
+   END LOOP;                                                                       END LOOP;
+
+   - LOOP : aucun test d'entrée ; sans EXIT, la boucle est infinie.
+   - WHILE : test AVANT chaque tour.
+   - FOR : le compteur est déclaré implicitement, avance de 1, ne peut pas être modifié ;
+           avec REVERSE il descend, mais on écrit toujours petite_borne..grande_borne.
+   - Étiquette (p. 47, 49) :  <<externe>> LOOP ... EXIT externe WHEN ...; ... END LOOP externe;
+
+Exemple minimal :
+   FOR i IN 1..3 LOOP
+     DBMS_OUTPUT.PUT_LINE(i);
+   END LOOP;
+
+Pièges : ELSEIF ou ELSE IF au lieu de ELSIF ; oublier END IF; / END LOOP; / END CASE; ; un test avec NULL
+(IF x > 5 quand x est NULL) n'est ni vrai ni faux : c'est la branche ELSE qui est prise.
+
+COMPLÉMENT (zip plsqlchapitres, chapitre 1, d'une autre enseignante) :
+   GOTO etiquette;  saute à <<etiquette>>, qui doit être suivie d'un ordre exécutable.
+   Interdit d'entrer dans un IF, un CASE, une boucle ou un autre bloc. À connaître, mais à éviter : préfère EXIT WHEN.
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc (exemple 3 du support, p. 57) ?"
+code = '''
+BEGIN
+  FOR i IN 1..5 LOOP
+    DBMS_OUTPUT.PUT_LINE(i);
+    EXIT WHEN i > 3;
+  END LOOP;
+END;
+'''
+choix = ["1 2 3", "1 2 3 4", "1 2 3 4 5", "4 5"]
+bonne = 2
+sortie = ["1", "2", "3", "4"]
+expl = "L'affichage est AVANT le test : 4 est affiché, puis 4 > 3 est vrai et on sort."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  x NUMBER := 7;
+BEGIN
+  CASE x
+    WHEN 1 THEN DBMS_OUTPUT.PUT_LINE('un');
+    WHEN 2 THEN DBMS_OUTPUT.PUT_LINE('deux');
+  END CASE;
+END;
+'''
+choix = ["Rien", "un", "deux", "Une erreur ORA-06592 (CASE introuvable)"]
+bonne = 4
+sortie = ["ORA-06592"]
+expl = "Une instruction CASE sans ELSE lève CASE_NOT_FOUND si aucune branche ne correspond. Un IF sans ELSE, lui, ne ferait rien."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  n NUMBER;
+BEGIN
+  IF n > 5 THEN
+    DBMS_OUTPUT.PUT_LINE('grand');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('petit ou inconnu');
+  END IF;
+END;
+'''
+choix = ["grand", "petit ou inconnu", "Rien", "Une erreur : n n'est pas initialisée"]
+bonne = 2
+sortie = ["petit ou inconnu"]
+expl = "n vaut NULL ; NULL > 5 n'est pas vrai, donc c'est la branche ELSE."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+BEGIN
+  FOR i IN REVERSE 1..3 LOOP
+    DBMS_OUTPUT.PUT_LINE(i);
+  END LOOP;
+END;
+'''
+choix = ["1 2 3", "3 2 1", "Rien : les bornes sont dans le mauvais sens", "Une erreur"]
+bonne = 2
+sortie = ["3", "2", "1"]
+expl = "REVERSE parcourt de la grande borne vers la petite, mais les bornes s'écrivent toujours petite..grande."
+
+[[quiz]]
+q = "Dans FOR i IN 1..10 LOOP, que se passe-t-il si on écrit i := i + 2; dans la boucle ?"
+choix = ["Le compteur avance de 3 en 3", "Erreur de compilation : le compteur d'un FOR ne peut pas être modifié", "La boucle devient infinie", "Rien de particulier"]
+bonne = 2
+expl = "Le compteur d'un FOR est géré par PL/SQL et se comporte comme une constante dans la boucle."

@@ -1,0 +1,123 @@
+id = 12
+titre = "Structures conditionnelles : IF / ELSIF / ELSE et CASE"
+chapitre = "6 - Structures de contrôle"
+pages = "40-45, 58-60"
+difficulte = 1
+duree_min = 20
+notions = ["IF ... THEN ... ELSIF ... ELSE ... END IF", "CASE sélecteur WHEN", "CASE WHEN condition", "END CASE"]
+style = "script"
+base = "exemples"
+relire = "p. 44-45 (IF / ELSIF) et p. 59-60 (les deux formes de CASE)"
+
+enonce = '''
+Écrivez un bloc anonyme qui lit un numéro d'employé (&NUMERO), lit son NOM, son SALAIRE et son TITRE,
+puis affiche DEUX lignes :
+
+   <nom> : tranche <A, B ou C>
+   Categorie : <catégorie>
+
+Tranche, à calculer avec IF / ELSIF / ELSE :
+   salaire >= 4500           -> A
+   salaire >= 3500 (et < 4500) -> B
+   sinon                     -> C
+
+Catégorie, à calculer avec CASE sur le titre :
+   'Directeur' ou 'Chef de service' -> Encadrement
+   'Commercial'                     -> Vente
+   tout autre titre                 -> Support
+
+Exemple avec NUMERO = 1 :   Alaoui : tranche A   /   Categorie : Encadrement
+'''
+
+indices = [
+  "Attention à l'orthographe : ELSIF (pas ELSEIF ni ELSE IF), et le IF se ferme par END IF;",
+  "Les conditions d'un IF / ELSIF sont testées dans l'ordre : la première vraie gagne. Testez donc >= 4500 avant >= 3500.",
+  "CASE v_titre WHEN 'Directeur' THEN ... WHEN 'Chef de service' THEN ... WHEN 'Commercial' THEN ... ELSE ... END CASE;  Sans ELSE, un titre non prévu lève l'erreur CASE_NOT_FOUND.",
+]
+
+solution = '''
+DECLARE
+  v_numero    E_EMPLOYE.NO%TYPE := &NUMERO;
+  v_nom       E_EMPLOYE.NOM%TYPE;
+  v_salaire   E_EMPLOYE.SALAIRE%TYPE;
+  v_titre     E_EMPLOYE.TITRE%TYPE;
+  v_tranche   CHAR(1);
+  v_categorie VARCHAR2(20);
+BEGIN
+  SELECT NOM, SALAIRE, TITRE INTO v_nom, v_salaire, v_titre
+  FROM   E_EMPLOYE
+  WHERE  NO = v_numero;
+
+  IF v_salaire >= 4500 THEN            -- première condition vraie = branche exécutée
+    v_tranche := 'A';
+  ELSIF v_salaire >= 3500 THEN         -- testée seulement si la précédente est fausse
+    v_tranche := 'B';
+  ELSE                                 -- tous les autres cas
+    v_tranche := 'C';
+  END IF;                              -- fermeture obligatoire
+
+  CASE v_titre                         -- CASE avec sélecteur : compare v_titre à chaque valeur
+    WHEN 'Directeur'       THEN v_categorie := 'Encadrement';
+    WHEN 'Chef de service' THEN v_categorie := 'Encadrement';
+    WHEN 'Commercial'      THEN v_categorie := 'Vente';
+    ELSE                        v_categorie := 'Support';    -- ELSE évite l'erreur CASE_NOT_FOUND
+  END CASE;
+
+  DBMS_OUTPUT.PUT_LINE(v_nom || ' : tranche ' || v_tranche);
+  DBMS_OUTPUT.PUT_LINE('Categorie : ' || v_categorie);
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 1"
+entrees = { NUMERO = "1" }
+
+[[cas.verifs]]
+type = "output"
+titre = "employé 1 : tranche A, Encadrement"
+ordre = true
+nb_lignes = 2
+attendu = ['^Alaoui : tranche A\s*$', '^Categorie : Encadrement\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "ELSIF et CASE utilisés"
+exige = ['\bELSIF\b', '\bCASE\b.*\bWHEN\b.*END\s+CASE']
+msg = "L'énoncé demande un IF avec ELSIF pour la tranche et un CASE ... END CASE pour la catégorie."
+
+[[cas]]
+nom = "NUMERO = 8"
+entrees = { NUMERO = "8" }
+
+[[cas.verifs]]
+type = "output"
+titre = "employé 8 : tranche C, Support"
+ordre = true
+attendu = ['^ElBasri : tranche C\s*$', '^Categorie : Support\s*$']
+
+[[cas]]
+nom = "NUMERO = 2"
+cache = true
+entrees = { NUMERO = "2" }
+
+[[cas.verifs]]
+type = "output"
+titre = "employé 2 : tranche B, Vente"
+ordre = true
+attendu = ['^Filali : tranche B\s*$', '^Categorie : Vente\s*$']
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { NUMERO = "7" }
+avant = '''
+UPDATE E_EMPLOYE SET SALAIRE = 3500 WHERE NO = 7;
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "borne exacte 3500 : tranche B, Encadrement"
+ordre = true
+attendu = ['^Touzani : tranche B\s*$', '^Categorie : Encadrement\s*$']
+msg = "Un salaire de 3500 exactement appartient à la tranche B (>= 3500)."

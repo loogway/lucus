@@ -1,0 +1,1334 @@
+SOURCE : ressources/Administration_Reseau_Sous_Windows_support_v1.1 (1).pdf
+
+
+===== page 1 =====
+High-Tech
+Prof SALAMA Adib
+ADMINISTRATION RESEAU SOUS 
+WINDOWS
+===== page 2 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+1 Prof SALAMA Adib
+Table des matières
+I. Présentation de Windows Server 2019 et Windows 10....................................................4
+Histoire de Windows ............................................................................................................4
+ZOOM sur Windows Server..................................................................................................5
+Windows en bref..................................................................................................................5
+Différences entre Windows 10 et Windows Server 2019.........................................................6
+Éditions de Windows 10 .......................................................................................................7
+Éditions de Windows Server 2019.........................................................................................8
+Modes d’administration .......................................................................................................8
+Les rôles et fonctionnalités de Windows Server 2019 ............................................................9
+Windows serveur 2019.........................................................................................................9
+Configuration minimale: Windows Server 2019 ...................................................................10
+Configuration minimale : Windows 10.................................................................................11
+II. Administration de Windows : Gestion des utilisateurs, Base de registre, Partages et 
+permissions NTFS................................................................................................................12
+Utilisateur .........................................................................................................................12
+Groupe..............................................................................................................................12
+Service Windows ...............................................................................................................13
+Registre Windows (Registry) ...............................................................................................13
+Disques et systèmes de fichiers .........................................................................................14
+Permissions NTFS et partages réseau .................................................................................14
+III. Réseau : Adressage IP, Serveur DNS, Serveur DHCP, Pare-Feu ................................20
+Qu’est-ce qu’une adresse IP ? ............................................................................................20
+Les deux versions : IPv4 et IPv6 .......................................................................................20
+Composition d’une adresse IPv4.....................................................................................21
+Types d’adresses IPv4.....................................................................................................21
+Commandes utiles.........................................................................................................22
+Adresse MAC..................................................................................................................22
+Qu’est-ce que la table ARP ? ..............................................................................................23
+ARP: Fonctionnement simplifié.......................................................................................24
+ARP: Contenu de la table ................................................................................................24
+ARP: Commandes principales ........................................................................................24
+DNS ..................................................................................................................................25
+Rôle du DNS dans un réseau Windows ............................................................................25
+===== page 3 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+2 Prof SALAMA Adib
+Fonctionnement de base................................................................................................26
+Ordre de recherche d’un nom :........................................................................................27
+La résolution récursive et itérative...................................................................................27
+La résolution DNS récursive............................................................................................28
+La résolution DNS itérative..............................................................................................28
+Types de zones DNS .......................................................................................................29
+FQDN (Fully Qualified Domain Name) .............................................................................30
+Types d’enregistrements DNS .........................................................................................30
+Redirection (Forwarders) - Root Hints..............................................................................31
+Les acteurs de la résolution DNS ....................................................................................32
+Commandes utiles.........................................................................................................33
+DHCP................................................................................................................................34
+Fonctionnement du DHCP (Cycle DORA).........................................................................34
+Focus: DHCP OFFER ......................................................................................................34
+Les éléments principaux d’une étendue ..........................................................................35
+Commandes DHCP côté client (Windows 10 / 11 / Server) ...............................................36
+DHCP et DNS — collaboration ........................................................................................36
+Rôle du service DHCP dans Windows Server...................................................................36
+Surveillance et journaux du serveur DHCP ......................................................................36
+Groupes créés après l’installation du service DHCP ........................................................37
+Client: États d’une adresse IP – IPv4 ................................................................................37
+Client: Chronologie du bail DHCP (IPv4)..........................................................................38
+Pare-feu (Firewall)..............................................................................................................38
+Types de pare-feu...........................................................................................................39
+Windows Defender Pare-feu ...........................................................................................39
+Windows Defender : Objectif et fonctionnement..............................................................39
+Les profils du pare-feu Windows .....................................................................................40
+Les types de règles .........................................................................................................40
+Les ports à connaître......................................................................................................40
+IV. Administration d’un domaine Active Directory.........................................................42
+Workgroup (Groupe de travail)............................................................................................42
+Domaine ...........................................................................................................................42
+Rôle du domaine dans un réseau ....................................................................................42
+Active Directory (AD)..........................................................................................................42
+Relation entre Domaine et Active Directory .....................................................................43
+Les composants principaux d’Active Directory.................................................................43
+===== page 4 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+3 Prof SALAMA Adib
+Les services liés à Active Directory..................................................................................47
+Catalogue global (Global Catalog – GC)...........................................................................48
+RODC (Read-Only Domain Controller).............................................................................48
+DSRM (Directory Services Restore Mode) ........................................................................48
+NetBIOS.........................................................................................................................49
+NTDS .............................................................................................................................49
+SYSVOL..........................................................................................................................49
+Ce qui est répliqué, et où ................................................................................................50
+V. GPO : Stratégies de Groupe (Group Policy Objects) ......................................................51
+Stratégies de Groupe..........................................................................................................51
+2 types de GPO :.............................................................................................................51
+Où s’appliquent les GPO ? (Ordre hiérarchique)...............................................................51
+Héritage.........................................................................................................................51
+VI. Gestion des profils utilisateurs ................................................................................52
+Local: Définition ................................................................................................................52
+Local : Fonctionnement .....................................................................................................52
+Limits & Avantage...........................................................................................................52
+Profil Errant: Définition.......................................................................................................53
+Profil Obligatoire................................................................................................................54
+===== page 5 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+4 Prof SALAMA Adib
+I. Présentation de Windows Server 2019 et 
+Windows 10
+Histoire de Windows
+Année Version Caractéristiques clés
+1985 Windows 1.0 Première interface graphique sur MS-DOS. Très rudimentaire.
+1992 Windows 3.1 Premier succès grand public ; multitâche basique.
+1993 Windows NT 3.1 “New Technology” — base professionnelle, première version 32 
+bits. Noyau NT encore utilisé aujourd’hui !
+1995 Windows 95 Interface moderne (Menu Démarrer, barre des tâches) et support du 
+Plug-and-Play.
+1998–2000
+Windows 98 / Me / 
+2000
+Internet Explorer intégré, USB, stabilité accrue. Windows 2000 basé 
+sur NT.
+2001
+Windows XP / 
+Windows Server 
+2003
+Fusion des gammes NT et grand public ; très stable et populaire.
+2007 Windows Vista Nouvel environnement graphique, mais lourd.
+2009 Windows 7 / 
+Server 2008 R2
+Référence en entreprise : performance, stabilité, Active Directory 
+mature.
+2012 Windows 8 / 
+Server 2012
+Introduction de l’interface “Metro”, gestion du Cloud et de la 
+virtualisation (Hyper-V).
+2015
+Windows 10 / 
+Server 2016
+Version “as a Service” (mises à jour continues), intégration Cloud 
+(Azure AD, OneDrive).
+2018–2019
+Windows Server 
+2019
+Version stable pour entreprise, améliorations en sécurité (Shielded 
+VMs, Defender ATP).
+2021–2023
+Windows 11 / 
+Server 2022
+Modernisation de l’interface et intégration poussée avec le Cloud 
+Azure.
+===== page 6 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+5 Prof SALAMA Adib
+ZOOM sur Windows Server
+• 1993 : Windows NT 3.1 → première version serveur 32 bits. 
+• 1994 : Windows NT 3.5 → amélioration de la connectivité réseau. 
+• 1996 : Windows NT 4.0 → intégration d’IIS (Internet Information Services). 
+• 2000 : Windows Server 2000 → introduction d’Active Directory. 
+• 2003 - 2022 : Évolutions régulières avec Windows Server 2003, 2008, 2012, 2016, 2019, 
+et enfin Windows Server 2022. 
+Windows en bref
+Windows est un système d’exploitation qui existe en version Client (Windows 10) et version 
+Serveur (Windows Server 2019).
+• En entreprise, les serveurs assurent des rôles tels que :
+• Authentification (Active Directory)
+• Partage de fichiers (File Server)
+• Gestion IP (DHCP)
+• Nom de domaine (DNS)
+• Applications métiers / Web
+Le client (Windows 10) dépend du serveur pour s’authentifier et accéder aux ressources.
+===== page 7 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+6 Prof SALAMA Adib
+Différences entre Windows 10 et Windows Server 2019
+Élément Windows 10 Windows Server 2019
+Rôle principal Poste de travail Serveur réseau
+Interface Graphique conviviale GUI ou Core (ligne de commande)
+Nombre de 
+connexions 10 max (limité) (SMB) Illimité (selon licence)
+Outils 
+d’administration Panneau de configuration Server Manager, PowerShell, MMC
+Services inclus Basiques (SMB, 
+imprimante) AD DS, DNS, DHCP, IIS, Hyper-V, etc.
+Sécurité Windows Defender Windows Defender + Policies avancées
+===== page 8 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+7 Prof SALAMA Adib
+Éditions de Windows 10
+Édition Public cible Principales caractéristiques
+Windows 10 Home Grand public / 
+particuliers
+- Interface simple- Cortana, Microsoft 
+Store, OneDrive- Pas de gestion de 
+domaine ni de BitLocker
+Windows 10 Pro Petites entreprises, 
+étudiants en IT
+- Gestion des groupes et des stratégies 
+locales- Chiffrement BitLocker- Accès 
+Bureau à distance (RDP)- Hyper-V 
+(virtualisation)
+Windows 10 Enterprise Moyennes et grandes 
+entreprises
+- Sécurité renforcée (AppLocker, 
+Credential Guard)- Gestion centralisée 
+via GPO / Intune- Support des 
+déploiements en masse (MDT, SCCM)
+Windows 10 Education
+Universités / 
+établissements 
+scolaires
+- Similaire à Enterprise- Licence adaptée 
+au milieu éducatif
+Windows 10 LTSC (Long-Term 
+Servicing Channel)
+Industrie, hôpitaux, 
+machines critiques
+- Pas de Microsoft Store- Pas de mises à 
+jour de fonctionnalités, uniquement 
+sécurité- Stabilité maximale pour les 
+postes fixes
+===== page 9 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+8 Prof SALAMA Adib
+Éditions de Windows Server 2019
+Édition Usage typique Caractéristiques principales
+Essentials Petites entreprises (≤ 25 
+utilisateurs, 50 périphériques)
+- Installation simplifiée- AD, DNS, 
+DHCP intégrés- Licence économique￾Pas de virtualisation avancée
+Standard PME / environnement de test
+- Toutes les fonctions principales (AD 
+DS, DNS, DHCP, IIS, etc.)- Virtualisation 
+: 2 VM autorisées- Compatible Hyper-V, 
+Failover Clustering
+Datacenter Grandes entreprises / 
+datacenters
+- Virtualisation illimitée- Réplication de 
+stockage (Storage Replica)- Network 
+Controller, SDN, Shielded VMs￾Meilleure sécurité (Host Guardian 
+Service)
+Azure Edition (Server 
+Core) Cloud hybride / Azure Stack
+- Optimisée pour le cloud hybride￾Gestion via Windows Admin Center et 
+Azure Arc
+Server Core (option 
+d’installation)
+Environnements sécurisés ou 
+datacenter
+- Pas d’interface graphique￾Administration via PowerShell / WAC￾Performances et sécurité maximales
+Modes d’administration
+Windows 10 Pro:
+• Administration locale principalement.
+• Utilisation de MMC, PowerShell, gpedit.msc, etc.
+• Pas de Server Manager ni de rôles serveur intégrés.
+• Peut être administré à distance via RDP ou Windows Admin Center (à installer).
+===== page 10 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+9 Prof SALAMA Adib
+Windows Server 2019 Standard:
+• Administration locale et distante.
+• Interface riche avec Server Manager, MMC, PowerShell, Windows Admin Center.
+• Gestion des rôles serveur (AD, DNS, DHCP, etc.).
+• Administration centralisée possible dans un domaine Active Directory.
+Les rôles et fonctionnalités de Windows Server 2019
+Principaux rôles serveur à introduire :
+• Active Directory Domain Services (AD DS) : gestion des utilisateurs et ordinateurs.
+• DNS Server : résolution de noms.
+• DHCP Server : attribution automatique d’adresses IP.
+• File and Storage Services : partage de fichiers.
+• IIS (Internet Information Services) : hébergement web.
+• Remote Access : VPN, proxy.
+Windows serveur 2019
+Choix d’une version: 
+• Pour un serveur physique, on choisira la version standard
+• Si on virtualise beaucoup et si l’on recherche un serveur hautement disponible et 
+performant, ayant des éléments de tolérances de panne supplémentaires, la version 
+datacenter s’impose
+Versions 32 ou 64 bits:
+• La question n'est plus à se poser avec Windows 2019 Server !
+• Il n'existe qu'en 64 bits
+Types d’installations:
+• Choix entre une installation sans GUI (Core server) et une installation avec GUI (Desktop 
+experience)
+Virtualisation :
+• Windows server 2019 peut être installé en tant que serveur virtuel ou en tant que serveur 
+hôte, soit en utilisant les outils de virtualisation classiques, soit en utilisant le nouveau 
+moteur de virtualisation Hyper-V
+===== page 11 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+10 Prof SALAMA Adib
+• La virtualisation est un choix d’entreprise, mais la tendance est de virtualiser un 
+maximum
+Avantages et inconvénients de la virtualisation:
+• La virtualisation permet de réunir sur un serveur physique, des serveurs virtuels dont les 
+rôles respectifs exigent qu’ils soient placés sur des serveurs différents
+• En outre, il est possible de déplacer facilement un serveur virtuel d’un serveur physique 
+à un autre
+• L’inconvénient est que si le serveur physique est arrêté, tous les serveurs virtuels sont le 
+sont aussi mais généralement, un serveur physique de secours est configuré pour 
+prendre la place du serveur défctueux
+Configuration minimale: Windows Server 2019
+Élément Configuration minimale requise Recommandée pour 
+environnement de test (VM)
+Processeur (CPU) Processeur 1,4 GHz 64 bits 
+compatible x64 (Intel/AMD) 2 GHz dual-core ou plus
+RAM 512 Mo (Server Core) / 2 Go (avec 
+interface graphique)
+4 Go minimum pour lab ou AD 
+DS
+Espace disque 32 Go minimum 40–60 Go pour une installation 
+fluide
+Type d’installation Server Core ou Desktop Experience Desktop Experience pour 
+apprentissage
+Carte réseau Compatible Gigabit Ethernet Virtuelle (NAT ou bridge) sous 
+VirtualBox / Hyper-V
+Affichage Super VGA (1024×768) 1280×1024 ou supérieur
+Autres Lecteur DVD ou ISO, clavier/souris Accès Internet (facultatif)
+===== page 12 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+11 Prof SALAMA Adib
+Pour un TP ou un lab en VM
+• CPU : 2 cœurs
+• RAM : 4 Go
+• Disque : 40 Go
+• Carte réseau : NAT
+• OS : Windows Server 2019 Standard (Desktop Experience)
+Configuration minimale : Windows 10
+Élément Configuration minimale 
+requise
+Recommandée pour usage 
+fluide ou lab
+Processeur (CPU) 1 GHz (ou plus) compatible PAE, 
+NX, SSE2 2 GHz dual-core ou plus
+RAM 1 Go (32 bits) / 2 Go (64 bits) 4 Go minimum pour confort
+Espace disque 16 Go (32 bits) / 20 Go (64 bits) 40 Go (pour installer outils, 
+logiciels, etc.)
+Carte graphique DirectX 9 avec pilote WDDM 1.0 Carte graphique virtuelle 128 Mo+
+Résolution d’écran 800×600 1024×768 ou supérieur
+Réseau Connexion Ethernet ou Wi-Fi NAT (si VM)
+Support d’installation Clé USB ou ISO ISO téléchargé depuis Microsoft
+===== page 13 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+12 Prof SALAMA Adib
+II. Administration de Windows : Gestion des 
+utilisateurs, Base de registre, Partages et 
+permissions NTFS.
+Utilisateur
+Un utilisateur est une personne (ou un compte) qui se connecte à un ordinateur Windows pour 
+accéder à ses ressources (fichiers, imprimantes, programmes).
+Chaque utilisateur possède :
+• un nom d’ouverture de session (user01, Administrateur, etc.)
+• un mot de passe,
+• un profil utilisateur (fichiers personnels, paramètres).
+Groupe
+Un groupe est un ensemble d’utilisateurs ayant les mêmes droits d’accès.
+Les groupes permettent de gérer plus facilement les permissions :
+• Au lieu de donner un droit à chaque utilisateur, on le donne une fois à un groupe.
+Exemples de groupes intégrés :
+Groupe Description
+Administrateurs Pleins pouvoirs sur le système
+Utilisateurs Utilisation normale du poste
+Invités Accès temporaire très limité
+Opérateurs de sauvegarde Droit d’effectuer des sauvegardes
+Utilisateurs du Bureau à distance Droit d’accéder via RDP
+===== page 14 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+13 Prof SALAMA Adib
+Service Windows
+Un service est un programme qui s’exécute en arrière-plan pour faire fonctionner le système 
+(souvent sans interface graphique).
+Les services démarrent :
+• automatiquement au démarrage du système,
+• manuellement (sur demande),
+• ou peuvent être désactivés.
+Exemple:
+Nom du service Fonction
+Spouleur d’impression Gère les impressions
+Windows Update Télécharge les mises à jour
+DHCP Client Attribue une adresse IP automatiquement
+Time Service Synchronise l’heure du PC
+Registre Windows (Registry)
+Le registre est une base de données interne qui stocke tous les paramètres de Windows 
+(matériel, logiciels, comptes, configuration).
+Structure simplifiée :
+• HKEY_LOCAL_MACHINE → paramètres dusystème.
+• HKEY_CURRENT_USER → paramètres de l’utilisateur connecté.
+• HKEY_CLASSES_ROOT → extensions defichiers.
+• HKEY_USERS → profils enregistrés.
+• HKEY_CURRENT_CONFIG → périphériques actifs.
+===== page 15 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+14 Prof SALAMA Adib
+Disques et systèmes de fichiers
+Un disque est un support de stockage (physique ou virtuel).
+Il est divisé en volumes et formaté avec un système de fichiers (FAT32, NTFS).
+Types de disques :
+• Disque de base : configuration standard.
+• Disque dynamique : volumes étendus, RAID logiciel.
+Systèmes de fichiers :
+Type Avantages Inconvénients
+FAT32 Compatible partout Taille limitée à 4 Go/fichier
+NTFS Sécurité, quotas, 
+compression Compatible uniquement Windows
+exFAT Pour clés USB modernes Pas de permissions NTFS
+Permissions NTFS et partages réseau
+Les permissions NTFS déterminent qui peut lire, modifier ou supprimer un fichier/dossier 
+localement.
+Les permissions de partage s’appliquent lorsqu’un dossier est partagé sur le réseau.
+===== page 16 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+15 Prof SALAMA Adib
+C’est quoi un NTFS ?
+NTFS (New Technology File System) est le système de fichiers utilisé par les versions modernes 
+de Windows (depuis Windows NT jusqu’à Windows 11).
+Il détermine comment les données sont stockées, organisées, sécurisées et gérées sur un 
+disque ou une partition.
+Un système de fichiers (File System) est une structure logique qui :
+• Organise les fichiers sur le disque (arborescence, tables d’allocation),
+• Gère les droits d’accès et la sécurité,
+• Assure l’intégrité des données,
+• Permet la lecture et écriture efficace sur les supports de stockage.
+Comment fonctionne ?
+• NTFS repose sur une base de données interne appelée MFT (Master File Table).
+• Master File Table (MFT): Table interne contenant une entrée pour chaque fichier, dossier 
+et métadonnée sur le volume.
+===== page 17 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+16 Prof SALAMA Adib
+Chaque fichier/dossier a un identifiant unique.
+L’entrée MFT contient :
+• Le nom du fichier,
+• Les attributs NTFS (taille, permissions, propriétaire, etc.),
+• Les pointeurs vers les blocs physiques du disque.
+Comparaison NTFS vs FAT32 vs exFAT:
+Caractéristique FAT32 exFAT NTFS
+Année d’introduction 1996 2006 1993
+Taille max fichier 4 Go 16 Eo (exabyte) 16 To
+Taille max partition 32 Go (sous Windows) 128 Po 256 To
+Sécurité (permissions) Non Non Oui: ACL, 
+propriétaire
+Compression Non Non Oui
+Chiffrement (EFS) Non Non Oui
+Journalisation Non Non Oui: (NTFS log)
+Compatibilité Tous OS Windows + 
+macOS
+Windows 
+uniquement
+Usage typique Clé USB, vieux OS Disques externes 
+modernes
+Disques système et 
+serveurs
+===== page 18 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+17 Prof SALAMA Adib
+Sécurité et permissions NTFS:
+Les ACL (Access Control Lists)
+• Chaque fichier/dossier NTFS contient une liste de contrôle d’accès (ACL), composée 
+de droits attribués à chaque utilisateur ou groupe.
+• Exemple :
+Utilisateur/Groupe Permission Description
+Administrateurs Contrôle total Tous les droits
+SupportTech Modification Lire, écrire, supprimer
+Utilisateurs Lecture Lecture seule
+Invités Aucune Accès refusé
+Types de permissions NTFS:
+Type Description
+Lecture Lire fichiers et sous-dossiers
+Écriture Créer / modifier des fichiers
+Lecture & Exécution Lire et exécuter des fichiers
+Modification Lire, écrire, supprimer
+Contrôle total Tous les droits (y compris changer les ACL)
+Héritage des permissions :
+Les sous-dossiers héritent des droits du dossier parent par défaut.
+Si l’héritage est désactivé, on définit des permissions explicites.
+Cumul et conflits : la règle exacte
+• Entre groupes, les permissions NTFS s’additionnent : l’utilisateur obtient l’union de ses 
+droits.
+• Un Refuser explicite l’emporte toujours sur un Autoriser.
+• Une permission explicite l’emporte sur une permission héritée, y compris sur un Refuser 
+hérité.
+===== page 19 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+18 Prof SALAMA Adib
+Accès par le réseau : entre partage et NTFS, c’est la plus restrictive des deux qui s’applique.
+Règle d’or à retenir : explicite avant hérité, puis refuser avant autoriser, puis tout 
+s’additionne.
+Cas Qui gagne Résultat
+Autoriser (groupe A) + Autoriser 
+(groupe B) Les deux se cumulent Union des droits (le plus permissif)
+Autoriser + Refuser, au même 
+niveau Refuser Accès refusé
+Autoriser explicite vs Refuser 
+hérité Explicite Autorisé
+Refuser explicite vs Autoriser 
+hérité Explicite Refusé
+Refuser hérité vs Autoriser hérité Refuser Refusé
+Aucune autorisation ne 
+correspond Refus implicite Refusé (rien = pas de droit)
+Partage + NTFS, accès par le 
+réseau
+Le plus restrictif des 
+deux Minimum des deux
+Partage + NTFS, accès en local NTFS seul Le partage est ignoré
+Propriétaire sans aucun droit Le propriétaire Peut toujours se redonner les droits
+Administrateur bloqué partout L’administrateur Peut s’approprier le dossier, puis se 
+redonner les droits
+===== page 20 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+19 Prof SALAMA Adib
+Limites de NTFS
+Limite Explication
+Compatibilité limitée Non reconnu par certains OS (macOS en lecture 
+seule)
+Complexité des ACL Peut devenir difficile à gérer à grande échelle
+Performances moindres sur petits supports FAT/exFAT plus légers pour clés USB
+Taille minimale de partition Environ 400 Mo nécessaires pour formatage complet
+Exemple de permissions:
+Dossier Utilisateur Droits
+C:\Partage-Tech SupportTech Lecture + Écriture
+C:\Partage-Tech Invités Lecture seule
+===== page 21 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+20 Prof SALAMA Adib
+III. Réseau : Adressage IP, Serveur DNS, Serveur 
+DHCP, Pare-Feu
+Qu’est-ce qu’une adresse IP ?
+Une adresse IP (Internet Protocol) est un identifiant unique attribué à chaque appareil 
+connecté à un réseau.
+Elle permet aux machines de s’identifier et de communiquer entre elles.
+• C’est comme une adresse postale numérique :
+• Elle indique où se trouve la machine dans le réseau.
+• Elle permet d’envoyer/recevoir des données.
+Les deux versions : IPv4 et IPv6
+Version Exemple Longueur Format
+IPv4 192.168.10.5 32 bits 4 nombres séparés par des points
+IPv6 2001:0db8:85a3:0000:0000:
+8a2e:0370:7334 128 bits 8 groupes hexadécimaux
+IPv4 est la plus utilisée en entreprise.
+IPv6 est plus moderne et offre beaucoup plus d’adresses
+===== page 22 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+21 Prof SALAMA Adib
+Composition d’une adresse IPv4
+Exemple : 192.168.10.5/24
+Élément Description
+Adresse IP Identifie la machine (ex : 192.168.10.5)
+Masque de sous-réseau Détermine la taille du réseau (255.255.255.0 ou /24)
+Passerelle (Gateway) Routeur qui permet de sortir du réseau local
+DNS Serveur qui traduit les noms en adresses IP
+Types d’adresses IPv4
+Type Exemple Utilisation
+Publique 8.8.8.8 Visible sur Internet
+Privée 192.168.x.x / 10.x.x.x / 172.16.x.x Réseaux internes
+Loopback 127.0.0.1 Adresse de test local
+APIPA 169.254.x.x Adresse automatique quand aucun 
+DHCP n’est trouvé
+===== page 23 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+22 Prof SALAMA Adib
+Commandes utiles 
+CMD:
+• ipconfig /all
+• ping 192.168.10.1
+• tracert 8.8.8.8
+PowerShell
+• Get-NetAdapter ##Voir les interfaces réseau
+• New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.10.10 -PrefixLength 24 
+-DefaultGateway 192.168.10.1 ##Attribuer une IP statique
+• Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 8.8.8.8 # 
+#Configurer le DNS
+• Get-NetIPConfiguration ##Vérifier la configuration
+Adresse MAC
+• Une adresse MAC (Media Access Control address) est une adresse physique unique
+attribuée à chaque carte réseau (NIC – Network Interface Card).
+===== page 24 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+23 Prof SALAMA Adib
+• Elle permet d’identifier une machine sur un réseau local (LAN) au niveau de la couche 
+2 du modèle OSI (la couche liaison de données).
+• Donc l’adresse MAC est à la carte réseau ce que l’adresse IP est à la machine. Elle sert à 
+envoyer les trames Ethernet d’un appareil à un autre sur le même réseau.
+• Structure d’une adresse MAC
+• Taille : 48 bits (6 octets)
+• Exemple: 00-1A-92-4F-2C-01
+Qu’est-ce que la table ARP ?
+• ARP (Address Resolution Protocol) sert à traduire une adresse IP en adresse MAC 
+(adresse physique d’une carte réseau).
+• Quand un ordinateur veut communiquer avec une autre machine sur le même réseau, il 
+doit d’abord connaître son adresse MAC.Il utilise ARP pour la découvrir à partir de 
+l’adresse IP
+===== page 25 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+24 Prof SALAMA Adib
+ARP: Fonctionnement simplifié
+• Le PC A veut envoyer un paquet à 192.168.10.5
+• Il regarde dans sa table ARP si l’adresse MAC de 192.168.10.5 est déjà connue.
+• Si non :
+• Il envoie une requête ARP broadcast :
+• « Qui a 192.168.10.5 ? Donne-moi ton adresse MAC. »
+• Le PC B répond :
+• « 192.168.10.5, c’est moi. Ma MAC est 00-0C-29-1A-4F-2C. »
+• Le PC A ajoute l’association IP–MAC dans sa table ARP.
+ARP: Contenu de la table
+Adresse IP Adresse MAC Type d’entrée
+192.168.10.1 00-15-5D-00-07-1C Dynamique
+192.168.10.5 00-0C-29-1A-4F-2C Dynamique
+Une entrée dynamique est créée automatiquement via ARP.
+Une entrée statique peut être ajoutée manuellement (rare).
+ARP: Commandes principales
+Commande Description
+Arp –a Affiche la table ARP actuelle
+arp -d * Supprimer toutes les entrées ARP
+arp -d 192.168.10.5 Supprimer une entrée précise
+arp -s 192.168.10.5 00-AA-00-62-C6-09 Ajouter une entrée statique
+ping 192.168.10.5 Force la mise à jour ARP si elle n’existe pas
+===== page 26 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+25 Prof SALAMA Adib
+DNS
+Le DNS (Domain Name System) est un service réseau qui traduit les noms de domaine en 
+adresses IP.
+Exemple :
+Quand tu tapes www.microsoft.com, ton ordinateur demande au serveur DNS :
+➢ “Quelle est l’adresse IP de www.microsoft.com ?
+➢ ”Le DNS répond : “C’est 20.112.52.29”
+Sans DNS, il faudrait retenir les adresses IP de chaque site — ce qui serait impossible.
+Rôle du DNS dans un réseau Windows
+• Permet aux postes clients de résoudre les noms des serveurs internes (srv1.lab.local).
+• Sert à localiser les services d’Active Directory (via des enregistrements SRV).
+• Permet les connexions par nom plutôt que par IP (plus convivial et plus stable).
+→ Active Directory ne peut pas fonctionner sans DNS.
+===== page 27 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+26 Prof SALAMA Adib
+Fonctionnement de base
+Étape Description
+1 Le client veut contacter srv1.lab.local
+2 Il envoie une requête au serveur DNS configuré dans sa carte réseau
+3 Le serveur DNS cherche l’adresse IP correspondante
+4 Il la renvoie au client
+5 Le client utilise ensuite cette IP pour communiquer
+===== page 28 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+27 Prof SALAMA Adib
+Ordre de recherche d’un nom :
+L’ordre de résolution des noms DNS sur une machine Windows est généralement le suivant :
+1. Fichier Hosts : les entrées du fichier hosts sont chargées dans le cache DNS local et 
+prises en compte lors de la résolution.
+2. Cache DNS du client : Windows recherche d’abord si le nom demandé possède une 
+entrée valide dans son cache local.
+3. Serveurs DNS configurés : si aucune réponse n’est trouvée localement, Windows 
+interroge les serveurs DNS configurés sur ses interfaces réseau, selon les règles de 
+priorité et de sélection du système.
+La résolution récursive et itérative
+Deux modes de requête, souvent confondus
+• Récursive : le demandeur veut la réponse finale. Le serveur interrogé prend tout en 
+charge et ne revient qu’avec le résultat.
+• Itérative : le serveur interrogé ne résout pas. Il renvoie une référence vers un serveur 
+mieux placé que lui.
+Les acteurs de la chaîne
+• Le résolveur du client (stub resolver), intégré à Windows : il émet une requête récursive, 
+rien de plus.
+• Le résolveur récursif, votre serveur DNS ou celui du FAI : c’est lui qui fait tout le travail.
+===== page 29 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+28 Prof SALAMA Adib
+• Les serveurs racine (13 noms, de a à m.root-servers.net), les serveurs de TLD (.com, 
+.ma) et les serveurs autoritaires de la zone.
+À retenir : le client émet UNE requête récursive, le résolveur enchaîne PLUSIEURS requêtes 
+itératives.
+Sous Windows : votre serveur DNS interne joue les deux rôles — autoritaire pour lab.local, 
+récursif pour tout le reste.
+La résolution DNS récursive
+Dans une résolution récursive, l’ordinateur demande au 
+résolveur DNS de lui fournir une réponse complète.
+Déroulement :
+• L’ordinateur demande au résolveur DNS : « Quelle 
+est l’adresse IP de www.example.com ? »
+• Si la réponse n’est pas en cache, le résolveur 
+recherche l’adresse IP auprès de l’infrastructure 
+DNS.
+• Le résolveur récupère la réponse.
+• Il renvoie l’adresse IP à l’ordinateur.
+La résolution DNS itérative
+Dans une résolution itérative, un serveur DNS ne réalise 
+pas nécessairement toute la recherche : il peut indiquer où 
+chercher ensuite. C’est ce que fait un résolveur récursif 
+lorsqu’il interroge les serveurs DNS de la hiérarchie.
+Déroulement :
+• Le résolveur DNS contacte un serveur racine (.) 
+pour www.example.com.
+• Le serveur racine indique les serveurs DNS 
+responsables de .com.
+• Le résolveur interroge un serveur .com, qui lui 
+indique les serveurs autoritaires de example.com.
+• Le résolveur interroge un serveur autoritaire de 
+example.com.
+• Ce dernier fournit l’adresse IP demandée, si 
+l’enregistrement existe.
+===== page 30 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+29 Prof SALAMA Adib
+Types de zones DNS
+Type de zone Description
+Zone directe (Forward Lookup Zone) Traduit Nom → IP (ex: srv1.lab.local → 
+192.168.10.10)
+Zone inverse (Reverse Lookup Zone) Traduit IP → Nom (ex: 192.168.10.10 → 
+srv1.lab.local)
+Zone intégrée à AD Stockée dans Active Directory (réplication 
+automatique entre DC)
+Zone secondaire Copie en lecture seule d’une autre zone
+===== page 31 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+30 Prof SALAMA Adib
+FQDN (Fully Qualified Domain Name)
+Nom de domaine complet d’un hôte dans la hiérarchie DNS.
+• Structure : hôte.nomdedomaine.racine.
+Exemple : hightech-rabat.lab.local.
+• Chaque partie correspond à un niveau :
+hightech-rabat (hôte) → lab (domaine) → local (racine implicite “.”)
+Types d’enregistrements DNS
+Type Rôle Exemple
+A (Host) Associe un nom à une 
+adresse IPv4 srv1.lab.local → 192.168.10.10
+AAAA Nom → adresse IPv6 srv1.lab.local → fe80::1
+CNAME Alias vers un autre nom www → srvweb.lab.local
+MX Serveur de messagerie mail.lab.local
+PTR Résolution inverse 192.168.10.10 → srv1.lab.local
+NS Spécifient les serveurs DNS 
+autoritaires pour une zone. lab.local. IN NS srv-dns.lab.local.
+SRV Localise un service (ex: 
+LDAP, Kerberos) _ldap._tcp.dc._msdcs.lab.local
+===== page 32 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+31 Prof SALAMA Adib
+Redirection (Forwarders) - Root Hints
+• Quand ton serveur DNS ne trouve pas un nom dans ses zones locales:
+• il peut soit :
+• interroger les serveurs racine (Root Hints),
+• soit rediriger la requête vers un redirecteur (Forwarder).
+• Pour configurer un redirecteur:
+• DNS Manager → Serveur → Propriétés → Forwarders
+• Exemple de forwarder : 8.8.8.8 (Google DNS)
+• Au cas ou il ne trouve pas la réponse dans ses zones locales (directes, inversées, 
+secondaires, stub, etc.),et si aucun redirecteur n’est configuré, alors il utilise les Root 
+Hints automatiquement.
+===== page 33 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+32 Prof SALAMA Adib
+Les acteurs de la résolution DNS
+Terme Définition
+Serveur racine Sommet de la hiérarchie. Il ne connaît aucune adresse de site, 
+seulement quels serveurs gèrent chaque extension. 13 identités.
+Root hints (indications de 
+racine)
+Un fichier, pas un serveur : la liste des noms et adresses des 
+serveurs racine, livrée avec le serveur DNS. Sert d’amorçage quand 
+le résolveur ne connaît rien.
+Serveur de TLD
+Autoritaire pour une extension de premier niveau (.com, .ma, .fr). Il 
+ne connaît pas les adresses finales, il indique qui fait autorité sur 
+chaque domaine de son extension.
+Serveur autoritaire Détient réellement les données d’une zone et en répond de façon 
+définitive. C’est lui qui connaît l’adresse de www.exemple.com.
+===== page 34 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+33 Prof SALAMA Adib
+Serveur primaire (maître) Serveur autoritaire détenant la copie modifiable de la zone. C’est 
+là qu’on crée et modifie les enregistrements.
+Serveur secondaire 
+(esclave)
+Serveur autoritaire détenant une copie en lecture seule, obtenue 
+par transfert de zone. Assure redondance et répartition de charge.
+Résolveur récursif Fait tout le travail pour le client : interroge la racine, le TLD, puis 
+l’autoritaire, met en cache et renvoie le résultat final.
+Résolveur du client (stub 
+resolver)
+Composant du système d’exploitation. Il ne résout rien lui-même : 
+il émet une requête récursive vers le serveur configuré et gère le 
+cache local.
+Redirecteur (forwarder) Serveur vers lequel on renvoie ce qu’on ne sait pas résoudre, au 
+lieu de parcourir la hiérarchie soi-même. Mutualise le cache.
+Redirecteur conditionnel
+Même principe, mais pour un domaine précis seulement : « tout 
+partenaire.local part vers 10.20.0.5 ». Indispensable entre forêts 
+AD.
+Serveur cache seul N’héberge aucune zone. Il ne fait que résoudre et mettre en cache 
+pour ses clients.
+Commandes utiles
+CMD
+• nslookup
+• nslookup srv1.lab.local
+• nslookup 192.168.10.10
+• ipconfig /displaydns :: voir le cache DNS local
+• ipconfig /flushdns :: vider le cache DNS local
+PowerShell
+• Install-WindowsFeature DNS –IncludeManagementTools # Installer le rôle DNS
+• Get-DnsServer# Voir la configuration DNS
+• Add-DnsServerPrimaryZone -Name "lab.local" -ReplicationScope "Domain" # 
+Créer une zone directe
+• Add-DnsServerResourceRecordA -ZoneName "lab.local" -Name "srv1" -IPv4Address 
+"192.168.10.10" # Ajouter un enregistrement A
+===== page 35 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+34 Prof SALAMA Adib
+• Set-DnsServerForwarder -IPAddress 8.8.8.8,1.1.1.1 # Créer un redirecteur (vers 
+Internet)
+DHCP
+Le DHCP (Dynamic Host Configuration Protocol) est un service réseau qui permet d’attribuer 
+automatiquement des adresses IP et d’autres paramètres réseau (masque, passerelle, DNS, 
+etc.) aux ordinateurs du réseau.
+→ Le DHCP évite de configurer manuellement chaque poste client.Il automatise la 
+configuration IP dans un réseau local.
+Fonctionnement du DHCP (Cycle DORA)
+Étape Nom Description
+D Discover Le client envoie une requête pour trouver un serveur DHCP.
+O Offer Le serveur répond avec une proposition d’adresse IP.
+R Request Le client demande à utiliser l’adresse proposée.
+A Acknowledge Le serveur confirme l’attribution (bail DHCP).
+Focus: DHCP OFFER
+Le serveur DHCP envoie le premier paquet en réponse au message Discover.
+Contenu du paquet OFFER :
+• Adresse IP proposée au client (ex : 192.168.10.55)
+===== page 36 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+35 Prof SALAMA Adib
+• Masque de sous-réseau
+• Adresse IP du serveur DHCP
+• Adresse IP de la passerelle 
+• Adresse(s) du serveur DNS 
+• Durée du bail 
+→ Bonjour client, je te propose l’adresse 192.168.10.55 pour 8 heures,avec cette passerelle et 
+ce DNS.”
+Focus: DHCP ACKNOWLEDGE (ACK)
+Une fois que le client a accepté l’offre (avec un DHCP Request), le serveur confirme 
+officiellement l’attribution.
+Contenu du paquet ACK :
+• Adresse IP confirmée
+• Paramètres réseau (passerelle, DNS, nom de domaine, etc.)
+• Durée du bail
+• Identifiant du serveur DHCP
+• Optionnel : nom d’hôte, serveur WINS, etc.
+→ Ton adresse IP 192.168.10.55 t’est officiellement attribuée jusqu’à [date].
+Les éléments principaux d’une étendue
+Élément Rôle
+Scope (étendue) Plage d’adresses IP attribuables (ex: 192.168.10.50–192.168.10.100)
+Options DHCP Paramètres transmis (passerelle, DNS, nom de domaine, etc.)
+Réservation Associe une IP fixe à une adresse MAC spécifique
+Exclusion IPs réservées, non attribuées automatiquement
+Durée du bail Temps pendant lequel une IP reste valable (ex: 8 h, 24 h...)
+===== page 37 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+36 Prof SALAMA Adib
+Commandes DHCP côté client (Windows 10 / 11 / Server)
+CMD:
+• ipconfig /all
+• ipconfig /release
+• ipconfig /renew
+• ipconfig /all | find "DHCP Server“
+Avancé: 
+• Crée une trace complète des échanges (Discover, Offer, Request, Ack).
+• netsh trace start capture=yes tracefile=c:\dhcp_trace.etl
+• netsh trace stop
+DHCP et DNS — collaboration
+Le DHCP attribue une adresse IP aux clients.
+Le DNS garde la correspondance nom ↔ IP.
+Sous Windows Server, le DHCP peut être configuré pour mettre à jour le DNS automatiquement 
+à chaque attribution ou changement d’adresse IP.
+→ Cela permet de garder le DNS à jour sans intervention manuelle.
+Rôle du service DHCP dans Windows Server
+Le rôle DHCP (Dynamic Host Configuration Protocol) de Windows Server permet :
+• d’attribuer automatiquement les adresses IP aux postes clients,
+• d’envoyer les paramètres réseau : masque, passerelle, DNS, domaine, etc.,
+• de gérer les baux (leases) et les réservations IP,
+• de s’intégrer au DNS pour mettre à jour automatiquement les enregistrements.
+Surveillance et journaux du serveur DHCP
+Localisation des journaux :
+• C:\Windows\System32\dhcp\DhcpSrvLog-*.log
+• Attribution, renouvellement, libération d’adresses IP
+• Nom du client, adresse MAC, heure, résultat
+===== page 38 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+37 Prof SALAMA Adib
+Observateur d’événements :
+• eventvwr.msc → Journaux des applications et services → Microsoft → Windows → DHCP￾Server → Operational
+→ Permet de voir les événements : baux attribués, erreurs, avertissements.
+Groupes créés après l’installation du service DHCP
+Lors de l’installation du rôle DHCP sur Windows Server, deux groupes locaux sont 
+automatiquement créés.
+Ces groupes permettent de déléguer la gestion du service DHCPsans accorder les droits 
+d’administrateur complet du serveur.
+Groupe Description Niveau 
+d’accès
+DHCP Administrators
+Permet de gérer entièrement le service DHCP 
+(création d’étendues, options, réservations, 
+baux, etc.).
+Lecture / 
+Écriture
+DHCP Users
+Permet uniquement de consulter la 
+configuration et les baux DHCP, sans 
+modification.
+Lecture seule
+Client: États d’une adresse IP – IPv4
+• Une adresse IPv4 obtenue via DHCP possède une durée de bail (lease).
+• Durant ce bail, l’adresse peut être :
+• Active (Préférée) → utilisée normalement
+• Expirée (Invalide) → le client doit en redemander une nouvelle
+État Description Action du client
+Préférée (Preferred) Adresse valide et en cours de bail Utilisée pour toutes les 
+communications
+Invalide (Expired) Bail expiré ou supprimé côté serveur Client envoie une nouvelle requête 
+DHCP
+===== page 39 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+38 Prof SALAMA Adib
+Client: Chronologie du bail DHCP (IPv4)
+Quand un client reçoit une adresse IP, le serveur DHCP lui attribue un bail (lease) avec une 
+durée de vie.
+Par exemple : 8 jours.
+Le client essaiera de renouveler son adresse en trois étapes principales :
+Moment Pourcentage du bail 
+écoulé Action du client Description
+T1 50 % du temps écoulé Renouvellement
+Le client envoie un DHCPREQUEST 
+directement au serveur qui lui a 
+donné l’adresse.
+T2 87,5 % du temps écoulé Rebinding
+Si pas de réponse, il redemande à 
+tout serveur DHCP disponible en 
+broadcast.
+Expiration 100 % du bail atteint Adresse expirée
+Si toujours aucune réponse, le client 
+perd son adresse et doit 
+recommencer (DISCOVER).
+Pare-feu (Firewall)
+Un pare-feu est un système de sécurité réseau qui contrôle les communications entrantes et 
+sortantes selon des règles définies par l’administrateur.
+→ Le pare-feu décide quels paquets sont autorisés ou bloqués selon leur adresse IP, port, 
+protocole ou application.
+===== page 40 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+39 Prof SALAMA Adib
+Types de pare-feu
+Type Fonctionnement Exemple
+Pare-feu matériel Intégré à un routeur ou boîtier physique Firewall Cisco, Fortinet
+Pare-feu logiciel Intégré au système d’exploitation Windows Defender Firewall
+Pare-feu 
+applicatif Filtre selon le contenu ou l’application Proxy, WAF (Web Application 
+Firewall)
+Sous Windows Server, on parle surtout du pare-feu logiciel Windows Defender Firewall.
+Windows Defender Pare-feu
+Windows Defender Pare-feu est une fonctionnalité intégrée à Windows qui :
+• Protège le système contre les connexions réseau non autorisées.
+• Filtre les communications entrantes et sortantes selon des règles définies.
+• Permet de bloquer, autoriser ou restreindre l’accès aux applications et services 
+réseau.
+→ Il agit comme une barrière de sécurité entre ton ordinateur et le réseau (local ou Internet).
+Windows Defender : Objectif et fonctionnement
+Objectifs principaux :
+• Empêcher les attaques réseau (intrusions, ports ouverts, etc.).
+• Contrôler les connexions selon le profil réseau (domaine, privé, public).
+• Enregistrer les événements de sécurité dans les journaux Windows.
+Fonctionnement :
+Chaque fois qu’une application tente de communiquer :
+• Le pare-feu compare la requête avec ses règles.
+• Il autorise ou bloque le trafic selon le profil actif.
+===== page 41 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+40 Prof SALAMA Adib
+Les profils du pare-feu Windows
+Profil Description Utilisation typique
+Domaine Activé quand l’ordinateur est connecté 
+à un réseau d’entreprise (AD).
+Serveur ou poste membre d’un 
+domaine.
+Privé Pour un réseau de confiance, comme 
+la maison ou le bureau. Partage de fichiers, imprimantes.
+Public Pour un réseau non sécurisé (Wi-Fi 
+public, hôtel, café).
+Sécurité maximale, peu de ports 
+ouverts.
+Le pare-feu applique des règles différentes selon le profil actif.
+Les types de règles
+Type de règle Sens du trafic Exemple
+Entrante (Inbound) Trafic reçu par la machine Autoriser RDP sur le port 3389
+Sortante (Outbound) Trafic émis vers l’extérieur Bloquer HTTP sortant
+Les ports à connaître
+Service Port Rôle
+DNS 53 TCP / UDP Résolution de noms
+DHCP 67 / 68 UDP Attribution d’adresses
+Kerberos 88 TCP / UDP Authentification du domaine
+LDAP 389 TCP / UDP Annuaire Active Directory
+===== page 42 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+41 Prof SALAMA Adib
+LDAPS 636 TCP LDAP chiffré par TLS
+Catalogue global 3268 / 3269 TCP Recherche dans toute la forêt
+SMB 445 TCP Partages de fichiers et SYSVOL
+RDP 3389 TCP Bureau à distance
+===== page 43 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+42 Prof SALAMA Adib
+IV. Administration d’un domaine Active Directory
+Workgroup (Groupe de travail)
+Un Workgroup est un mode d’organisation réseau sans serveur central.
+Chaque ordinateur gère ses propres comptes utilisateurs, ses droits d’accès et ses 
+ressources locales (fichiers, imprimantes…).
+Les machines sont égales entre elles : il n’y a pas d’administration centralisée.
+Domaine
+Un domaine est un espace logique d’administration dans lequel sont regroupés :
+• des utilisateurs,
+• des ordinateurs,
+• et des ressources réseau (partages, imprimantes, serveurs…).
+Tous ces objets partagent :
+• une base de données commune (gérée par le Contrôleur de Domaine),
+• une politique de sécurité commune,
+• et un espace de noms DNS commun (exemple : hightech.local).
+Rôle du domaine dans un réseau
+• Centraliser l’authentification (un seul compte pour tout le réseau).
+• Centraliser la gestion des permissions et des accès.
+• Appliquer des stratégies de groupe (GPO) sur les postes clients.
+• Faciliter l’administration des utilisateurs et ordinateurs.
+→ C’est ce besoin de centralisation qui a amené la création d’Active Directory.
+Active Directory (AD)
+Active Directory (AD) est un service d’annuaire de Microsoft qui permet de :
+• Centraliser la gestion des utilisateurs, ordinateurs et ressources,
+• Contrôler l’accès et l’authentification via un domaine,
+• Appliquer des stratégies (GPO) sur l’ensemble du réseau.
+Rôle clé:
+===== page 44 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+43 Prof SALAMA Adib
+• C’est le cœur de l’infrastructure Windows Server, utilisé pour l’administration, la 
+sécurité et l’organisation du réseau.
+Relation entre Domaine et Active Directory
+Élément Rôle
+Domaine Espace logique qui regroupe les objets à gérer (utilisateurs, PC, 
+ressources).
+Active Directory (AD DS) Le service Windows Server qui crée et gère le domaine, ses comptes 
+et ses stratégies.
+Les composants principaux d’Active Directory
+Composant Description Exemple
+Domaine Espace logique regroupant les objets AD 
+(utilisateurs, PC, serveurs). lab.local
+Contrôleur de domaine 
+(DC)
+Serveur hébergeant la base AD et authentifiant 
+les utilisateurs. srv-ad.lab.local
+Forêt (Forest) Ensemble de domaines partageant un schéma 
+et une configuration. lab.local, prod.local
+Arborescence (Tree) Hiérarchie de domaines partageant le même 
+espace de noms DNS.
+paris.lab.local, 
+lyon.lab.local
+OU (Organizational Unit) Conteneur logique pour organiser les objets et 
+appliquer des GPO. OU=Comptabilité
+GPO (Group Policy 
+Object)
+Stratégies appliquées aux utilisateurs et 
+ordinateurs.
+Interdire le Panneau de 
+configuration
+1. Domaine (Domain)
+Un domaine est une unité logique d’administration dans Active Directory.
+Il regroupe un ensemble d’utilisateurs, d’ordinateurs, et de ressources partageant :
+• Une base de données commune (le fichier NTDS.dit),
+• Une politique de sécurité commune,
+• Et un nom DNS (ex. : entreprise.local).
+===== page 45 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+44 Prof SALAMA Adib
+Exemple :
+• Dans le domaine hightech.local, tous les comptes (user1@hightech.local, 
+srv1.hightech.local) sont enregistrés dans la même base AD et administrés par le même 
+contrôleur de domaine.
+2. Arbre (Tree)
+Un arbre est un ensemble de domaines dans une même forêt qui partagent :
+• le même espace de noms DNS,
+• et une hiérarchie parent-enfant.
+Caractéristiques :
+• Chaque domaine enfant hérite du nom du domaine parent.
+• Une relation de confiance automatique est créée entre le parent et l’enfant.
+• Tous les domaines de l’arbre partagent le même schéma et le catalogue global.
+===== page 46 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+45 Prof SALAMA Adib
+3. Forêt (Forest)
+La forêt est le plus haut niveau de l’architecture Active Directory.
+Elle contient :
+• Un ou plusieurs domaines,
+• Un schéma commun (définit la structure des objets AD),
+• Un catalogue global (Global Catalog),
+• Et des relations de confiance automatiques entre les domaines.
+Exemple :
+Une même forêt peut contenir :
+• lab.local
+• paris.lab.local
+• entreprise.com
+→ Ces domaines ont des noms différents, mais partagent le même schéma et catalogue 
+global.
+===== page 47 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+46 Prof SALAMA Adib
+4. Contrôleur de domaine (Domain Controller – DC)
+Le contrôleur de domaine (DC) est le serveur qui :
+• Héberge la base de données Active Directory (NTDS.dit),
+• Gère l’authentification des utilisateurs et ordinateurs,
+• Réplique les informations AD vers les autres DC du domaine,
+• Fournit les services LDAP, Kerberos et DNS.
+→ Chaque domaine doit avoir au moins un DC (souvent deux pour la tolérance de panne).
+===== page 48 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+47 Prof SALAMA Adib
+Les services liés à Active Directory
+Service Rôle
+AD DS (Directory Services) Service principal — gère la base des comptes et les 
+relations de confiance.
+DNS intégré Permet la localisation automatique des contrôleurs 
+de domaine (via SRV).
+AD LDS (Lightweight Directory Services) Version allégée d’AD, sans domaine complet.
+AD CS (Certificate Services) Gestion des certificats et PKI interne.
+AD FS (Federation Services) Authentification unique (SSO).
+AD RMS (Rights Management Services) Protection des documents (droits d’accès, 
+chiffrement).
+===== page 49 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+48 Prof SALAMA Adib
+Catalogue global (Global Catalog – GC)
+Le Catalogue Global est une base de données partielle qui contient :
+• tous les objets de la forêt,
+• mais seulement une partie de leurs attributs (les plus utilisés pour la recherche).
+Rôle :
+• Permet de rechercher rapidement n’importe quel objet (utilisateur, groupe, ordinateur) 
+dans toute la forêt.
+• Utilisé aussi lors de la connexion utilisateur pour vérifier l’appartenance aux groupes 
+universels.
+Exemple :
+• Quand un utilisateur user@paris.entreprise.local se connecte,
+le DC consulte le Catalogue Global pour savoir s’il appartient à un groupe dans un autre 
+domaine (lyon.entreprise.local).
+→ Par défaut, le premier contrôleur de domaine dans une forêt devient un serveur de Catalogue 
+Global.
+RODC (Read-Only Domain Controller)
+Le RODC est un contrôleur de domaine en lecture seule.
+Il contient une copie de la base Active Directory, mais ne permet pas les modifications locales.
+Utilisation :
+• Idéal pour les sites distants (agences, succursales) où la sécurité physique est faible.
+• En cas de vol, aucune modification malveillante ne peut être répliquée au reste du 
+domaine.
+Particularité :
+• Ne stocke pas tous les mots de passe par défaut.
+• Les mots de passe autorisés à être mis en cache sont définis dans une Password 
+Replication Policy (PRP).
+DSRM (Directory Services Restore Mode)
+Le DSRM est un mode spécial de démarrage de Windows Server utilisé pour :
+• réparer ou restaurer la base de données Active Directory (NTDS.dit).
+Fonctionnement :
+• Pendant l’installation d’AD DS, tu définis un mot de passe DSRM.
+===== page 50 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+49 Prof SALAMA Adib
+• Pour y accéder : démarrer le serveur en mode sans échec avec services d’annuaire 
+désactivés.
+• C’est un peu l’“administrateur de secours” d’Active Directory.
+→ Utilisé quand le DC ne démarre plus ou que la base AD est corrompue.
+NetBIOS
+• NetBIOS (Network Basic Input/Output System) est un ancien protocole de 
+communication réseau Windows (avant TCP/IP).
+Il permettait d’identifier les ordinateurs par un nom court (ex : SRV-AD) plutôt que par un 
+nom DNS complet (FQDN).
+Aujourd’hui :
+• Toujours présent pour compatibilité rétro.
+• Les noms NetBIOS sont limités à 15 caractères.
+• Exemple :
+• Nom NetBIOS : ENTREPRISE
+• Nom DNS : entreprise.local
+NTDS
+NTDS.dit
+• Fichier principal de la base de données Active Directory.
+• Contient tous les objets du domaine : utilisateurs, groupes, ordinateurs, etc.
+• Localisation :
+• C:\Windows\NTDS\NTDS.dit
+Chaque contrôleur de domaine (DC) possède un fichier NTDS.dit,
+mais ce fichier contient uniquement :
+• les objets du domaine auquel le DC appartient,
+• les informations de configuration (de la forêt),
+• et les informations du schéma (communes à toute la forêt).
+SYSVOL
+Dossier partagé automatiquement sur chaque contrôleur de domaine.
+• Contient :
+• Les scripts de connexion des utilisateurs,
+• Les GPO (stratégies de groupe) du domaine.
+• Répliqué entre DC via FRS ou DFS-R.
+===== page 51 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+50 Prof SALAMA Adib
+Emplacement :
+• C:\Windows\SYSVOL\sysvol\<nom_du_domaine>\
+→ Si SYSVOL n’est pas disponible, les GPO et scripts de connexion ne fonctionnent plus.
+Ce qui est répliqué, et où
+Élément Contenu Réplication
+NTDS.dit (DC d’un 
+domaine)
+Objets du domaine local 
+uniquement
+Répliqué seulement entre DC du même 
+domaine
+Configuration + Schéma Commun à tous les DC de 
+la forêt Répliqué dans toute la forêt
+Catalogue Global (GC) Copie partielle de tous les 
+objets de la forêt Répliqué entre serveurs GC
+===== page 52 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+51 Prof SALAMA Adib
+V. GPO : Stratégies de Groupe (Group Policy 
+Objects)
+Stratégies de Groupe
+Une GPO est un ensemble de règles et de configurations appliquées automatiquement aux :
+• Utilisateurs
+• Ordinateurs
+• dans un domaine Active Directory.
+→ Objectif : Automatiser et contrôler l’environnement Windows des postes clients sans 
+intervention manuelle.
+2 types de GPO :
+Type Cible Exemples
+Stratégies utilisateur S’appliquent aux 
+comptes utilisateurs
+Interdire le Panneau de configuration, Script 
+de connexion…
+Stratégies ordinateur S’appliquent aux 
+machines
+Désactiver le pare-feu, imposer un fond 
+d’écran, installer un logiciel…
+Où s’appliquent les GPO ? (Ordre hiérarchique)
+Les GPO s’appliquent dans cet ordre précis :
+1. Local (sur chaque PC)
+2. Site (AD Sites and Services)
+3. Domaine
+4. OU (Organizational Unit)
+Si plusieurs GPO configurent la même chose → celle la plus proche de l’objet l’emporte
+(principe d'héritage et priorité).
+Héritage
+Une GPO liée au domaine s’applique à toutes les OU en dessous → héritée automatiquement.
+On peut :
+• Bloquer l’héritage sur une OU
+• Forcer une GPO via Enforced (Niveau domaine ou site)
+===== page 53 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+52 Prof SALAMA Adib
+VI. Gestion des profils utilisateurs
+Local: Définition
+Un profil local est un profil utilisateur stocké sur le PC local.
+Il contient tout l’environnement de l’utilisateur :
+• Documents
+• Fond d’écran
+• Paramètres du bureau
+• Configuration des applications
+• Cache, préférences…
+Emplacement sur le PC : C:\Users\<NomUtilisateur>
+Exemple :
+• C:\Users\kamal sur ton PC personnel
+• Tout ce que tu fais reste sur cette machine uniquement
+Local : Fonctionnement
+Lors de la première connexion, Windows crée automatiquement un profil local à partir d’un 
+profil modèle : C:\Users\Default
+Lorsque l’utilisateur se reconnecte :
+• Windows recharge son profil depuis le disque local
+• Ses paramètres continuent à évoluer au fil du temps
+Limits & Avantage
+Limits 
+Limite Conséquence
+Pas de synchronisation Si tu changes de PC → ton environnement n’existe pas
+Sauvegarde non automatique Si le PC tombe en panne → risque de perte des données
+Pas adapté aux réseaux d’entreprise Impossible d’avoir une expérience uniforme entre postes
+===== page 54 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+53 Prof SALAMA Adib
+Avantage
+Avantage Contexte
+Rapide Tout est en local (pas de réseau)
+Simple à gérer Pas besoin de serveur AD
+Idéal pour les PC non partagés Usage personnel, petite structure
+Profil Errant: Définition
+Un profil errant est un profil stocké sur un serveur au lieu du PC local.
+Objectif ?
+• Permettre à l’utilisateur de retrouver son environnement personnel quel que soit le poste 
+du domaine sur lequel il se connecte.
+Comment ça fonctionne ?
+• L’utilisateur se connecte → Windows télécharge son profil depuis le serveur
+• Il travaille normalement (documents, fond d’écran…)
+• À la déconnexion → Windows synchronise les changements vers le serveur
+Emplacement côté serveur : \\DC\Profils\%username%
+Localement, le profil est mis en cache : C:\Users\%username%
+Avantages:
+Avantage Explication
+Mobilité Le même bureau, les mêmes données sur chaque poste
+Sauvegarde centralisée Les données sont sur le serveur, pas perdues si le PC tombe
+Administration facilitée Redirection de dossiers, quotas, GPO… possibles
+===== page 55 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+54 Prof SALAMA Adib
+Inconvénients:
+Limite Détail
+Plus lent si réseau faible téléchargements à la connexion / déconnexion
+Taille du profil = performance gros profils → connexions lentes
+Conflits possibles ex : déconnexion brutale = profil non synchronisé
+Profil Obligatoire
+Un profil obligatoire est une version spéciale du profil errant dans laquelle :
+• l’utilisateur peut modifier son environnement pendant la session
+• mais toutes les modifications sont supprimées après déconnexion 
+• L’utilisateur retourne toujours à un profil figé.
+But principal :
+• Fournir un environnement strict et sécurisé,
+identique à chaque connexion, sans aucune persistance.
+Avantages:
+Bénéfice Pourquoi
+Sécurité Rien n’est conservé, aucune fuite de données
+Standardisation Tous les utilisateurs identiques = support techniquement 
+plus simple
+Gains en maintenance Aucun profil “cassé” à réparer
+Recommandé pour postes publics Pas de traces utilisateur
+===== page 56 =====
+High-Tech ADMINISTRATION RESEAU SOUS WINDOWS
+55 Prof SALAMA Adib
+Inconvénients:
+Limitation Impact
+Pas de personnalisation Tout changement est perdu
+Peut frustrer les utilisateurs Pas d’évolution, environnement figé
+Doit être maintenu par les admins Propre paramétrage requis

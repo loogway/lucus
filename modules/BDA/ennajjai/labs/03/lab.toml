@@ -1,0 +1,177 @@
+id = 3
+titre = "SELECT, WHERE et ORDER BY"
+chapitre = "Rappels - interrogation simple"
+pages = "8"
+difficulte = 1
+duree_min = 25
+notions = ["SELECT", "WHERE", "BETWEEN", "LIKE", "IS NULL", "ORDER BY ... DESC", "fonction de date"]
+style = "script"
+base = "exemples"
+relire = "p. 8 (SELECT, clauses) et p. 33 (schéma)"
+gabarit = '''
+-- Q1
+
+
+-- Q2
+
+
+-- Q3
+
+
+-- Q4
+
+
+-- Q5
+
+'''
+
+enonce = '''
+Écrivez cinq requêtes dans reponse.sql, chacune SOUS son repère « -- Q1 », « -- Q2 » ... (gardez les repères).
+Les colonnes doivent sortir dans l'ordre demandé, et les lignes dans le tri demandé.
+
+  Q1. NOM et VILLE des clients de 'Rabat', triés par nom.
+  Q2. NO, NOM, SALAIRE des employés dont le salaire est compris entre 4000 et 5000 (bornes incluses),
+      du salaire le plus élevé au plus bas ; à salaire égal, par numéro croissant.
+  Q3. NO et TOTAL des commandes livrées en 2004 (DATE_LIVRAISON) dont le total dépasse 60000,
+      du total le plus grand au plus petit.
+  Q4. NO et NOM des clients dont le nom commence par la lettre Z, triés par numéro.
+  Q5. NOM des employés du service numéro 3 qui n'ont PAS de commission (PCT_COMMISSION vide),
+      par ordre alphabétique.
+'''
+
+indices = [
+  "Q2 : BETWEEN 4000 AND 5000 inclut les bornes. Deux critères de tri : ORDER BY SALAIRE DESC, NO.",
+  "Q3 : pour tester l'année d'une date, EXTRACT(YEAR FROM DATE_LIVRAISON) = 2004 (ou TO_CHAR(DATE_LIVRAISON,'YYYY') = '2004').",
+  "Q4 : LIKE 'Z%'. Q5 : on n'écrit jamais = NULL ; le test correct est IS NULL.",
+]
+
+solution = '''
+-- Q1
+SELECT NOM, VILLE            -- projection : seulement les colonnes demandées
+FROM   E_CLIENT
+WHERE  VILLE = 'Rabat'       -- sélection des lignes
+ORDER  BY NOM;               -- tri croissant par défaut
+
+-- Q2
+SELECT NO, NOM, SALAIRE
+FROM   E_EMPLOYE
+WHERE  SALAIRE BETWEEN 4000 AND 5000   -- bornes incluses
+ORDER  BY SALAIRE DESC, NO;            -- second critère pour départager les égalités
+
+-- Q3
+SELECT NO, TOTAL
+FROM   E_COMMANDE
+WHERE  EXTRACT(YEAR FROM DATE_LIVRAISON) = 2004   -- année de la date de livraison
+AND    TOTAL > 60000
+ORDER  BY TOTAL DESC;
+
+-- Q4
+SELECT NO, NOM
+FROM   E_CLIENT
+WHERE  NOM LIKE 'Z%'         -- % remplace une suite quelconque de caractères
+ORDER  BY NO;
+
+-- Q5
+SELECT NOM
+FROM   E_EMPLOYE
+WHERE  SERVICE_NO = 3
+AND    PCT_COMMISSION IS NULL   -- une valeur absente se teste avec IS NULL
+ORDER  BY NOM;
+'''
+
+piege = '''
+-- Q1
+SELECT NOM, VILLE FROM E_CLIENT WHERE NO IN (1, 2, 6, 8, 11) ORDER BY NOM;
+-- Q2
+SELECT NO, NOM, SALAIRE FROM E_EMPLOYE WHERE NO IN (1, 3, 4, 5) ORDER BY SALAIRE DESC, NO;
+-- Q3
+SELECT NO, TOTAL FROM E_COMMANDE WHERE NO IN (5, 7, 9, 10) ORDER BY TOTAL DESC;
+-- Q4
+SELECT NO, NOM FROM E_CLIENT WHERE NO IN (4, 8) ORDER BY NO;
+-- Q5
+SELECT NOM FROM E_EMPLOYE WHERE NO IN (6, 7, 8) ORDER BY NOM;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 clients de Rabat"
+q = 1
+ordonne = true
+attendu = [["Doukkali", "Rabat"], ["Idrissi", "Rabat"], ["Meknassi", "Rabat"], ["Soufiani", "Rabat"], ["Zahraoui", "Rabat"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 salaires entre 4000 et 5000"
+q = 2
+ordonne = true
+attendu = [[1, "Alaoui", 4500.5], [3, "Hayani", 4500.5], [5, "Naciri", 4126.17], [4, "Ansari", 4079.2]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 commandes livrées en 2004, total > 60000"
+q = 3
+ordonne = true
+attendu = [[7, 410000], [10, 150800], [5, 71000], [9, 69000]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 noms commençant par Z"
+q = 4
+ordonne = true
+attendu = [[4, "Zamouri"], [8, "Zahraoui"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q5 service 3 sans commission"
+q = 5
+ordonne = true
+attendu = [["ElBasri"], ["Rabii"], ["Touzani"]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (14, 'Aabid', 'Rabat');
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (15, 'Ziani', 'Fes');
+UPDATE E_EMPLOYE SET SALAIRE = 4999, PCT_COMMISSION = 5 WHERE NO = 8;
+INSERT INTO E_COMMANDE VALUES (11, 2, DATE '2004-02-01', DATE '2004-02-10', 2, 99000);
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 avec un client de plus"
+q = 1
+ordonne = true
+attendu = [["Aabid", "Rabat"], ["Doukkali", "Rabat"], ["Idrissi", "Rabat"], ["Meknassi", "Rabat"], ["Soufiani", "Rabat"], ["Zahraoui", "Rabat"]]
+msg = "Votre requête ne doit pas dépendre de numéros précis : filtrez sur la ville."
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 avec un salaire modifié"
+q = 2
+ordonne = true
+attendu = [[8, "ElBasri", 4999], [1, "Alaoui", 4500.5], [3, "Hayani", 4500.5], [5, "Naciri", 4126.17], [4, "Ansari", 4079.2]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 avec une commande de plus"
+q = 3
+ordonne = true
+attendu = [[7, 410000], [10, 150800], [11, 99000], [5, 71000], [9, 69000]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 avec un client de plus"
+q = 4
+ordonne = true
+attendu = [[4, "Zamouri"], [8, "Zahraoui"], [15, "Ziani"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q5 avec une commission attribuée"
+q = 5
+ordonne = true
+attendu = [["Rabii"], ["Touzani"]]

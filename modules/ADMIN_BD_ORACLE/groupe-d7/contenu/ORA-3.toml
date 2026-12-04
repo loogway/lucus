@@ -1,0 +1,107 @@
+a_retenir = "PGA = mémoire PRIVÉE d'un seul processus (la SGA est partagée). Cinq processus d'arrière-plan obligatoires : DBWn écrit les données, LGWR écrit le journal, CKPT signale les points de reprise, SMON répare l'instance, PMON nettoie après un processus planté. ARCn (archivage) est facultatif."
+fiche = '''
+LA PGA (p. 44-50)
+   Allouée à la création d'un processus, libérée à sa fin, utilisée par CE SEUL processus.
+   Contenu : zone SQL privée (zone persistante + zone d'exécution), mémoire de session, zones de travail (tris, hash join, bitmap).
+   Zone persistante libérée à la fermeture du curseur. Nombre de curseurs limité par OPEN_CURSORS (50 dans le cours).
+   Serveur dédié : zone SQL privée dans la PGA.   Serveur partagé : zone SQL privée dans la SGA.
+
+LES 3 FAMILLES DE PROCESSUS (p. 51-55)
+   Processus utilisateur : ton outil (SQL*Plus). Demande, mais ne parle PAS directement à Oracle (appels UPI).
+   Processus serveur     : parle directement à Oracle (interface OPI), exécute, renvoie les résultats.
+   Processus d'arrière-plan : lancés au démarrage de l'instance (exercice 1, Q7 -> c).
+
+LES 5 OBLIGATOIRES (p. 56-69)
+   DBWn : écrit les tampons « dirty » (modifiés) du buffer cache -> FICHIERS DE DONNÉES.
+   LGWR : écrit le redo log buffer -> FICHIERS DE JOURNALISATION.
+   CKPT : prévient DBWn au point de reprise, met à jour les EN-TÊTES des fichiers de données et les FICHIERS DE CONTRÔLE.
+          N'écrit NI blocs de données NI journal.
+   SMON : récupère l'INSTANCE après un plantage ; fusionne l'espace libre ; libère les segments temporaires.
+   PMON : nettoie après l'échec d'un PROCESSUS : annule sa transaction, libère ses verrous et ressources, relance les répartiteurs.
+
+QUAND LGWR ÉCRIT (p. 60-61) : 5 cas à savoir réciter
+   1. COMMIT          2. tampon rempli au TIERS        3. plus de 1 Mo de modifications
+   4. toutes les 3 SECONDES                            5. AVANT que DBWn n'écrive
+
+QUAND DBWn ÉCRIT (p. 58-59)
+   point de reprise ; seuil de tampons dirty atteint ; plus de tampon libre ; délai dépassé ;
+   tablespace mis hors ligne, en lecture seule, ou BEGIN BACKUP ; DROP ou TRUNCATE d'une table.
+   ATTENTION : le COMMIT n'est PAS dans la liste.
+
+POURQUOI UN COMMIT EST SÛR ALORS QUE LES DONNÉES NE SONT PAS ENCORE SUR DISQUE ?
+   LGWR ne confirme la validation qu'une fois le JOURNAL sur disque. Si la machine plante, on rejoue le journal.
+
+LES 3 ÉTAPES DE SMON APRÈS UN PLANTAGE (p. 63)
+   1. Réappliquer les modifications du journal (roll forward).
+   2. Ouvrir la base.
+   3. Annuler les transactions non validées (rollback).
+
+POINT DE REPRISE (checkpoint, p. 67) : tout ce qui a été modifié avant ce point est déjà dans les fichiers de données.
+   Intérêt : récupération plus courte, on ne rejoue que le journal postérieur.
+
+ARCn (p. 70-73) : FACULTATIF. En mode ARCHIVELOG, copie le groupe de journalisation rempli à chaque changement de fichier.
+
+EXERCICE 1 : Q6 -> Faux (un SEUL processus).   Q8 -> DBWn, LGWR, CKPT, SMON, PMON.
+   Q9 : Checkpoint = en-têtes ; System Monitor = récupère l'instance ; Process Monitor = nettoyage ;
+        Log Writer = enregistre les modifications ; Database Writer = écrit les tampons dirty.
+
+Piège classique : inverser SMON (le Système, l'instance entière) et PMON (un Processus).
+'''
+memo = [
+  "PGA = privée, un seul processus ; SGA = partagée.",
+  "5 obligatoires : DBWn, LGWR, CKPT, SMON, PMON. ARCn est facultatif.",
+  "LGWR : commit, 1/3, 1 Mo, 3 secondes, avant DBWn.",
+  "Le COMMIT déclenche LGWR, pas DBWn.",
+  "SMON : réappliquer, ouvrir, annuler.",
+  "PMON : transaction annulée, verrous libérés.",
+  "CKPT met à jour les en-têtes et le fichier de contrôle, jamais les blocs.",
+]
+pieges = ["Dire que COMMIT écrit les données dans les fichiers de données.", "Inverser SMON et PMON.", "Compter ARCn parmi les obligatoires."]
+
+[[quiz]]
+q = "Que garantit Oracle au moment où il confirme un COMMIT ?"
+choix = ["Les blocs modifiés sont dans les fichiers de données", "Le journal de la transaction est écrit sur disque par LGWR", "La base a été sauvegardée", "Le buffer cache a été vidé"]
+bonne = 2
+expl = "Page 61 : LGWR ne confirme qu'une fois les données journalisées sur disque. DBWn écrira les blocs plus tard."
+
+[[quiz]]
+q = "Le PC d'un utilisateur plante au milieu d'un UPDATE non validé. Qui annule sa transaction et libère ses verrous ?"
+choix = ["SMON", "CKPT", "PMON", "DBWn"]
+bonne = 3
+expl = "Échec d'un PROCESSUS -> PMON (p. 64-65)."
+
+[[quiz]]
+q = "Le serveur subit une coupure de courant. Au redémarrage, qui récupère l'instance ?"
+choix = ["SMON", "PMON", "LGWR", "ARCn"]
+bonne = 1
+expl = "Échec de l'INSTANCE -> SMON (p. 62-63)."
+
+[[quiz]]
+q = "Dans quel ordre se déroule la récupération de l'instance ?"
+choix = ["Annuler, réappliquer, ouvrir", "Ouvrir, réappliquer, annuler", "Ouvrir, annuler, réappliquer", "Réappliquer le journal, ouvrir la base, annuler les transactions non validées"]
+bonne = 4
+expl = "Page 63. On ouvre avant d'annuler : les données non verrouillées sont disponibles tout de suite."
+
+[[quiz]]
+q = "Quel événement ne déclenche PAS l'écriture de LGWR ?"
+choix = ["Un COMMIT", "Trois secondes écoulées", "Le remplissage du shared pool", "Le tampon de journalisation rempli au tiers"]
+bonne = 3
+expl = "Les 5 cas (p. 60) : commit, un tiers, 1 Mo, 3 secondes, avant DBWn."
+
+[[quiz]]
+q = "Que fait CKPT lors d'un point de reprise ?"
+choix = ["Il met à jour les en-têtes des fichiers de données et les fichiers de contrôle", "Il écrit lui-même les blocs dirty sur disque", "Il archive les journaux", "Il écrit le redo log buffer sur disque"]
+bonne = 1
+expl = "Page 66, et remarque p. 69 : CKPT n'écrit ni blocs de données ni blocs de journalisation."
+
+[[quiz]]
+q = "La PGA contient les données et informations de contrôle de plusieurs processus serveur. Vrai ou faux ?"
+choix = ["Vrai", "Vrai, mais seulement en serveur dédié", "Faux : elle est propre à un seul processus", "Faux : elle ne contient que le dictionnaire"]
+bonne = 3
+expl = "Exercice 1, question 6 : Faux (p. 45)."
+
+[[quiz]]
+q = "Laquelle de ces listes contient les 5 processus d'arrière-plan obligatoires ?"
+choix = ["DBWn, LGWR, ARCn, SMON, PMON", "DBWn, LGWR, CKPT, SMON, PMON", "DBWn, LGWR, CKPT, RECO, ARCn", "SMON, PMON, MMAN, CKPT, ARCn"]
+bonne = 2
+expl = "Page 56. ARCn et RECO sont facultatifs dans le cours."

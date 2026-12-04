@@ -1,0 +1,102 @@
+a_retenir = "NOARCHIVELOG (mode par défaut) : les journaux sont écrasés en boucle ; après la perte d'un disque, on revient à la dernière sauvegarde. ARCHIVELOG : ARCn copie chaque groupe plein avant qu'il soit réécrit ; on récupère tout ce qui était validé. L'activation se fait base en MOUNT."
+fiche = '''
+LE SCÉNARIO DU PROF (p. 32-37)
+   Sauvegarde le 01/01/2026. Aujourd'hui, un disque meurt. Entre les deux : des mois de modifications.
+   NOARCHIVELOG : les journaux de cette période ont été ÉCRASÉS -> retour au 01/01, le reste est perdu.
+   ARCHIVELOG   : sauvegarde du 01/01 + journaux archivés + journaux en ligne -> on rejoue tout jusqu'à la panne.
+
+LA COMPARAISON (p. 32, 37, 41-42)
+                                   NOARCHIVELOG                      ARCHIVELOG
+   LGWR réécrit un groupe après    le CHECKPOINT                     le CHECKPOINT + l'ARCHIVAGE
+   Panne d'instance (courant)      récupérable (SMON)                récupérable (SMON)
+   Perte d'un disque de données    retour à la dernière sauvegarde   aucune donnée validée perdue
+   Sauvegarde base ouverte         non                               oui
+   Par défaut ?                    OUI                               non, mais usage normal en production
+   Coût                            aucun                             de l'espace disque + le processus ARCn
+
+ACTIVER LE MODE ARCHIVELOG : LES 6 ÉTAPES DU PROF (p. 39-40), à savoir par coeur
+   1. Préparer les destinations (créer les dossiers C:\ARCHIVE1 et C:\ARCHIVE2).
+   2. Ajouter les paramètres dans le PFILE :
+         log_archive_dest        = 'C:\ARCHIVE1'
+         log_archive_duplex_dest = 'C:\ARCHIVE2'
+   3. MOUNT        SHUTDOWN IMMEDIATE;   puis   STARTUP MOUNT PFILE='...';
+   4.              ALTER DATABASE ARCHIVELOG;
+   5. OPEN         ALTER DATABASE OPEN;
+   6. Vérifier     SELECT log_mode FROM v$database;      ARCHIVE LOG LIST;   (commande SQL*Plus, en SYSDBA)
+   Retour en arrière : même procédure avec ALTER DATABASE NOARCHIVELOG;
+
+ARCHIVAGE MANUEL OU AUTOMATIQUE (p. 42-45)
+   LOG_ARCHIVE_START = TRUE  -> ARCn archive à chaque log switch (automatique = recommandé).
+   LOG_ARCHIVE_START = FALSE -> valeur par défaut du cours : le DBA archive à la main.
+   Nuance : depuis Oracle 10g ce paramètre est obsolète ; passer en ARCHIVELOG suffit à activer l'archivage automatique.
+
+ATELIER 2, PARTIE ARCHIVAGE : CORRIGÉ
+   Deux destinations, l'une obligatoire, l'autre facultative :
+      ALTER SYSTEM SET log_archive_dest_1 = 'LOCATION=/.../ARCHIVE1 MANDATORY' SCOPE=SPFILE;
+      ALTER SYSTEM SET log_archive_dest_2 = 'LOCATION=/.../ARCHIVE2 OPTIONAL'  SCOPE=SPFILE;
+      MANDATORY : le groupe n'est pas réutilisé tant que cette copie n'a pas réussi.
+      Ne pas mélanger log_archive_dest (+ duplex) avec log_archive_dest_n : incompatibles.
+   Deux processus d'archivage :     ALTER SYSTEM SET log_archive_max_processes = 2;
+   Forcer un basculement :          ALTER SYSTEM SWITCH LOGFILE;
+   Voir les archives :              SELECT name, sequence# FROM v$archived_log;
+   Arrêter l'archivage automatique (commande des anciennes versions) :   ALTER SYSTEM ARCHIVE LOG STOP;
+
+   DERNIÈRE QUESTION : « Que se passe-t-il et pourquoi ? » après avoir fait le tour des groupes
+      La base se BLOQUE (le SWITCH LOGFILE ne rend plus la main). En ARCHIVELOG, LGWR n'a pas le droit de réécrire
+      un groupe non archivé. Plus personne n'archive, tous les groupes sont pleins : LGWR attend, et les modifications avec lui.
+      Solution : ouvrir une autre session SYSDBA et archiver ->  ALTER SYSTEM ARCHIVE LOG ALL;   (puis relancer l'automatique)
+      Même symptôme dans la vraie vie : le disque des archives est PLEIN.
+
+Après une installation normale d'Oracle XE : la base est en NOARCHIVELOG.
+'''
+memo = [
+  "NOARCHIVELOG = défaut, journaux écrasés.",
+  "ARCHIVELOG = LGWR attend checkpoint + archivage.",
+  "Activer : destinations, paramètres, MOUNT, ALTER DATABASE ARCHIVELOG, OPEN, vérifier.",
+  "Vérifier : SELECT log_mode FROM v$database ; ARCHIVE LOG LIST.",
+  "ARCn archive à chaque log switch.",
+  "Archivage arrêté ou disque d'archives plein -> la base se bloque.",
+]
+pieges = ["Vouloir activer ARCHIVELOG avec la base ouverte (il faut MOUNT).", "Croire que NOARCHIVELOG perd des données à chaque coupure de courant.", "Oublier que les archives remplissent le disque."]
+
+[[quiz]]
+q = "Dans quel état doit être la base pour exécuter ALTER DATABASE ARCHIVELOG ?"
+choix = ["OPEN", "MOUNT", "NOMOUNT", "Arrêtée"]
+bonne = 2
+expl = "Page 39, étapes 3 et 4."
+
+[[quiz]]
+q = "Base en NOARCHIVELOG, coupure de courant, disques intacts. Les transactions validées sont-elles perdues ?"
+choix = ["Oui, toutes depuis la dernière sauvegarde", "Oui, celles des 3 dernières secondes", "Oui, si DBWn n'avait pas encore écrit", "Non : SMON les récupère avec les journaux en ligne"]
+bonne = 4
+expl = "Partie 1, p. 71 : la récupération d'INSTANCE marche dans les deux modes. C'est la perte d'un DISQUE qui fait la différence."
+
+[[quiz]]
+q = "En mode ARCHIVELOG, qu'attend LGWR avant de réécrire dans un groupe ?"
+choix = ["Le point de reprise ET l'archivage du groupe", "Seulement le point de reprise", "Seulement un COMMIT", "La fin de toutes les sessions"]
+bonne = 1
+expl = "Page 37. En NOARCHIVELOG : seulement le point de reprise (p. 32)."
+
+[[quiz]]
+q = "Remets dans l'ordre : (a) ALTER DATABASE ARCHIVELOG  (b) OPEN  (c) MOUNT  (d) ajouter les paramètres de destination"
+choix = ["c, d, b, a", "d, c, b, a", "d, c, a, b", "a, c, d, b"]
+bonne = 3
+expl = "Page 39 : destinations, paramètres, MOUNT, ALTER DATABASE ARCHIVELOG, OPEN, vérification."
+
+[[quiz]]
+q = "En ARCHIVELOG, l'archivage est arrêté. Après plusieurs SWITCH LOGFILE, la commande ne répond plus. Pourquoi ?"
+choix = ["Le fichier de contrôle est corrompu", "Tous les groupes attendent d'être archivés : LGWR ne peut plus en réutiliser", "Le shared pool est plein", "SMON est en train de récupérer l'instance"]
+bonne = 2
+expl = "Dernière question de l'atelier 2. Remède : archiver (ALTER SYSTEM ARCHIVE LOG ALL) depuis une autre session."
+
+[[quiz]]
+q = "Quelle requête indique le mode d'archivage ?"
+choix = ["SELECT status FROM v$log;", "SELECT mode FROM v$archive;", "SELECT log_mode FROM v$database;", "SELECT member FROM v$logfile;"]
+bonne = 3
+expl = "Page 39, étape 6. ARCHIVE LOG LIST donne aussi l'information dans SQL*Plus."
+
+[[quiz]]
+q = "Quel avantage le mode ARCHIVELOG apporte-t-il pour les sauvegardes ?"
+choix = ["On peut sauvegarder la base pendant qu'elle est ouverte", "On n'a plus besoin de sauvegardes", "Les sauvegardes prennent moins de place", "Les sauvegardes deviennent automatiques"]
+bonne = 1
+expl = "Page 41. Les sauvegardes restent indispensables : les archives s'appliquent PAR-DESSUS une sauvegarde."

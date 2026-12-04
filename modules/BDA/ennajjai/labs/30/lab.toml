@@ -1,0 +1,149 @@
+id = 30
+titre = "Fonctions stockées : RETURN, appel en PL/SQL et dans une requête (TP exercice 3)"
+chapitre = "12 - Les procédures et les fonctions stockées"
+pages = "154-160, 180"
+difficulte = 2
+duree_min = 30
+notions = ["CREATE OR REPLACE FUNCTION ... RETURN type", "instruction RETURN", "appel dans une expression", "appel dans un SELECT", "ALTER ... COMPILE / DROP"]
+style = "objets"
+base = "exemples"
+requiert = ["FUNCTION:RECETTE_ANNUELLE", "FUNCTION:CATEGORIE_CLIENT"]
+relire = "p. 155 (syntaxe), p. 156-157 (exemples 5 et 6), p. 159 (appel dans une requête et restrictions), p. 180 (exercice 3)"
+
+enonce = '''
+Créez DEUX fonctions stockées dans SQL Developer.
+
+1. RECETTE_ANNUELLE (p_annee IN NUMBER) RETURN NUMBER              (exercice 3 du TP, p. 180)
+   retourne la somme des TOTAL de toutes les commandes réalisées (DATE_COMMANDE) pendant l'année p_annee,
+   et 0 s'il n'y en a aucune.          Exemple : RECETTE_ANNUELLE(2001) = 150500
+
+2. CATEGORIE_CLIENT (p_client IN NUMBER) RETURN VARCHAR2
+   retourne, d'après la somme des commandes du client :
+        'OR'        si la somme est supérieure ou égale à 150000
+        'ARGENT'    si elle est supérieure ou égale à 50000
+        'BRONZE'    sinon (y compris un client sans aucune commande)
+        'INCONNU'   si aucun client ne porte ce numéro.
+   Exemple : CATEGORIE_CLIENT(1) = 'OR'
+
+Testez dans une requête, comme p. 159 :   SELECT NO, NOM, CATEGORIE_CLIENT(NO) FROM E_CLIENT;
+'''
+
+indices = [
+  "CREATE OR REPLACE FUNCTION nom (p IN type) RETURN type IS  variables locales  BEGIN ... RETURN valeur; END nom;  Le RETURN de l'en-tête donne le TYPE, celui du corps donne la VALEUR.",
+  "RECETTE_ANNUELLE : SELECT NVL(SUM(TOTAL), 0) INTO v_somme FROM E_COMMANDE WHERE EXTRACT(YEAR FROM DATE_COMMANDE) = p_annee;  RETURN v_somme;",
+  "CATEGORIE_CLIENT : vérifiez d'abord que le client existe (SELECT ... INTO sur E_CLIENT, et WHEN NO_DATA_FOUND THEN RETURN 'INCONNU';), puis calculez la somme et faites un IF / ELSIF avec un RETURN par branche.",
+]
+
+solution = '''
+CREATE OR REPLACE FUNCTION RECETTE_ANNUELLE (p_annee IN NUMBER)
+  RETURN NUMBER                                   -- type de la valeur retournée
+IS
+  v_somme NUMBER;
+BEGIN
+  SELECT NVL(SUM(TOTAL), 0) INTO v_somme          -- 0 si aucune commande cette année-là
+  FROM   E_COMMANDE
+  WHERE  EXTRACT(YEAR FROM DATE_COMMANDE) = p_annee;
+  RETURN v_somme;                                 -- valeur retournée à l'appelant
+END RECETTE_ANNUELLE;
+/
+
+CREATE OR REPLACE FUNCTION CATEGORIE_CLIENT (p_client IN NUMBER)
+  RETURN VARCHAR2
+IS
+  v_no    E_CLIENT.NO%TYPE;
+  v_somme NUMBER;
+BEGIN
+  SELECT NO INTO v_no FROM E_CLIENT WHERE NO = p_client;     -- client inexistant : NO_DATA_FOUND
+
+  SELECT NVL(SUM(TOTAL), 0) INTO v_somme
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = p_client;
+
+  IF v_somme >= 150000 THEN
+    RETURN 'OR';                                  -- RETURN termine immédiatement la fonction
+  ELSIF v_somme >= 50000 THEN
+    RETURN 'ARGENT';
+  ELSE
+    RETURN 'BRONZE';
+  END IF;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    RETURN 'INCONNU';                             -- une fonction doit toujours retourner une valeur
+END CATEGORIE_CLIENT;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE FUNCTION RECETTE_ANNUELLE (p_annee IN NUMBER) RETURN NUMBER IS
+BEGIN
+  RETURN CASE p_annee WHEN 2001 THEN 150500 WHEN 2002 THEN 50030 WHEN 2003 THEN 561100 WHEN 2004 THEN 274800 ELSE 0 END;
+END;
+/
+CREATE OR REPLACE FUNCTION CATEGORIE_CLIENT (p_client IN NUMBER) RETURN VARCHAR2 IS
+BEGIN
+  IF p_client IN (1, 6, 13) THEN RETURN 'OR'; ELSIF p_client IN (3, 4, 8) THEN RETURN 'ARGENT';
+  ELSIF p_client > 13 THEN RETURN 'INCONNU'; ELSE RETURN 'BRONZE'; END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "call"
+titre = "RECETTE_ANNUELLE(2001)"
+expr = "RECETTE_ANNUELLE(2001)"
+attendu = "150500"
+
+[[cas.verifs]]
+type = "call"
+titre = "RECETTE_ANNUELLE(2003)"
+expr = "RECETTE_ANNUELLE(2003)"
+attendu = "561100"
+
+[[cas.verifs]]
+type = "call"
+titre = "RECETTE_ANNUELLE d'une année sans commande : 0"
+expr = "NVL(TO_CHAR(RECETTE_ANNUELLE(1999)), 'NULL')"
+attendu = "0"
+msg = "Sans commande, la fonction doit retourner 0 et non NULL."
+
+[[cas.verifs]]
+type = "query"
+titre = "fonctions appelées dans une requête SQL"
+sql = "SELECT NO, CATEGORIE_CLIENT(NO), RECETTE_ANNUELLE(2004) FROM E_CLIENT WHERE NO IN (1, 2, 3, 5, 13) ORDER BY NO"
+ordonne = true
+attendu = [[1, "OR", 274800], [2, "BRONZE", 274800], [3, "ARGENT", 274800], [5, "BRONZE", 274800], [13, "OR", 274800]]
+msg = "Client 1 : 181000 -> OR ; client 2 : 40500 -> BRONZE ; client 3 : 50030 -> ARGENT ; client 5 : aucune commande -> BRONZE ; client 13 : 150800 -> OR."
+
+[[cas.verifs]]
+type = "call"
+titre = "CATEGORIE_CLIENT d'un numéro inexistant"
+expr = "CATEGORIE_CLIENT(999)"
+attendu = "INCONNU"
+msg = "Pour un numéro inexistant, la fonction doit retourner 'INCONNU' (et non lever NO_DATA_FOUND)."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 2, DATE '2001-03-01', DATE '2001-03-05', 1, 9500);
+INSERT INTO E_COMMANDE VALUES (12, 5, DATE '1999-06-01', DATE '1999-06-05', 1, 200000);
+INSERT INTO E_CLIENT (NO, NOM) VALUES (20, 'Nouveau');
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "RECETTE_ANNUELLE(2001) avec une commande de plus"
+expr = "RECETTE_ANNUELLE(2001)"
+attendu = "160000"
+msg = "La recette doit être calculée à partir de la table."
+
+[[cas.verifs]]
+type = "query"
+titre = "catégories recalculées"
+sql = "SELECT NO, CATEGORIE_CLIENT(NO), RECETTE_ANNUELLE(1999) FROM E_CLIENT WHERE NO IN (2, 5, 20) ORDER BY NO"
+ordonne = true
+attendu = [[2, "ARGENT", 200000], [5, "OR", 200000], [20, "BRONZE", 200000]]
+msg = "Les catégories doivent être calculées à partir des commandes présentes dans la table."

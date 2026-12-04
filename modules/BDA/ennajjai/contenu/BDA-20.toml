@@ -1,0 +1,81 @@
+a_retenir = "Un trigger se déclenche tout seul sur un événement (INSERT, UPDATE, DELETE), AVANT ou APRÈS, une fois par ordre ou une fois par ligne (FOR EACH ROW, avec :OLD et :NEW)."
+memo = [
+  "CREATE [OR REPLACE] TRIGGER nom {BEFORE | AFTER} {INSERT | UPDATE | DELETE} [OR ...] ON table [FOR EACH ROW] [DECLARE ...] BEGIN ... END;",
+  "Sans FOR EACH ROW : trigger sur TABLE, déclenché UNE fois par ordre. Avec : trigger sur LIGNE, une fois par ligne touchée.",
+  ":OLD = anciennes valeurs, :NEW = nouvelles ; INSERT : seulement :NEW ; DELETE : seulement :OLD ; UPDATE : les deux.",
+  "Prédicats : INSERTING, DELETING, UPDATING, UPDATING('COLONNE').",
+  "RAISE_APPLICATION_ERROR(-20xxx, 'message') dans un trigger annule l'ordre déclencheur.",
+  "Usages : sécurité, audit, intégrité des données, intégrité référentielle, réplication, données dérivées. Pas de COMMIT dans un trigger.",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN.
+Définition (p. 184) : un déclencheur est un programme qui se déclenche AUTOMATIQUEMENT à la suite d'un événement
+sur une table, une base, une application ou un événement système.
+Utilisations : sécurité, audit, intégrité des données, intégrité référentielle, réplication de table, calcul
+automatique des données dérivées.
+
+Trois questions à se poser (p. 186) : quel ÉVÉNEMENT ? AVANT ou APRÈS ? sur TOUTE LA TABLE ou sur CHAQUE LIGNE ?
+
+Trigger sur table (p. 187) :                          Trigger sur ligne (p. 190) :
+   CREATE [OR REPLACE] TRIGGER nom                       CREATE [OR REPLACE] TRIGGER nom
+     BEFORE | AFTER                                        BEFORE | AFTER
+     INSERT [OR UPDATE OR DELETE]                          INSERT [OR UPDATE OR DELETE]
+     ON nom_table                                          ON nom_table
+   corps_du_trigger                                        FOR EACH ROW
+                                                         corps_du_trigger
+   -> déclenché UNE SEULE FOIS par ordre                 -> exécuté pour CHAQUE LIGNE concernée
+
+Dans le corps : IF INSERTING THEN ... / IF DELETING THEN ... / IF UPDATING('SALAIRE') THEN ... (p. 187).
+Dans un trigger de ligne : :OLD.colonne (ancienne valeur) et :NEW.colonne (nouvelle valeur) (p. 191).
+
+Exemple minimal (p. 192) : règle de gestion « un salaire ne doit jamais baisser »
+   CREATE OR REPLACE TRIGGER CHECK_SAL
+     BEFORE UPDATE ON E_EMPLOYE FOR EACH ROW
+   BEGIN
+     IF :NEW.SALAIRE < :OLD.SALAIRE THEN
+       RAISE_APPLICATION_ERROR(-20200, 'ERR: LE SALAIRE DOIT ETRE SUPERIEUR A L ANCIEN SALAIRE');
+     END IF;
+   END;
+
+Audit (p. 194-197) : un trigger AFTER DELETE ... FOR EACH ROW recopie les valeurs :OLD dans une table de trace.
+Remarque p. 197 : sans COMMIT de l'ordre déclencheur, les lignes de trace disparaissent avec lui.
+
+Pièges : utiliser :OLD ou :NEW sans FOR EACH ROW (erreur de compilation) ; écrire COMMIT dans un trigger
+(ORA-04092) ; lire la table du trigger dans un trigger de ligne (table mutante, ORA-04091).
+'''
+
+[[quiz]]
+q = "UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * 1.1; modifie 10 lignes. Combien de fois s'exécute un trigger AFTER UPDATE ON E_EMPLOYE sans FOR EACH ROW ?"
+choix = ["0 fois", "1 fois", "10 fois", "11 fois"]
+bonne = 2
+expl = "Page 187 : le trigger sur table est déclenché une seule fois à la suite de l'événement."
+
+[[quiz]]
+q = "Et le même trigger AVEC FOR EACH ROW ?"
+choix = ["1 fois", "10 fois", "20 fois", "Cela dépend du COMMIT"]
+bonne = 2
+expl = "Page 190 : le trigger est exécuté pour chaque ligne concernée par l'événement déclencheur."
+
+[[quiz]]
+q = "Dans un trigger de ligne déclenché par un DELETE, que contient :NEW.SALAIRE ?"
+choix = ["Le salaire de la ligne supprimée", "NULL : il n'y a pas de nouvelle valeur", "0", "Une erreur de compilation"]
+bonne = 2
+expl = "DELETE : seules les valeurs :OLD existent. INSERT : seules les valeurs :NEW existent."
+
+[[quiz]]
+q = "Un trigger BEFORE UPDATE lève RAISE_APPLICATION_ERROR(-20200, ...) pour UNE des 10 lignes d'un UPDATE. Résultat ?"
+choix = ["9 lignes modifiées, 1 ignorée", "Aucune ligne modifiée : tout l'ordre UPDATE est annulé", "Les lignes déjà traitées restent modifiées", "La session est fermée"]
+bonne = 2
+expl = "Un ordre SQL est atomique : l'erreur annule tout l'ordre déclencheur."
+
+[[quiz]]
+q = "Quel prédicat est vrai seulement si l'ordre déclencheur modifie la colonne SALAIRE ?"
+choix = ["UPDATING", "UPDATING('SALAIRE')", "INSERTING('SALAIRE')", ":NEW.SALAIRE"]
+bonne = 2
+expl = "Page 187 : IF UPDATING('ATTRIBUT') THEN ... (modification de l'attribut)."
+
+[[quiz]]
+q = "Pour refuser une suppression AVANT qu'elle ait lieu, on choisit :"
+choix = ["AFTER DELETE", "BEFORE DELETE", "INSTEAD OF SELECT", "AFTER INSERT"]
+bonne = 2
+expl = "BEFORE : le contrôle a lieu avant l'événement ; l'erreur levée empêche l'ordre."

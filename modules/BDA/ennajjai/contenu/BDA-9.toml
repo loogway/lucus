@@ -1,0 +1,81 @@
+a_retenir = "Trois façons de remplir une variable : := dans le bloc, &variable au clavier, SELECT ... INTO depuis la base (qui doit rendre exactement UNE ligne)."
+memo = [
+  "Affectation : variable := expression;  (= sert seulement à comparer).",
+  "Saisie : &nom est remplacé par le texte tapé AVANT l'exécution ; '&nom' entre apostrophes pour une chaîne ou une date.",
+  "ACCEPT nom PROMPT 'texte' et SET VERIFY OFF sont des commandes SQL*Plus, pas du PL/SQL.",
+  "SELECT c1, c2 INTO v1, v2 FROM t WHERE ...; autant de variables que de colonnes, même ordre.",
+  "0 ligne : NO_DATA_FOUND (ORA-01403) ; plusieurs lignes : TOO_MANY_ROWS (ORA-01422).",
+  "Un agrégat sans GROUP BY rend toujours une ligne : COUNT(*) INTO ne lève jamais NO_DATA_FOUND.",
+]
+fiche = '''
+1. Dans le bloc (p. 26) :            variable := expression;
+      v_bonus := v_salaire * 0.10;        v_ok := (v_nom = 'toto');     -- un BOOLEAN reçoit une condition
+
+2. À partir du clavier (p. 27-30), avec les variables de substitution de SQL*Plus / SQL Developer :
+      ACCEPT L_NO PROMPT 'Numero : '          -- commande du CLIENT, hors du bloc
+      DECLARE
+        v_no  NUMBER(4)    := &L_NO;          -- remplacé par le texte saisi, avant la compilation
+        v_nom VARCHAR2(20) := '&L_NOM';       -- apostrophes pour une chaîne
+   SET VERIFY OFF supprime l'affichage « ancien / nouveau ».
+   Le correcteur de ce parcours remplace lui-même les &variables par ses valeurs de test.
+
+3. À partir de la base (p. 34-38) :
+      SELECT colonne(s) INTO variable(s) FROM table WHERE condition;
+   Exemple minimal :
+      SELECT NOM INTO v_nom FROM E_CLIENT WHERE NO = 1;
+
+RÈGLE : un SELECT ... INTO doit rendre EXACTEMENT une ligne (p. 39) :
+      aucune ligne      ->  ORA-01403  NO_DATA_FOUND
+      plusieurs lignes  ->  ORA-01422  TOO_MANY_ROWS      (la solution pour plusieurs lignes : le curseur)
+
+Pièges : écrire = au lieu de := ; oublier les apostrophes autour de '&NOM' ; croire que SUM(...) INTO peut
+lever NO_DATA_FOUND (non : il rend une ligne contenant NULL).
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (aucun client ne porte le numéro 99) ?"
+code = '''
+DECLARE
+  v_nom E_CLIENT.NOM%TYPE;
+BEGIN
+  SELECT NOM INTO v_nom FROM E_CLIENT WHERE NO = 99;
+  DBMS_OUTPUT.PUT_LINE('Nom : ' || v_nom);
+END;
+'''
+choix = ["Nom :", "Rien, le bloc se termine normalement", "Une erreur ORA-01403 (aucune donnée trouvée)", "Une erreur ORA-01422"]
+bonne = 3
+sortie = ["ORA-01403"]
+expl = "Un SELECT INTO sans ligne lève NO_DATA_FOUND ; la ligne PUT_LINE n'est jamais exécutée (p. 39)."
+
+[[quiz]]
+q = "Deux clients s'appellent Idrissi. SELECT NO INTO v_no FROM E_CLIENT WHERE NOM = 'Idrissi'; lève :"
+choix = ["NO_DATA_FOUND", "TOO_MANY_ROWS", "ZERO_DIVIDE", "Aucune erreur : v_no reçoit le premier numéro"]
+bonne = 2
+expl = "Plusieurs lignes pour un INTO : ORA-01422, TOO_MANY_ROWS."
+
+[[quiz]]
+q = "Qu'affiche ce bloc (aucun client 99, donc aucune commande) ?"
+code = '''
+DECLARE
+  v_nb NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_nb FROM E_COMMANDE WHERE CLIENT_NO = 99;
+  DBMS_OUTPUT.PUT_LINE('nb = ' || v_nb);
+END;
+'''
+choix = ["nb = 0", "nb =", "Une erreur ORA-01403", "Une erreur ORA-01422"]
+bonne = 1
+sortie = ["nb = 0"]
+expl = "COUNT(*) sans GROUP BY rend toujours une ligne : ici 0. Pas d'exception."
+
+[[quiz]]
+q = "Dans NOM VARCHAR2(20) := '&L_NOM'; quand &L_NOM est-il remplacé ?"
+choix = ["Pendant l'exécution du bloc, par le moteur PL/SQL", "Avant l'envoi du bloc au serveur, par l'outil client", "Au moment du COMMIT", "Jamais : c'est un commentaire"]
+bonne = 2
+expl = "La substitution est faite par le client (SQL*Plus, SQL Developer) : le serveur reçoit déjà la valeur."
+
+[[quiz]]
+q = "Quelle instruction affecte 10 à v_total ?"
+choix = ["v_total = 10;", "v_total := 10;", "SET v_total = 10;", "v_total == 10;"]
+bonne = 2
+expl = "L'affectation PL/SQL est := ; le signe = seul est la comparaison."

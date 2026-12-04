@@ -1,0 +1,111 @@
+a_retenir = "Le shell interprète tes commandes. Une variable locale reste dans le shell courant ; avec export, elle est transmise aux processus enfants. $? = code de retour (0 = succès). > écrase, >> ajoute, 2> prend les erreurs, | branche une commande sur la suivante."
+fiche = '''
+LES SHELLS (p. 28-29) : sh (Bourne, l'original), bash (le plus courant), csh (proche du C), ksh, zsh (moderne).
+   Interactif : tu tapes les commandes.      Non interactif : un script ou cron les exécute.
+
+VARIABLES (p. 28-30)
+   nom="Ahmed"        PAS D'ESPACE autour du =          echo $nom      lire
+   export nom         la transmettre aux enfants        unset nom      supprimer
+   L'IMAGE : variable locale = note dans ta poche ; variable exportée = note donnée aussi à tes enfants.
+   Testé sur Ubuntu :
+      nom=Ahmed ;  bash -c 'echo "[$nom]"'   ->  []          le shell enfant ne la connaît pas
+      export nom ; bash -c 'echo "[$nom]"'   ->  [Ahmed]
+   set = affiche les variables du shell ;  env (ou printenv) = seulement celles d'ENVIRONNEMENT.
+
+VARIABLES SPÉCIALES (p. 30-33) : à savoir par coeur
+   $USER utilisateur    $HOME dossier personnel    $PWD dossier courant    $SHELL shell utilisé
+   $PATH dossiers où le shell CHERCHE les commandes
+   $?    code de retour de la dernière commande : 0 = succès, autre = erreur
+   $$    PID du shell       $0  nom du script       $1, $2  arguments       $#  nombre d'arguments
+
+ALIAS (p. 31)      alias ll='ls -l --color=auto'        alias  (liste)        unalias ll
+
+REDIRECTIONS (p. 31-32)      0 = entrée    1 = stdout (résultats)    2 = stderr (erreurs)
+   >    résultats vers un fichier, ÉCRASE         ls > liste.txt
+   >>   résultats, AJOUTE à la fin                echo "test" >> liste.txt
+   <    lit l'entrée depuis un fichier            sort < noms.txt
+   2>   erreurs seulement                         ls /root 2> erreurs.txt
+   &>   tout ensemble                             commande &> sortie.txt     =     commande > sortie.txt 2>&1
+
+PIPE (p. 32) : la sortie de la 1re devient l'entrée de la 2e, en mémoire, sans fichier temporaire.
+   ls | grep ".txt"            cat /etc/passwd | wc -l   (nombre de comptes)            ps aux | grep bash
+
+UN SCRIPT EN 3 ÉTAPES (p. 32-33)
+   1. Écrire info.sh :        #!/bin/bash                          <- 1re ligne : quel shell l'exécute
+                              echo "Nom du script : $0"
+                              echo "Premier argument : $1"
+                              echo "Nombre d'arguments : $#"
+   2. chmod +x info.sh        (oublié -> « Permission denied »)
+   3. ./info.sh Hello HighTech
+      Nom du script : ./info.sh
+      Premier argument : Hello
+      Nombre d'arguments : 2
+   Pourquoi ./ ? Le dossier courant n'est pas dans $PATH.
+
+ATTENTION AU COPIER-COLLER : le PDF contient des guillemets « » et ’ que bash ne comprend pas. Retape " et ' au clavier.
+COMPLÉMENT : avec nom=Ahmed, echo "$nom" affiche Ahmed ; echo '$nom' affiche $nom (les apostrophes bloquent tout).
+'''
+memo = [
+  "nom=valeur sans espaces ; export la transmet aux enfants.",
+  "set = variables du shell ; env = environnement.",
+  "$? retour (0 = succès) ; $$ PID ; $# nombre d'arguments ; $0 script ; $1 premier argument.",
+  "> écrase ; >> ajoute ; 2> erreurs ; &> tout.",
+  "Script : #!/bin/bash, chmod +x, ./script.sh.",
+  "$PATH = où le shell cherche les commandes.",
+]
+pieges = ["Écrire nom = \"Ahmed\" avec des espaces.", "Utiliser > au lieu de >> et perdre le contenu du fichier.", "Croire que $# compte aussi le nom du script.", "Oublier chmod +x ou le ./ devant le script."]
+
+[[quiz]]
+q = "Qu'affiche la dernière commande ?"
+code = '''nom=Ahmed
+bash -c 'echo "[$nom]"' '''
+choix = ["[Ahmed]", "[$nom]", "[]", "Une erreur de syntaxe"]
+bonne = 3
+expl = "Sans export, la variable reste locale au shell courant (p. 28-29). Testé sur Ubuntu."
+
+[[quiz]]
+q = "Que vaut $# dans ce cas ?"
+code = '''./info.sh Hello HighTech'''
+choix = ["2", "3", "Hello", "./info.sh"]
+bonne = 1
+expl = "Page 33 : deux arguments ; $0 (le nom du script) n'est pas compté."
+
+[[quiz]]
+q = "Tu tapes « echo $? » et tu obtiens 0. Que sais-tu ?"
+choix = ["La dernière commande a échoué", "Le shell a le PID 0", "Aucun argument n'a été passé", "La dernière commande a réussi"]
+bonne = 4
+expl = "Page 30 : 0 = succès."
+
+[[quiz]]
+q = "Que contient z à la fin ?"
+code = '''echo x > z
+echo y >> z
+echo w > z'''
+choix = ["x, y et w", "w", "y et w", "x et w"]
+bonne = 2
+expl = "Le dernier > écrase tout (p. 31). Testé sur Ubuntu."
+
+[[quiz]]
+q = "Comment garder seulement les messages d'ERREUR dans un fichier ?"
+choix = ["commande > err.txt", "commande &> err.txt", "commande 2> err.txt", "commande | err.txt"]
+bonne = 3
+expl = "Pages 31-32 : stderr porte le numéro 2."
+
+[[quiz]]
+q = "Tu viens d'écrire bonjour.sh et ./bonjour.sh répond « Permission denied ». Que faut-il faire ?"
+choix = ["chmod +x bonjour.sh", "export bonjour.sh", "sudo apt install bash", "unalias bonjour.sh"]
+bonne = 1
+expl = "Page 32 : il faut rendre le fichier exécutable."
+
+[[quiz]]
+q = "Que donne cette commande ?"
+code = '''cat /etc/passwd | wc -l'''
+choix = ["La taille du fichier en octets", "Une copie de /etc/passwd", "La liste des mots de passe", "Le nombre de lignes, donc de comptes"]
+bonne = 4
+expl = "Page 32. Une ligne de /etc/passwd = un compte."
+
+[[quiz]]
+q = "Que contient $PATH ?"
+choix = ["Le dossier courant", "Les dossiers où le shell cherche les commandes", "Le chemin du dossier personnel", "Le chemin du script exécuté"]
+bonne = 2
+expl = "Page 30. Dossier courant = $PWD ; dossier personnel = $HOME."

@@ -1,0 +1,63 @@
+a_retenir = "Une exigence dit QUOI faire, jamais COMMENT. Fonctionnel = un service rendu ; non fonctionnel = une contrainte sur la façon de le rendre (performance, sécurité...). Un cas d'utilisation = verbe à l'infinitif vu par l'acteur."
+fiche = '''
+EXIGENCE (p. 38) : propriété ou service que le système doit fournir pour satisfaire un besoin. Le QUOI, pas le COMMENT.
+   « Le système utilise MySQL » n'est PAS un besoin utilisateur : c'est un choix de conception ou une contrainte.
+
+FONCTIONNEL (p. 41)      service rendu          GAB : retirer de l'argent, consulter le solde, déposer un chèque
+NON FONCTIONNEL          contrainte sur le      GAB : transactions sécurisées, réponse < 3 s, disponible 24 h/24
+                         service (performance, sécurité, ergonomie...) -> liés aux facteurs de qualité
+
+RECUEIL (p. 43) : entretiens, questionnaires, observation, documents existants, ateliers, prototypes, scénarios, user stories.
+   User story : « En tant que <rôle>, je veux <action> afin de <but> ».
+
+CAHIER DES CHARGES (p. 46) : document CONTRACTUEL. Plan : contexte/objectifs, périmètre, acteurs, besoins F, besoins NF,
+   contraintes, livrables/planning, critères d'acceptation.
+BONNE EXIGENCE (p. 48) : correcte, non ambiguë, complète, cohérente, VÉRIFIABLE (testable), traçable.
+   Mauvais : « rapide et facile ». Bon : « le solde s'affiche en moins de 3 s après la saisie du code ».
+
+ACTEUR (p. 53) : RÔLE joué par une entité externe (personne, matériel, autre système) qui interagit DIRECTEMENT.
+CAS D'UTILISATION : séquences d'actions du système qui produisent un résultat observable intéressant pour un acteur.
+   Nom = verbe à l'infinitif + complément : « Retirer de l'argent ».
+DIAGRAMME (p. 55) : rectangle = frontière du système, ovale = cas, trait = participe à. Client banque est un porteur de carte (généralisation).
+DESCRIPTION TEXTUELLE (p. 58) : acteurs (principal / secondaire), précondition, scénario nominal, alternatives / erreurs, postcondition.
+
+Piège classique : oublier les acteurs « cachés » (opérateur de maintenance, administrateur, systèmes externes comme le système d'autorisation).
+'''
+memo = [
+  "F = ce que fait le système ; NF = comment il doit le faire (temps de réponse, sécurité, disponibilité, langues).",
+  "Exigence vérifiable = chiffrée, on peut écrire son test de recette.",
+  "Acteur = un rôle externe, pas une personne précise ; il peut être une machine ou un autre système.",
+  "Cas d'utilisation = verbe à l'infinitif, du point de vue de l'acteur.",
+  "Description textuelle : précondition, scénario nominal, alternatives, postcondition.",
+]
+pieges = ["Mettre une solution technique (MySQL, Java) dans les besoins.", "Oublier l'opérateur de maintenance et les systèmes externes."]
+
+[[quiz]]
+q = "« Le GAB répond à toute demande en moins de 3 secondes. » C'est :"
+choix = ["un besoin fonctionnel", "un besoin non fonctionnel (efficacité / performance)", "un cas d'utilisation", "un acteur"]
+bonne = 2
+expl = "C'est une contrainte sur la façon de rendre le service, liée au facteur efficacité (exercice 1.2)."
+
+[[quiz]]
+q = "« Proposer l'interface en français et en arabe » est :"
+choix = ["fonctionnel", "non fonctionnel (utilisabilité)", "une contrainte de conception", "un scénario d'erreur"]
+bonne = 2
+expl = "Les langues touchent la facilité d'utilisation : non fonctionnel, qualité utilisabilité."
+
+[[quiz]]
+q = "Lequel N'EST PAS un acteur du GAB ?"
+choix = ["Le porteur de carte", "L'opérateur de maintenance", "Le système d'autorisation bancaire", "Le distributeur de billets interne au GAB"]
+bonne = 4
+expl = "Un acteur est EXTERNE au système. Le distributeur fait partie du GAB lui-même (diagramme p. 55)."
+
+[[quiz]]
+q = "Quelle exigence est bien rédigée ?"
+choix = ["Le système doit être rapide.", "Le système doit être facile à utiliser.", "Le solde s'affiche en moins de 3 secondes après la saisie du code.", "Le système utilise une base MySQL."]
+bonne = 3
+expl = "Une bonne exigence est vérifiable (chiffrée). La 4e est un choix de conception, pas un besoin (p. 38, 48)."
+
+[[quiz]]
+q = "Dans la description textuelle d'un cas, « le compte est débité du montant retiré » est :"
+choix = ["une précondition", "une postcondition", "un scénario alternatif", "un acteur secondaire"]
+bonne = 2
+expl = "C'est l'état garanti À LA FIN du cas (p. 58). La précondition serait « le GAB contient des billets »."

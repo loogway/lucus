@@ -1,0 +1,479 @@
+SOURCE : ressources/chapitre2_methodologies.pdf
+
+
+===== page 1 =====
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Najat MAGOUH
+École Supérieure High Tech
+Génie informatique – 3ème année
+Année universitaire 2026/2027
+===== page 6 =====
+Plan
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+2 / 26
+===== page 7 =====
+01
+Partie
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Qu’est-ce qu’une méthode
+de conception ?
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+===== page 12 =====
+Méthode, formalisme, démarche, outil
+ʢ Méthode de conception
+Ensemble structuré comprenant un formalisme (notation), une démarche (étapes à suivre) et des règles
+permettant de passer d’un besoin à un logiciel.
+¬ Formalisme
+Notation graphique : rectangles,
+ellipses, flèches…(ex. UML).
+¬ Démarche
+Les étapes : besoins, analyse,
+conception, codage (ex. UP).
+¬ Outil
+Logiciel qui aide à modéliser
+(draw.io, StarUML, Enterprise
+Architect).
+Á Attention
+UML est un langage de modélisation (formalisme), pas une méthode : il ne dit pas dans quel ordre faire les
+choses.
+3 / 26
+===== page 19 =====
+Pourquoi modéliser ?
+Comprendre un système complexe avant
+de le construire
+Communiquer entre clients, analystes,
+développeurs
+Comparer des solutions à faible coût
+Servir de documentation et de base à
+l’implémentation
+ʢ Modèle
+Représentation simplifiée d’un système réel,
+construite dans un but précis : on ne garde que ce
+qui est utile à ce but.
+¬ Plan d’un bâtiment
+L’architecte dessine un plan avant de construire : une erreur sur le papier coûte beaucoup moins cher qu’une
+erreur sur le chantier.
+4 / 26
+===== page 21 =====
+Trois familles de méthodes
+Fonctionnelles
+« Que fait le système ? »
+fonctions, flux
+Systémiques
+« Quelles données, quels traitements ? »
+système d’information
+Orientées objet
+« Quels objets collaborent ? »
+classes, messages
+évolution évolution
+années 1970 années 1970–80 depuis les années 1990
+® Remarque
+Dates indicatives. Les trois familles coexistent encore aujourd’hui : on trouve de la décomposition
+fonctionnelle dans les logiciels anciens et de l’objet dans presque tous les développements récents.
+5 / 26
+===== page 22 =====
+02
+Partie
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Méthodes fonctionnelles
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+===== page 29 =====
+Principe des méthodes fonctionnelles
+ʢ Approche fonctionnelle
+Le système est vu comme un ensemble de fonctions qui transforment des données. On décompose la
+fonction globale en sous-fonctions, de plus en plus détaillées (décomposition descendante, top-down).
+Ď Démarche
+1 Identifier la fonction principale
+2 La découper en sous-fonctions
+3 Répéter jusqu’à des fonctions simples à
+programmer
+¬ Méthodes et notations
+SADT / SA (analyse structurée), diagrammes de
+flux de données (DFD), programmation
+structurée (procédures et fonctions).
+® Remarque
+En programmation, cela correspond au style procédural (langage C, Pascal).
+6 / 26
+===== page 32 =====
+Exemple : décomposition fonctionnelle d’une bibliothèque
+Gérer la bibliothèque
+Gérer les
+prêts
+Enregistrer
+un emprunt
+Enregistrer
+un retour
+Gérer le
+catalogue
+Ajouter
+un livre
+Rechercher
+un livre
+Gérer les
+adhérents
+Inscrire Calculer
+les retards
+® Remarque
+On obtient un arbre de fonctions. Les données
+(livres, adhérents) sont stockées à part et partagées
+par toutes les fonctions.
+­ Question
+Si on ajoute un nouveau type d’adhérent (étudiant,
+enseignant…), combien de fonctions doit-on
+modifier ?
+7 / 26
+===== page 35 =====
+Diagramme de flux de données (DFD)
+Adhérent Enregistrer
+emprunt
+Enregistrer
+retour
+D1 : Livres
+D2 : Prêts
+demande état
+livre rendu
+ʢ DFD
+Cercle : traitement
+Rectangle : entité externe
+Rectangle ouvert : stock de données
+Flèche : flux de données
+® Remarque
+Le DFD montre comment les données circulent entre les traitements; il ne dit pas quelles classes existent.
+8 / 26
+===== page 45 =====
+Forces et limites de l’approche fonctionnelle
+¬ Forces
+Simple et intuitive
+Bien adaptée aux petits programmes et aux
+traitements par lots
+Lien direct avec les procédures du code
+Á Limites
+Les fonctions et les données sont séparées
+Un changement de structure de données
+touche beaucoup de fonctions
+Mauvaise réutilisation et maintenance
+difficile pour les gros systèmes
+Les fonctions changent souvent plus vite que
+les objets du domaine
+Ï À retenir
+Algorithmes + structures de données = programmes (Wirth) : l’approche fonctionnelle part des traitements.
+9 / 26
+===== page 46 =====
+03
+Partie
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Méthodes systémiques
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+===== page 49 =====
+Principe des méthodes systémiques
+ʢ Approche systémique
+L’entreprise est vue comme un système composé de trois sous-systèmes : de décision, d’information et
+opérant. On modélise le système d’information en séparant les données et les traitements.
+¬ Méthode phare : Merise
+Méthode française de conception de systèmes
+d’information, très utilisée pour les bases de
+données de gestion (années 1980–90).
+Ď Idée directrice
+D’abord les données stables de l’entreprise, ensuite
+les traitements qui les manipulent.
+10 / 26
+===== page 51 =====
+Merise : trois niveaux d’abstraction
+Conceptuel MCD MCT
+Logique ou organisationnel MLD MOT
+Physique MPD Programmes
+Données Traitements
+plus concret
+® Remarque
+MCD = modèle conceptuel de données; MCT = modèle conceptuel de traitements; MLD = modèle logique
+de données; MOT = modèle organisationnel de traitements; MPD = modèle physique de données. Les noms
+exacts varient selon les auteurs.
+11 / 26
+===== page 55 =====
+Le MCD : entités, associations, cardinalités
+ADHÉRENT
+numAdh
+nom
+email
+EMPRUNTER
+dateEmprunt
+LIVRE
+cote
+titre
+auteur
+(0,3) (0,1)
+ʢ Cardinalité (min, max)
+Nombre de fois qu’une occurrence de l’entité participe à
+l’association.
+¬ Lecture
+Un adhérent emprunte de 0 à 3 livres; un livre est
+emprunté par 0 ou 1 adhérent.
+Á Piège avec UML
+En Merise la cardinalité est notée du côté de l’entité qu’elle décrit. En UML, la multiplicité est notée à
+l’autre extrémité. Voir le TD.
+12 / 26
+===== page 63 =====
+Forces et limites de l’approche systémique
+¬ Forces
+Très bonne structuration des données
+Passage direct vers une base de données
+relationnelle
+Démarche rigoureuse, documentation claire
+Á Limites
+Séparation données / traitements maintenue
+Peu adaptée aux interfaces graphiques et aux
+systèmes interactifs
+Démarche lourde, plutôt en cascade
+Pas de notion d’héritage ni de polymorphisme
+13 / 26
+===== page 64 =====
+04
+Partie
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Méthodes orientées objet
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+===== page 71 =====
+Principe de l’approche orientée objet
+ʢ Approche orientée objet
+Le système est vu comme un ensemble d’objets qui collaborent en échangeant des messages. Chaque objet
+regroupe ses données (attributs) et ses traitements (méthodes).
+Ď Démarche
+1 Identifier les objets du domaine
+2 Regrouper en classes
+3 Définir leurs relations
+4 Faire collaborer les objets pour réaliser les cas
+d’utilisation
+¬ Bibliothèque
+Classes Adherent, Livre, Emprunt. La méthode
+emprunter() est portée par l’objet qui connaît les
+données, et non par une fonction globale.
+14 / 26
+===== page 73 =====
+Exemple : la bibliothèque vue par l’approche objet
+Adhérent
+- numAdh : int
+- nom : String
++ emprunter(l : Livre)
++ rendre(l : Livre)
+Emprunt
+- dateEmprunt : Date
+- dateRetourPrevue : Date
++ estEnRetard() : boolean
+Livre
+- cote : String
+- titre : String
++ estDisponible() : boolean
+1 0..* 0..* 1
+® Remarque
+Les données (attributs) et les traitements (méthodes) sont dans la même classe. La notion d’emprunt, qui
+n’était qu’un verbe, devient une classe à part entière (vu au chapitre 1, analyse linguistique).
+15 / 26
+===== page 75 =====
+Histoire : des méthodes objet à UML
+OMT
+Rumbaugh
+OOD
+Booch
+OOSE
+Jacobson
+UML 1.x
+OMG, 1997
+UML 2.x
+2005 → 2.5
+fusion des trois méthodes
+Processus Unifié (UP) :
+démarche associée à UML
+Ď Propriété
+Au milieu des années 1990, les trois auteurs (Rumbaugh, Booch, Jacobson) unifient leurs notations dans
+UML, ensuite standardisé par l’OMG. Le cours s’appuie sur UML 2.5.1.
+16 / 26
+===== page 87 =====
+Forces et limites de l’approche objet
+¬ Forces
+Une seule représentation de l’analyse
+jusqu’au code
+Données et traitements regroupés
+Réutilisation (héritage, bibliothèques)
+Évolution facilitée (encapsulation,
+polymorphisme)
+Notation standard (UML) et bien outillée
+Á Limites
+Demande un changement de façon de penser
+Risque de sur-conception (trop de classes)
+Mauvais usage de l’héritage
+UML seul ne suffit pas : il faut une démarche
+­ Question
+Dans quel type de projet une approche fonctionnelle reste-t-elle un bon choix ?
+17 / 26
+===== page 88 =====
+Exercice 2.1 : reconnaître la famille de méthodes E 5 min
+ș En séance
+Associez chaque affirmation à une famille : F (fonctionnelle), S (systémique) ou O (orientée objet).
+a) On décompose la fonction principale en
+sous-fonctions de plus en plus détaillées.
+b) On commence par structurer les données de
+l’entreprise (entités, associations).
+c) Un élément regroupe ses données et les
+traitements qui les manipulent.
+d) Le modèle produit s’appelle un MCD.
+e) Les modèles produits sont des diagrammes de
+classes et de séquence.
+f) Ajouter un nouveau type d’utilisateur oblige à
+modifier plusieurs fonctions qui testent ce
+type.
+g) Un diagramme de flux de données montre la
+circulation des données entre traitements.
+h) Le langage de modélisation standard est UML.
+18 / 26
+===== page 89 =====
+05
+Partie
+Conception Orientée Objet
+Chapitre 2 : Méthodologies de conception
+Comparaison et choix
+1 Qu’est-ce qu’une méthode de conception ?
+2 Méthodes fonctionnelles
+3 Méthodes systémiques
+4 Méthodes orientées objet
+5 Comparaison et choix
+===== page 90 =====
+Un même problème, trois points de vue
+Fonctionnelle Systémique Objet
+Point de départ Les fonctions Les données (puis
+traitements)
+Les objets du domaine
+Modèle produit Arbre de fonctions,
+DFD
+MCD, MCT Diagrammes de classes,
+séquence
+Données /
+traitements
+Séparés Séparés Regroupés
+Exemple
+Biblio.
+« Enregistrer
+emprunt »
+ADHÉRENT –
+EMPRUNTER –
+LIVRE
+Classes Adherent,
+Emprunt, Livre
+Code visé Procédures (C,
+Pascal)
+Base de données, SQL Classes (Java, C++)
+19 / 26
+===== page 96 =====
+Résistance au changement
+¬ Scénario : on ajoute un nouveau type d’adhérent, l’enseignant
+Fonctionnel : modifier plusieurs fonctions (prêts, retards, inscription) qui testent le type d’adhérent.
+Systémique : modifier le MCD, la base de données et les traitements.
+Objet : ajouter une classe Enseignant qui hérite de Adherent; le reste du code ne change pas grâce
+au polymorphisme.
+Adhérent
++ dureePret() : int
+Étudiant
++ dureePret() : int
+Enseignant
++ dureePret() : int nouveau
+Ï À retenir
+L’objet localise les changements : c’est ce qui rend les logiciels plus faciles à maintenir et à faire évoluer
+(voir qualité, chapitre 1).
+20 / 26
+===== page 97 =====
+Exercice 2.2 : la bibliothèque vue par trois approches E 15 min
+ș À la maison
+À partir de l’énoncé du fil rouge (adhérents, livres, emprunts) :
+1) Fonctionnelle : dessinez l’arbre de décomposition de « Gérer la bibliothèque » sur deux niveaux.
+2) Systémique : proposez un MCD (entités, identifiants, association, cardinalités).
+3) Objet : proposez les classes avec attributs et méthodes.
+21 / 26
+===== page 99 =====
+Comment choisir ?
+Projet Approche Pourquoi ?
+Petit traitement par lots (calcul de
+paie)
+Fonctionnelle Simple, peu d’évolution
+Système d’information de gestion
+avec grosse base de données
+Systémique +
+objet
+Structuration des données
+d’abord
+Application interactive (web, mobile,
+desktop)
+Objet Interfaces, évolutions fréquentes
+Gros système évolutif, équipe
+nombreuse
+Objet (UP, agile) Modularité, réutilisation
+­ Question
+Choisissez une approche pour : (a) une application de réservation de salles; (b) un script qui trie des
+fichiers; (c) un système de gestion de stock. Justifiez en un mot.
+22 / 26
+===== page 100 =====
+Exercice 2.3 : choisir la méthode adaptée E 10 min
+ș À la maison
+Pour chaque projet, indiquez l’approche la plus adaptée (fonctionnelle, systémique, objet) et justifiez en une
+phrase.
+(a) Un script qui trie et renomme des fichiers.
+(b) Le système d’information des étudiants d’une université (inscriptions, notes) autour d’une grosse base
+de données.
+(c) Une application mobile de réservation de salles avec interface graphique.
+23 / 26
+===== page 101 =====
+Exercice 2.4 : cardinalités Merise et multiplicités UML E 10 min
+ș À la maison
+En Merise, la cardinalité est notée du côté de l’entité qu’elle décrit; en UML, la multiplicité est notée à
+l’autre extrémité. Traduisez en UML :
+1) ADHÉRENT (0, 3) — EMPRUNTER — (0, 1) LIVRE.
+2) CLIENT (0, n) — PASSER — (1, 1) COMMANDE.
+24 / 26
+===== page 111 =====
+Pourquoi l’approche objet domine aujourd’hui
+Ď Propriété
+1 Cohérence : un même vocabulaire (classes,
+objets) de l’analyse au code
+2 Qualité : encapsulation, modularité,
+extensibilité
+3 Standardisation : UML
+4 Écosystème : Java, C++, C#, Python…
+Ï À retenir
+3 familles : fonctionnelle, systémique, objet
+L’approche objet regroupe données et
+traitements
+UML est un langage, UP est une démarche
+® Remarque
+Dans la suite du cours : concepts objet (chapitre 3), puis UML (chapitre 4) et Java.
+25 / 26
+===== page 112 =====
+Travaux dirigés : TD 2
+N° Exercice Durée Quand ?
+2.1 Reconnaître la famille de méthodes 5 min en séance
+2.2 La bibliothèque vue par trois approches 15 min à la maison
+2.3 Choisir la méthode adaptée 10 min à la maison
+2.4 Cardinalités Merise et multiplicités UML 10 min à la maison
+26 / 26

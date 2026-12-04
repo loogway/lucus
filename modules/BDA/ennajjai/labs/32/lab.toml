@@ -1,0 +1,125 @@
+id = 32
+titre = "TP procédures, exercice 2 : AUGMENTE_SALAIRE avec exception externe"
+chapitre = "12 - Procédures, fonctions et packages (TRAVAUX PRATIQUES)"
+pages = "179"
+difficulte = 3
+duree_min = 30
+notions = ["procédure + curseur", "exception utilisateur (externe) dans une procédure", "RAISE", "affichage ancien / nouveau salaire"]
+style = "objets"
+base = "exemples"
+requiert = ["PROCEDURE:AUGMENTE_SALAIRE"]
+relire = "p. 179 (énoncé), p. 138 (exceptions externes), p. 121 (boucle FOR de curseur)"
+
+enonce = '''
+Exercice 2 du TP (p. 179). Créez la procédure
+
+      AUGMENTE_SALAIRE (p_taux IN NUMBER)
+
+où p_taux est un pourcentage (10 signifie +10 %).
+
+  - Le taux doit être STRICTEMENT supérieur à 0. Sinon, la procédure lève une exception externe
+    (déclarée par vous : e_taux_invalide), la traite elle-même en affichant
+          Erreur : le taux doit etre strictement positif
+    et ne modifie aucun salaire.
+  - Sinon elle augmente le salaire de TOUS les employés et affiche, pour chaque employé, par numéro croissant :
+          <no> <nom> : <ancien salaire> -> <nouveau salaire>
+    Exemple avec p_taux = 10, première ligne :      1 Alaoui : 4500,5 -> 4950,55
+  - Pas de COMMIT dans la procédure.
+
+Le nouveau salaire affiché doit être celui réellement enregistré dans la table (arrondi à 2 décimales).
+'''
+
+indices = [
+  "Partie déclarative : e_taux_invalide EXCEPTION; et un curseur sur NO, NOM, SALAIRE trié par NO. Premier ordre du BEGIN : IF p_taux <= 0 THEN RAISE e_taux_invalide; END IF;",
+  "Dans la boucle FOR du curseur : calculez le nouveau salaire avec ROUND(r.SALAIRE * (1 + p_taux / 100), 2), faites UPDATE ... WHERE NO = r.NO, puis affichez.",
+  "EXCEPTION WHEN e_taux_invalide THEN DBMS_OUTPUT.PUT_LINE('Erreur : le taux doit etre strictement positif');",
+]
+
+solution = '''
+CREATE OR REPLACE PROCEDURE AUGMENTE_SALAIRE (p_taux IN NUMBER) IS
+  e_taux_invalide EXCEPTION;                     -- exception externe (définie par l'utilisateur)
+  CURSOR c_emp IS
+    SELECT NO, NOM, SALAIRE
+    FROM   E_EMPLOYE
+    ORDER  BY NO;
+  v_nouveau E_EMPLOYE.SALAIRE%TYPE;              -- NUMBER(11,2) : arrondi automatique à 2 décimales
+BEGIN
+  IF p_taux <= 0 THEN
+    RAISE e_taux_invalide;                       -- avant toute modification
+  END IF;
+
+  FOR r IN c_emp LOOP
+    v_nouveau := r.SALAIRE * (1 + p_taux / 100); -- même arrondi que la colonne
+    UPDATE E_EMPLOYE
+    SET    SALAIRE = v_nouveau
+    WHERE  NO = r.NO;
+    DBMS_OUTPUT.PUT_LINE(r.NO || ' ' || r.NOM || ' : ' || r.SALAIRE || ' -> ' || v_nouveau);
+  END LOOP;
+EXCEPTION
+  WHEN e_taux_invalide THEN                      -- traitée ici : rien ne remonte à l'appelant
+    DBMS_OUTPUT.PUT_LINE('Erreur : le taux doit etre strictement positif');
+END AUGMENTE_SALAIRE;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PROCEDURE AUGMENTE_SALAIRE (p_taux IN NUMBER) IS
+BEGIN
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * (1 + p_taux / 100);
+  FOR r IN (SELECT NO, NOM, SALAIRE FROM E_EMPLOYE ORDER BY NO) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.NO || ' ' || r.NOM || ' : ' || r.SALAIRE || ' -> ' || r.SALAIRE);
+  END LOOP;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "output"
+titre = "AUGMENTE_SALAIRE(10) : une ligne par employé"
+plsql = "BEGIN AUGMENTE_SALAIRE(10); END;"
+ordre = true
+nb_lignes = 10
+attendu = ['^1 Alaoui : 4500[.,]5 -> 4950[.,]55\s*$', '^2 Filali : 3794[.,]22 -> 4173[.,]64\s*$', '^8 ElBasri : 2845[.,]78 -> 3130[.,]36\s*$', '^10 Bahja : 6000[.,]34 -> 6600[.,]37\s*$']
+msg = "Attendu, par numéro croissant : « 1 Alaoui : 4500,5 -> 4950,55 » ... « 10 Bahja : 6000,34 -> 6600,37 » (10 lignes)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "AUGMENTE_SALAIRE(10) : salaires modifiés dans la table"
+dml = ["BEGIN AUGMENTE_SALAIRE(10); END;"]
+sql = "SELECT NO, SALAIRE FROM E_EMPLOYE WHERE NO IN (1, 5, 8, 10) ORDER BY NO"
+attendu = [[1, 4950.55], [5, 4538.79], [8, 3130.36], [10, 6600.37]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "taux nul : exception traitée, message affiché"
+plsql = "BEGIN AUGMENTE_SALAIRE(0); END;"
+ora = 0
+sortie = ['^Erreur : le taux doit etre strictement positif\s*$']
+
+[[cas.verifs]]
+type = "dml"
+titre = "taux négatif : aucun salaire modifié"
+dml = ["BEGIN AUGMENTE_SALAIRE(-5); END;"]
+sql = "SELECT SUM(SALAIRE) FROM E_EMPLOYE"
+attendu = [[42361.89]]
+msg = "Avec un taux négatif ou nul, aucun salaire ne doit changer : le RAISE doit venir avant le UPDATE."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE E_EMPLOYE SET SALAIRE = 1000 WHERE NO = 8;
+DELETE FROM E_EMPLOYE WHERE NO IN (9, 10);
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "AUGMENTE_SALAIRE(50) sur d'autres données"
+plsql = "BEGIN AUGMENTE_SALAIRE(50); END;"
+ordre = true
+nb_lignes = 8
+attendu = ['^1 Alaoui : 4500[.,]5 -> 6750[.,]75\s*$', '^8 ElBasri : 1000 -> 1500\s*$']
+msg = "La procédure doit parcourir les employés présents dans la table et appliquer le taux reçu."

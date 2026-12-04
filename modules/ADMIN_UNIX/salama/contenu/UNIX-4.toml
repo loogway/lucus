@@ -1,0 +1,100 @@
+a_retenir = "Un processus est un programme en cours d'exécution, avec un PID (son numéro) et un PPID (celui de son parent). ps = photo, top = vidéo. & lance en arrière-plan, Ctrl+Z met en pause, bg et fg reprennent. kill demande l'arrêt, kill -9 force."
+fiche = '''
+L'IMAGE : le programme est la RECETTE (un fichier sur le disque), le processus est le PLAT EN TRAIN DE CUIRE.
+   Une même recette peut cuire 3 fois en même temps : 3 processus, 3 PID.
+
+LES IDENTITÉS (p. 23-24)
+   PID   numéro unique donné par le noyau
+   PPID  PID du parent, celui qui l'a lancé
+   TTY   terminal d'origine ( ? = aucun terminal, cas des démons)
+   Exemple :  ps -f  ->  bash PID 4280 ; ps PID 4615, PPID 4280 : bash est le parent de ps.
+
+LES 4 SORTES (p. 25)
+   Premier plan    occupe le terminal              ping google.com
+   Arrière-plan    laisse le terminal libre        ping google.com &
+   Démon           service permanent               sshd, systemd
+   Zombie          terminé, mais pas encore récupéré par son parent
+
+LA COLONNE STAT (p. 25)
+   R en cours ou prêt    S endormi (attend un événement)    D attente non interruptible (disque)    T arrêté (Ctrl+Z)
+   Z zombie    I thread noyau inactif
+   Après la lettre :  < priorité haute   N priorité basse   s chef de session   l multithread   + au premier plan
+   Exemple : « Ss+ » = endormi, chef de session, au premier plan.
+
+OBSERVER (p. 26-27)
+   ps        ceux de mon terminal            ps -f     + PPID et détails
+   ps -ef    TOUS, avec PPID                 ps aux    TOUS, avec %CPU et %MEM
+   top       en temps réel                   htop      plus lisible (à installer : sudo apt install htop)
+   pstree    l'arbre parents/enfants : racine = systemd (PID 1)
+   Colonnes de ps aux : VSZ = mémoire VIRTUELLE, RSS = mémoire PHYSIQUE réellement occupée (en KiB).
+
+AGIR (p. 27-28)
+   commande &      lancer en arrière-plan          jobs       lister les tâches de CE terminal
+   Ctrl+Z          METTRE EN PAUSE                 Ctrl+C     ARRÊTER (signal SIGINT)
+   bg %1           reprendre en arrière-plan       fg %1      ramener au premier plan
+   kill 4615       demander l'arrêt                kill -9 4615   forcer (dernier recours)
+   Ctrl+X ne sert pas à arrêter un processus (le cours le précise).
+
+COMPLÉMENT : LES SIGNAUX. kill ENVOIE UN SIGNAL.
+   15 SIGTERM (par défaut) : « termine proprement » ; le programme peut sauvegarder, ou ignorer.
+    9 SIGKILL : le noyau le tue net ; impossible à ignorer, rien n'est sauvegardé.
+    2 SIGINT = Ctrl+C.
+   Un zombie ne se tue pas avec kill -9 : il est déjà mort. Il disparaît quand son parent le récupère ou se termine.
+
+EXERCICE CORRIGÉ : « Un programme bloque le terminal, libère-le sans l'arrêter »
+   Ctrl+Z  ->  bg  ->  jobs (vérifier « Running »)  ->  fg pour le reprendre plus tard.
+'''
+memo = [
+  "PID = lui ; PPID = son parent ; TTY = son terminal.",
+  "ps -ef montre le PPID ; ps aux montre %CPU et %MEM.",
+  "STAT : R, S, D, T, Z.",
+  "Ctrl+Z pause ; Ctrl+C arrête ; bg / fg reprennent.",
+  "kill = SIGTERM (15) ; kill -9 = SIGKILL.",
+  "Zombie = terminé mais pas récupéré par le parent.",
+]
+pieges = ["Croire que Ctrl+Z arrête le processus : il est seulement suspendu.", "Utiliser kill -9 en premier.", "Confondre numéro de tâche (%1) et PID.", "Confondre T (arrêté) et Z (zombie)."]
+
+[[quiz]]
+q = "Qui a lancé la commande ps ?"
+code = '''UID    PID   PPID  TTY    CMD
+user   4280  4277  pts/1  -bash
+user   4615  4280  pts/1  ps -f'''
+choix = ["Le processus 4615", "Le processus 4277", "Le noyau", "Le processus 4280 (bash)"]
+bonne = 4
+expl = "Page 24 : le PPID de ps est 4280, donc bash."
+
+[[quiz]]
+q = "Tu fais Ctrl+Z sur un ping. Dans quel état est-il ?"
+choix = ["Terminé", "Suspendu (T)", "Zombie (Z)", "En arrière-plan et actif (R)"]
+bonne = 2
+expl = "Pages 27-28. Pour qu'il continue en arrière-plan, il faut ensuite taper bg."
+
+[[quiz]]
+q = "Qu'est-ce qu'un processus zombie ?"
+choix = ["Un processus terminé que son parent n'a pas encore récupéré", "Un virus", "Un processus qui utilise 100 % du CPU", "Un service système permanent"]
+bonne = 1
+expl = "Page 25. Un service permanent est un démon (daemon)."
+
+[[quiz]]
+q = "Un programme ne réagit pas à « kill 3120 ». Que fais-tu ensuite ?"
+choix = ["fg 3120", "Ctrl+X", "kill -9 3120", "jobs -9 3120"]
+bonne = 3
+expl = "Page 27 : -9 force la terminaison. C'est le dernier recours."
+
+[[quiz]]
+q = "Quelle commande montre TOUS les processus avec leur %CPU et leur %MEM ?"
+choix = ["ps", "ps aux", "ps -f", "pstree"]
+bonne = 2
+expl = "Page 26. ps seul se limite au terminal courant."
+
+[[quiz]]
+q = "Dans ps aux, quelle colonne donne la mémoire PHYSIQUE occupée ?"
+choix = ["VSZ", "STAT", "TIME", "RSS"]
+bonne = 4
+expl = "Page 26 : RSS = mémoire physique résidente ; VSZ = mémoire virtuelle."
+
+[[quiz]]
+q = "À quoi sert le & à la fin d'une commande ?"
+choix = ["À la lancer en arrière-plan", "À la lancer en administrateur", "À enregistrer sa sortie", "À la lancer deux fois"]
+bonne = 1
+expl = "Page 25 : le terminal reste disponible."

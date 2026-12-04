@@ -1,0 +1,66 @@
+a_retenir = "Facteur = qualité externe vue par l'utilisateur ; critère = qualité interne vue par le développeur ; métrique = la mesure. ISO 25010 : 8 caractéristiques. Les facteurs peuvent s'opposer : on priorise selon le contexte."
+fiche = '''
+QUALITÉ (p. 97) : aptitude à satisfaire les besoins exprimés ET implicites des utilisateurs.
+   FACTEUR = propriété EXTERNE, perçue par l'utilisateur (ex. fiabilité).
+   CRITÈRE = propriété INTERNE, perçue par le développeur, qui contribue à un facteur (ex. modularité).
+   MÉTRIQUE = la mesure d'un critère (nombre de dépendances, complexité, couverture de tests...).
+   Norme ISO 25010 : « caractéristique » = facteur, « sous-caractéristique » = critère.
+   Maintenabilité = modularité, réutilisabilité, analysabilité, modifiabilité, testabilité.
+
+ISO/IEC 25010 (2011, p. 103) : 8 caractéristiques = adéquation fonctionnelle, efficacité de performance, compatibilité,
+   utilisabilité, fiabilité, sécurité, maintenabilité, portabilité.  (Robustesse -> fiabilité ; extensibilité -> maintenabilité.)
+
+FACTEURS (p. 102, exemple GAB)
+   Correction   fait ce que dit la spécification (solde exact)   Robustesse   réagit bien à l'anormal (carte illisible)
+   Fiabilité    sans défaillance dans le temps (24 h/24)         Efficacité   ressources (réponse < 3 s)
+   Utilisabilité facile à apprendre                               Sécurité     code secret, chiffrement
+   Maintenabilité facile à corriger / modifier                    Extensibilité ajouter une fonction
+   Réutilisabilité parties réutilisables                         Portabilité  autre plateforme
+
+OUTILS (p. 101) : JUnit (lance les tests), JaCoCo (couverture), SonarQube (complexité, duplication). Un outil mesure, il ne remplace pas la relecture.
+JAVA (p. 105) : portable (bytecode + JVM), robuste (vérifications, pas de pointeurs, ramasse-miettes), orienté objet.
+OBJET ET QUALITÉ (p. 107) : encapsulation -> intégrité, maintenabilité ; modularité -> maintenabilité ;
+   héritage -> réutilisabilité ; polymorphisme / interfaces -> extensibilité.
+COMPROMIS (p. 110) : efficacité vs portabilité ; sécurité vs utilisabilité ; extensibilité vs simplicité.
+   Priorités : banque -> sécurité ; jeu vidéo -> efficacité ; système médical / avion -> fiabilité.
+
+Piège classique : confondre correction (respecte la spécification) et robustesse (résiste aux cas anormaux).
+'''
+memo = [
+  "Facteur (externe, utilisateur) / critère (interne, développeur) / métrique (mesure).",
+  "ISO 25010 : 8 caractéristiques (adéquation fonctionnelle, performance, compatibilité, utilisabilité, fiabilité, sécurité, maintenabilité, portabilité).",
+  "Correction = conforme à la spécification ; robustesse = pas de plantage sur un cas anormal.",
+  "Encapsulation -> intégrité ; héritage -> réutilisabilité ; polymorphisme -> extensibilité.",
+  "Conflits classiques : sécurité/utilisabilité, efficacité/portabilité.",
+]
+pieges = ["Confondre correction et robustesse.", "Croire que l'héritage suffit à faire un bon logiciel."]
+
+[[quiz]]
+q = "Le GAB affiche un message clair au lieu de planter quand la carte est illisible. Quel facteur ?"
+choix = ["Correction", "Robustesse", "Portabilité", "Réutilisabilité"]
+bonne = 2
+expl = "Robustesse = réagir correctement aux situations anormales (p. 102)."
+
+[[quiz]]
+q = "La « modularité » est :"
+choix = ["un facteur de qualité perçu par l'utilisateur", "un critère interne qui contribue à la maintenabilité", "une métrique", "une caractéristique ISO de premier niveau"]
+bonne = 2
+expl = "Critère = interne, côté développeur ; c'est une sous-caractéristique de la maintenabilité (p. 97-99)."
+
+[[quiz]]
+q = "Quel concept objet favorise surtout l'EXTENSIBILITÉ ?"
+choix = ["L'encapsulation", "Le polymorphisme et les interfaces", "Les attributs privés", "Le constructeur"]
+bonne = 2
+expl = "On ajoute une nouvelle classe sans modifier le reste (tableau p. 107)."
+
+[[quiz]]
+q = "Quel couple de facteurs s'oppose typiquement ?"
+choix = ["Correction et fiabilité", "Sécurité et utilisabilité", "Maintenabilité et modularité", "Robustesse et fiabilité"]
+bonne = 2
+expl = "Une authentification plus contraignante rend l'usage moins facile (p. 110)."
+
+[[quiz]]
+q = "Quel outil mesure la couverture des tests ?"
+choix = ["JUnit", "JaCoCo", "SonarQube", "javac"]
+bonne = 2
+expl = "JUnit lance les tests, JaCoCo mesure la couverture, SonarQube analyse le code (p. 101)."

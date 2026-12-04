@@ -1,0 +1,116 @@
+a_retenir = "On donne les droits aux GROUPES. En NTFS : explicite avant hérité, puis Refuser avant Autoriser, puis tout s'additionne. Par le réseau, on compare le total du partage et le total NTFS : le plus restrictif gagne. En local, seul NTFS compte."
+fiche = '''
+UTILISATEURS ET GROUPES (p. 13)
+   Utilisateur = nom de session + mot de passe + profil.        Groupe = utilisateurs qui ont les mêmes droits.
+   Groupes intégrés : Administrateurs, Utilisateurs, Invités, Opérateurs de sauvegarde, Utilisateurs du Bureau à distance (RDP).
+
+SERVICES (p. 14) : programmes en arrière-plan. Démarrage automatique, manuel ou désactivé.     Outil : services.msc (complément)
+   Spouleur d'impression, Windows Update, Client DHCP, Temps Windows.
+
+REGISTRE (p. 14) : la base de données des réglages.       Outil : regedit (complément)
+   HKEY_LOCAL_MACHINE   le SYSTÈME                 HKEY_CURRENT_USER   l'utilisateur CONNECTÉ
+   HKEY_CLASSES_ROOT    extensions de fichiers     HKEY_USERS          tous les profils       HKEY_CURRENT_CONFIG  périphériques
+
+DISQUES (p. 15) : de base (standard) ; dynamique (volumes étendus, RAID logiciel).
+
+FAT32 / exFAT / NTFS (p. 17) : LE tableau à connaître
+                        FAT32            exFAT              NTFS
+   Fichier maximum      4 Go             16 Eo              16 To
+   Permissions (ACL)    non              non                OUI
+   Compression, EFS     non              non                OUI        (EFS = chiffrement)
+   Journalisation       non              non                OUI
+   Compatible           tous             Windows, macOS     Windows
+   Usage                vieilles clés    clés modernes      disque système, serveurs
+   MFT (Master File Table, p. 16-17) : le SOMMAIRE du volume. Une entrée par fichier ou dossier : nom, attributs,
+   permissions, emplacement des données.
+
+LES PERMISSIONS NTFS (p. 18), de la plus faible à la plus forte
+   Lecture < Lecture et exécution < Modification (lire, écrire, SUPPRIMER) < Contrôle total (+ changer les droits)
+   Écriture = créer et modifier, sans supprimer.
+   ACL = la liste « qui a quel droit » attachée à chaque fichier.
+   HÉRITAGE : un sous-dossier reprend les droits du parent, sauf si on le désactive.
+
+LA RÈGLE D'OR (p. 18-19) : à réciter
+   1. EXPLICITE avant HÉRITÉ       2. REFUSER avant AUTORISER       3. tout le reste S'ADDITIONNE       (rien = refusé)
+   Autoriser (groupe A) + Autoriser (groupe B)      -> union des deux
+   Autoriser + Refuser, au même niveau              -> refusé
+   Autoriser EXPLICITE contre Refuser HÉRITÉ        -> AUTORISÉ   (le cas qui surprend)
+   Refuser explicite contre Autoriser hérité        -> refusé
+
+PARTAGE + NTFS : DEUX PORTES (p. 19)
+   Par le réseau (\\serveur\dossier) : il faut passer les 2 portes -> LE PLUS RESTRICTIF.
+   En local (assis devant le serveur) : le partage est ignoré -> NTFS SEUL.
+   Le propriétaire peut toujours se redonner les droits ; l'administrateur peut s'approprier le dossier.
+
+MÉTHODE POUR L'EXERCICE « quels sont les droits de X ? »
+   1. Lister ses groupes.   2. Total NTFS avec la règle d'or.   3. Total du PARTAGE.   4. Réseau : le plus petit. Local : NTFS.
+
+EXERCICE CORRIGÉ : Sara est dans Compta et Utilisateurs
+   Partage :  Utilisateurs = Lecture ; Compta = Modification      -> total partage = Modification
+   NTFS    :  Utilisateurs = Lecture ; Compta = Contrôle total    -> total NTFS = Contrôle total
+   Par le réseau : le plus restrictif = MODIFICATION.             En local : CONTRÔLE TOTAL.
+   Si on ajoute « Refuser » à Utilisateurs sur le NTFS, au même niveau : plus aucun accès, nulle part.
+'''
+memo = [
+  "Explicite > hérité ; refuser > autoriser ; sinon on additionne.",
+  "Réseau = le plus restrictif entre partage et NTFS ; local = NTFS seul.",
+  "Modification permet de supprimer ; Contrôle total permet aussi de changer les droits.",
+  "FAT32 : 4 Go par fichier, pas de permissions.",
+  "MFT = sommaire du volume NTFS ; ACL = liste des droits.",
+  "HKLM = système ; HKCU = utilisateur connecté.",
+]
+pieges = ["Prendre le plus restrictif ENTRE GROUPES : non, les groupes s'additionnent ; c'est entre partage et NTFS.", "Appliquer les droits de partage à quelqu'un connecté en local.", "Croire qu'un Refuser hérité bat un Autoriser explicite.", "Confondre Écriture et Modification."]
+
+[[quiz]]
+q = "Par le réseau : partage = Lecture, NTFS = Contrôle total. Droit réel ?"
+choix = ["Contrôle total", "Modification", "Aucun accès", "Lecture"]
+bonne = 4
+expl = "Page 19 : le plus restrictif des deux."
+
+[[quiz]]
+q = "Même dossier, mais l'utilisateur est assis devant le serveur. Droit réel ?"
+choix = ["Lecture", "Contrôle total", "Aucun accès", "Écriture seule"]
+bonne = 2
+expl = "Page 19 : en local, le partage est ignoré."
+
+[[quiz]]
+q = "NTFS : Ali est dans deux groupes. Groupe A = Lecture, groupe B = Écriture. Droit NTFS d'Ali ?"
+choix = ["Lecture et écriture", "Lecture seule", "Aucun, il y a conflit", "Contrôle total"]
+bonne = 1
+expl = "Page 18 : entre groupes, les permissions s'additionnent."
+
+[[quiz]]
+q = "Un fichier a un « Autoriser » EXPLICITE pour Ali, et hérite d'un « Refuser » du dossier parent. Résultat ?"
+choix = ["Refusé, car Refuser gagne toujours", "Refusé, car le parent commande", "Autorisé, car l'explicite gagne sur l'hérité", "Il faut un administrateur"]
+bonne = 3
+expl = "Pages 18-19 : explicite avant hérité, PUIS refuser avant autoriser."
+
+[[quiz]]
+q = "Tu dois copier une vidéo de 6 Go sur une clé. Quel format échoue ?"
+choix = ["NTFS", "FAT32", "exFAT", "Les trois"]
+bonne = 2
+expl = "Page 17 : 4 Go au maximum par fichier."
+
+[[quiz]]
+q = "Quelle permission permet aussi de changer les droits du dossier ?"
+choix = ["Modification", "Écriture", "Lecture et exécution", "Contrôle total"]
+bonne = 4
+expl = "Page 18."
+
+[[quiz]]
+q = "Que contient la MFT ?"
+choix = ["Une entrée par fichier et dossier du volume", "Les mots de passe des utilisateurs", "La liste des partages réseau", "Les paramètres du système"]
+bonne = 1
+expl = "Pages 16-17. Les paramètres du système sont dans le registre."
+
+[[quiz]]
+q = "Quelle ruche du registre contient les réglages de l'utilisateur CONNECTÉ ?"
+choix = ["HKEY_LOCAL_MACHINE", "HKEY_CLASSES_ROOT", "HKEY_CURRENT_USER", "HKEY_CURRENT_CONFIG"]
+bonne = 3
+expl = "Page 14."
+
+[[quiz]]
+q = "Partage : Utilisateurs = Lecture, Compta = Modification. NTFS : Compta = Contrôle total. Sara (Utilisateurs et Compta) accède par le réseau. Droit réel ?"
+choix = ["Lecture", "Modification", "Contrôle total", "Aucun"]
+bonne = 2
+expl = "Total partage = Modification ; total NTFS = Contrôle total ; le plus restrictif = Modification."

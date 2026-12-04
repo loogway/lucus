@@ -1,0 +1,130 @@
+titre = "Diagnostic de placement"
+duree_min = 25
+
+# Un domaine = un groupe d'étapes du parcours. Le diagnostic ne saute rien : il indique où aller vite.
+[domaines.sql_base]
+nom = "SQL de base (tables, contraintes, SELECT simple)"
+etapes = "2 et 3"
+
+[domaines.sql_avance]
+nom = "SQL : jointures, sous-requêtes, GROUP BY"
+etapes = "4 et 5"
+
+[domaines.transactions]
+nom = "Transactions (COMMIT, ROLLBACK)"
+etapes = "13"
+
+[domaines.plsql]
+nom = "PL/SQL (blocs, variables, exceptions, curseurs, sous-programmes, triggers)"
+etapes = "7 à 22"
+
+[[exercices]]
+fichier = "ex1.toml"
+
+[[exercices]]
+fichier = "ex2.toml"
+
+[[exercices]]
+fichier = "ex3.toml"
+
+# ---------------------------------------------------------------- SQL de base
+[[questions]]
+domaine = "sql_base"
+q = "À quoi sert une clé primaire ?"
+choix = ["À trier la table", "À identifier chaque ligne de façon unique (valeur obligatoire et sans doublon)", "À chiffrer la table", "À relier la table à un utilisateur", "Je ne sais pas"]
+bonne = 2
+expl = "PRIMARY KEY = UNIQUE + NOT NULL (BDA-2)."
+
+[[questions]]
+domaine = "sql_base"
+q = "Que fait l'ordre  DELETE FROM E_CLIENT;  (sans WHERE) ?"
+choix = ["Il supprime la table", "Il supprime toutes les lignes de la table", "Il ne fait rien", "Il supprime la première ligne", "Je ne sais pas"]
+bonne = 2
+expl = "Sans WHERE, toutes les lignes sont concernées. La table reste : DROP TABLE la supprimerait (BDA-3)."
+
+[[questions]]
+domaine = "sql_base"
+q = "Comment sélectionner les employés dont la commission est vide ?"
+choix = ["WHERE PCT_COMMISSION = NULL", "WHERE PCT_COMMISSION IS NULL", "WHERE PCT_COMMISSION = ''", "WHERE PCT_COMMISSION = 0", "Je ne sais pas"]
+bonne = 2
+expl = "Une valeur absente se teste avec IS NULL ; = NULL n'est jamais vrai (BDA-3)."
+
+[[questions]]
+domaine = "sql_base"
+q = "Une clé étrangère (FOREIGN KEY) garantit que :"
+choix = ["la colonne est unique", "la valeur existe dans la table référencée", "la colonne est triée", "la colonne ne peut pas être modifiée", "Je ne sais pas"]
+bonne = 2
+expl = "Intégrité référentielle : pas de commande pour un client qui n'existe pas (BDA-2)."
+
+# --------------------------------------------------------------- SQL avancé
+[[questions]]
+domaine = "sql_avance"
+q = "À quoi sert une jointure ?"
+choix = ["À fusionner deux bases de données", "À combiner les lignes de plusieurs tables selon une condition qui les relie", "À copier une table", "À trier deux tables en même temps", "Je ne sais pas"]
+bonne = 2
+expl = "Exemple : E_COMMANDE JOIN E_CLIENT ON E_COMMANDE.CLIENT_NO = E_CLIENT.NO (BDA-4)."
+
+[[questions]]
+domaine = "sql_avance"
+q = "Quelle différence entre WHERE et HAVING ?"
+choix = ["Aucune", "WHERE filtre les lignes avant le regroupement, HAVING filtre les groupes après", "HAVING filtre les lignes, WHERE filtre les groupes", "HAVING ne s'utilise qu'avec ORDER BY", "Je ne sais pas"]
+bonne = 2
+expl = "HAVING porte sur le résultat d'un agrégat, par exemple HAVING COUNT(*) > 2 (BDA-5)."
+
+[[questions]]
+domaine = "sql_avance"
+q = "SELECT VILLE, COUNT(*) FROM E_CLIENT GROUP BY VILLE;  Combien de lignes renvoie cette requête ?"
+choix = ["Une seule", "Autant que de clients", "Autant que de villes différentes", "Aucune : la requête est fausse", "Je ne sais pas"]
+bonne = 3
+expl = "GROUP BY forme un groupe par valeur distincte ; l'agrégat est calculé pour chaque groupe (BDA-5)."
+
+# ------------------------------------------------------------- transactions
+[[questions]]
+domaine = "transactions"
+q = "Vous faites un UPDATE puis ROLLBACK. Que devient la modification ?"
+choix = ["Elle est validée définitivement", "Elle est annulée", "Elle est mise en attente", "La table est supprimée", "Je ne sais pas"]
+bonne = 2
+expl = "ROLLBACK annule tout ce qui n'a pas été validé par COMMIT (BDA-13)."
+
+[[questions]]
+domaine = "transactions"
+q = "Vous insérez une ligne sans faire COMMIT. Une autre session (un autre utilisateur connecté) la voit-elle ?"
+choix = ["Oui, immédiatement", "Non, pas avant le COMMIT", "Oui, mais seulement en lecture", "Seulement si elle fait ROLLBACK", "Je ne sais pas"]
+bonne = 2
+expl = "Isolation : les autres sessions ne voient que les données validées (BDA-13)."
+
+# ------------------------------------------------------------------- PL/SQL
+[[questions]]
+domaine = "plsql"
+q = "Dans un bloc PL/SQL, quelle section est obligatoire ?"
+choix = ["DECLARE", "BEGIN ... END;", "EXCEPTION", "Toutes", "Je ne sais pas"]
+bonne = 2
+expl = "DECLARE et EXCEPTION sont optionnelles (BDA-7, support p. 17)."
+
+[[questions]]
+domaine = "plsql"
+q = "Quel est l'opérateur d'affectation en PL/SQL ?"
+choix = ["=", ":=", "==", "<-", "Je ne sais pas"]
+bonne = 2
+expl = "v_total := 0;  Le signe = seul sert à comparer (BDA-9)."
+
+[[questions]]
+domaine = "plsql"
+q = "Un SELECT ... INTO ne trouve aucune ligne. Que se passe-t-il ?"
+choix = ["La variable reçoit NULL", "L'exception NO_DATA_FOUND est levée", "Le bloc continue sans rien signaler", "L'exception TOO_MANY_ROWS est levée", "Je ne sais pas"]
+bonne = 2
+expl = "Zéro ligne -> NO_DATA_FOUND ; plusieurs lignes -> TOO_MANY_ROWS (étapes 9 et 15)."
+
+[[questions]]
+domaine = "plsql"
+q = "Qu'est-ce qu'un trigger (déclencheur) ?"
+choix = ["Une procédure que l'utilisateur appelle avec EXECUTE", "Un bloc exécuté automatiquement quand un événement (INSERT, UPDATE, DELETE...) se produit", "Un index particulier", "Une sauvegarde automatique", "Je ne sais pas"]
+bonne = 2
+expl = "On n'appelle jamais un trigger : c'est l'événement qui le déclenche (BDA-20)."
+
+[[questions]]
+domaine = "plsql"
+q = "À quoi sert un curseur explicite ?"
+choix = ["À accélérer une requête", "À parcourir ligne par ligne le résultat d'un SELECT qui renvoie plusieurs lignes", "À verrouiller la base", "À créer une table temporaire", "Je ne sais pas"]
+bonne = 2
+expl = "OPEN, FETCH dans une boucle, CLOSE (BDA-16)."

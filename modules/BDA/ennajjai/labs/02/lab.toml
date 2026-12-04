@@ -1,0 +1,122 @@
+id = 2
+titre = "INSERT, UPDATE, DELETE et COMMIT"
+chapitre = "Rappels - DML et TCL"
+pages = "8-9"
+difficulte = 1
+duree_min = 20
+notions = ["INSERT INTO", "UPDATE ... SET ... WHERE", "DELETE ... WHERE", "COMMIT"]
+style = "script"
+base = "exemples"
+relire = "p. 8 (DML, TCL) et p. 33 (schéma de la base d'exemples)"
+
+enonce = '''
+Base d'exemples du support (tables E_CLIENT, E_PRODUIT, E_STOCK ... voir p. 33).
+Dans reponse.sql, écrivez quatre ordres SQL puis validez :
+
+  1. Ajoutez le client numéro 14 : nom 'Lahlou', prénom 'Imane', ville 'Agadir', pays 'Maroc'
+     (les autres colonnes restent vides).
+  2. La ville 'Casa' doit s'écrire 'Casablanca' pour TOUS les clients concernés.
+  3. Augmentez de 10 % le PRIX_CONSEILLE de tous les produits dont le prix conseillé est inférieur à 500.
+  4. Supprimez de E_STOCK toutes les lignes dont la quantité en stock (QTE_STOCK) vaut 0.
+  5. Validez la transaction, sinon une autre session ne verra rien.
+
+La correction regarde le résultat depuis UNE AUTRE session, et sur d'autres données que celles que vous voyez.
+'''
+
+indices = [
+  "Pour ne remplir que certaines colonnes : INSERT INTO E_CLIENT (NO, NOM, ...) VALUES (...).",
+  "UPDATE et DELETE sans WHERE touchent TOUTES les lignes : la condition WHERE est le coeur de la question.",
+  "Augmenter de 10 % : SET PRIX_CONSEILLE = PRIX_CONSEILLE * 1.1. Et n'oubliez pas COMMIT; à la fin.",
+]
+
+solution = '''
+-- 1. liste de colonnes explicite : les colonnes non citées reçoivent NULL
+INSERT INTO E_CLIENT (NO, NOM, PRENOM, VILLE, PAYS)
+VALUES (14, 'Lahlou', 'Imane', 'Agadir', 'Maroc');
+
+-- 2. la condition porte sur la valeur, pas sur des numéros de clients
+UPDATE E_CLIENT
+SET    VILLE = 'Casablanca'
+WHERE  VILLE = 'Casa';
+
+-- 3. la nouvelle valeur est calculée à partir de l'ancienne
+UPDATE E_PRODUIT
+SET    PRIX_CONSEILLE = PRIX_CONSEILLE * 1.1
+WHERE  PRIX_CONSEILLE < 500;
+
+-- 4. suppression ciblée par une condition
+DELETE FROM E_STOCK
+WHERE  QTE_STOCK = 0;
+
+-- 5. sans COMMIT, les quatre modifications restent invisibles aux autres sessions
+COMMIT;
+'''
+
+piege = '''
+INSERT INTO E_CLIENT (NO, NOM, PRENOM, VILLE, PAYS) VALUES (14, 'Lahlou', 'Imane', 'Agadir', 'Maroc');
+UPDATE E_CLIENT SET VILLE = 'Casablanca' WHERE NO IN (3, 4, 7);
+UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 1.1 WHERE NO IN (1, 2, 7);
+DELETE FROM E_STOCK WHERE NO = 8;
+COMMIT;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "session2"
+titre = "client 14 ajouté et validé"
+sql = "SELECT NOM, PRENOM, VILLE, PAYS, TELEPHONE FROM E_CLIENT WHERE NO = 14"
+attendu = [["Lahlou", "Imane", "Agadir", "Maroc", "<NULL>"]]
+msg = "Le client 14 est absent ou incomplet vu d'une autre session (INSERT correct ? COMMIT fait ?)."
+
+[[cas.verifs]]
+type = "session2"
+titre = "Casa devient Casablanca"
+sql = "SELECT VILLE, COUNT(*) FROM E_CLIENT WHERE VILLE LIKE 'Casa%' GROUP BY VILLE"
+attendu = [["Casablanca", 3]]
+msg = "Tous les clients de 'Casa', et seulement eux, doivent passer à 'Casablanca'."
+
+[[cas.verifs]]
+type = "session2"
+titre = "prix conseillés inférieurs à 500 augmentés de 10 %"
+sql = "SELECT NO, PRIX_CONSEILLE FROM E_PRODUIT ORDER BY NO"
+attendu = [[1, 275], [2, 132], [3, 1800], [4, 1500], [5, 900], [6, 2400], [7, 440], [8, 3200]]
+msg = "Seuls les produits à moins de 500 augmentent, et de 10 % exactement."
+
+[[cas.verifs]]
+type = "session2"
+titre = "lignes de stock à 0 supprimées"
+sql = "SELECT COUNT(*), MIN(QTE_STOCK) FROM E_STOCK"
+attendu = [[9, 2]]
+msg = "Il ne doit rester aucune ligne de stock à 0, et les autres doivent être intactes."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (20, 'Sebti', 'Casa');
+INSERT INTO E_PRODUIT VALUES (9, 'Cable RJ45', 'Cable 3 m', 30);
+INSERT INTO E_STOCK VALUES (11, 9, 1, 0, 10, 500, DATE '2004-01-08');
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "Casa devient Casablanca (un client de plus)"
+sql = "SELECT VILLE, COUNT(*) FROM E_CLIENT WHERE VILLE LIKE 'Casa%' GROUP BY VILLE"
+attendu = [["Casablanca", 4]]
+msg = "Votre UPDATE dépend de numéros de clients précis : la condition doit porter sur la ville."
+
+[[cas.verifs]]
+type = "session2"
+titre = "nouveau produit bon marché augmenté lui aussi"
+sql = "SELECT PRIX_CONSEILLE FROM E_PRODUIT WHERE NO = 9"
+attendu = [[33]]
+msg = "La condition doit porter sur le prix (inférieur à 500), pas sur des numéros de produits."
+
+[[cas.verifs]]
+type = "session2"
+titre = "toutes les lignes de stock à 0 supprimées"
+sql = "SELECT COUNT(*) FROM E_STOCK WHERE QTE_STOCK = 0"
+attendu = [[0]]
+msg = "La condition doit porter sur QTE_STOCK = 0, pas sur un numéro de ligne."

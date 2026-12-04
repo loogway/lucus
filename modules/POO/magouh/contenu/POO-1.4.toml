@@ -1,0 +1,65 @@
+a_retenir = "La conception dit COMMENT construire la solution. Objectif : couplage FAIBLE + cohésion FORTE, et isoler ce qui varie à un seul endroit."
+fiche = '''
+ANALYSE vs CONCEPTION (p. 76)
+              Analyse              Conception
+   Question   Quoi ?               Comment ?
+   Domaine    le problème          la solution
+   Techno     indépendante         prise en compte (Java, SGBD...)
+   Exemple    classe Formation     ControleurFormations, FormationDAO
+
+CONCEPTION GÉNÉRALE (architecturale, p. 79) : découper en sous-systèmes (couches, packages, composants) + leurs interfaces.
+   UML : packages, composants, déploiement.
+CONCEPTION DÉTAILLÉE : attributs typés, signatures, navigabilité, algorithmes. UML : classes de conception, séquence, états.
+   GAB : générale = 4 couches ; détaillée = ControleurRetrait.retirer(montant : double) : boolean qui appelle Compte.debiter(montant).
+
+ARCHITECTURE EN COUCHES (p. 82) : Présentation (IHM) / Logique applicative (contrôleurs) / Métier / Services techniques (BD...).
+   Une couche ne dépend QUE de la couche en dessous -> on change l'IHM ou le stockage sans toucher au métier.
+
+COUPLAGE (p. 85) = nombre de classes qu'une classe connaît / dont elle dépend.  Objectif : FAIBLE.
+COHÉSION         = unité des responsabilités d'une classe (elle fait une seule chose). Objectif : FORTE.
+DÉLÉGATION (p. 88) : le contrôleur créait Contenu et Session ; on délègue à Formation (qui les possède) -> 2 dépendances en moins.
+ISOLER CE QUI VARIE (p. 92) : DUREE_PRET = 15 écrit une seule fois (classe Regles) au lieu de 3. Passage à 21 jours = 1 ligne.
+   Si c'est un COMPORTEMENT qui varie : interfaces + polymorphisme (chapitre 3).
+
+DU MODÈLE AU CODE (p. 94) : - = private, + = public ; types Java, ArrayList apparaissent en conception détaillée.
+
+Piège classique : inverser les objectifs (« couplage fort, cohésion faible »). Retenir : peu de liens entre classes, beaucoup d'unité dans chaque classe.
+'''
+memo = [
+  "Couplage faible + cohésion forte = maintenable.",
+  "Couches : présentation -> contrôleurs -> métier -> services techniques ; chacune ne dépend que de celle du dessous.",
+  "Conception générale = découpage + interfaces ; détaillée = attributs typés, signatures, algorithmes.",
+  "Isoler ce qui varie : une valeur dans une constante unique, un comportement derrière une interface.",
+  "UML : - private, + public, # protected.",
+]
+pieges = ["Inverser couplage et cohésion.", "Mettre une classe DAO ou un contrôleur dans le modèle d'analyse."]
+
+[[quiz]]
+q = "Quel est l'objectif de conception ?"
+choix = ["Couplage fort, cohésion forte", "Couplage faible, cohésion forte", "Couplage faible, cohésion faible", "Couplage fort, cohésion faible"]
+bonne = 2
+expl = "Peu de dépendances entre classes, et chaque classe concentrée sur une seule responsabilité (p. 85)."
+
+[[quiz]]
+q = "Dans une architecture en couches, la couche Métier peut dépendre :"
+choix = ["de la couche Présentation", "de la couche Services techniques (en dessous)", "de toutes les couches", "d'aucune couche"]
+bonne = 2
+expl = "Une couche ne dépend que de la couche en dessous (p. 82)."
+
+[[quiz]]
+q = "La durée de prêt (15 jours) est recopiée dans 3 classes. Quel principe faut-il appliquer ?"
+choix = ["Augmenter la cohésion", "Isoler ce qui varie : une constante unique DUREE_PRET", "Ajouter une couche", "Utiliser l'héritage"]
+bonne = 2
+expl = "On écrit la règle à un seul endroit : un changement = une ligne (p. 92)."
+
+[[quiz]]
+q = "« Préciser les signatures des méthodes et les types des attributs » relève de :"
+choix = ["l'analyse", "la conception générale", "la conception détaillée", "la spécification"]
+bonne = 3
+expl = "Conception détaillée : attributs typés, signatures, navigabilité, algorithmes (p. 79)."
+
+[[quiz]]
+q = "Quelle classe appartient à la CONCEPTION et non à l'analyse ?"
+choix = ["Formation", "Employé", "FormationDAO", "Session"]
+bonne = 3
+expl = "Une DAO (accès aux données) est un choix technique : conception (tableau p. 76)."

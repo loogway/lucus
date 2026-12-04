@@ -1,0 +1,105 @@
+a_retenir = "Le TP final assemble tout le module : IP fixe, AD DS + DNS, OU, DHCP autorisé, groupes, partages filtrés en NTFS, profil errant, GPO utilisateur et GPO ordinateur, puis les preuves (ipconfig, nslookup, gpresult). Si une GPO ordinateur ne marche pas : le PC est-il dans la bonne OU ?"
+fiche = '''
+D'OÙ VIENT CETTE FICHE : l'énoncé officiel du prof manque. Les étapes ont été reconstruites d'après le rapport d'un camarade, partagé dans la classe.
+   Utilise-la comme guide pour TON TP, avec TES noms et TES captures. Vérifie l'énoncé et la date de remise auprès du prof.
+
+LE BUT : 2 machines virtuelles sur un réseau isolé.
+   DC-XXX   Windows Server 2019, 192.168.10.10/24, DNS 127.0.0.1      PC-XXX   Windows 10 (Pro ou plus), adresse par DHCP
+
+ÉTAPE 0  LE RÉSEAU
+   VMware : même segment LAN isolé pour les 2 VM. Renommer le serveur AVANT la promotion. IP fixe, DNS = lui-même, pas de passerelle.
+   Pourquoi DNS = lui-même ? Parce qu'il sera le serveur DNS du domaine, et qu'AD a besoin de DNS.
+
+ÉTAPE A  ACTIVE DIRECTORY + DNS
+   1. Gestionnaire de serveur > Ajouter des rôles : AD DS et DNS.
+   2. Promouvoir en contrôleur de domaine > NOUVELLE FORÊT > nom du domaine > mot de passe DSRM > redémarrage.
+   3. Vérifier la zone dans la console DNS ; depuis le client : nslookup nom-du-domaine.
+   4. Créer l'OU principale, puis l'OU enfant « Ordinateurs ».
+   5. Joindre le client : son DNS doit être 192.168.10.10. Puis DÉPLACER le PC du conteneur Computers vers l'OU Ordinateurs.
+
+ÉTAPE B  DHCP
+   1. Ajouter le rôle, puis AUTORISER le serveur dans AD (sinon il ne distribue rien dans un domaine).
+   2. Étendue 192.168.10.100 à .200, /24.        Option 006 = DNS 192.168.10.10.    Option 003 = passerelle (aucune si réseau isolé).
+   3. DNS : mises à jour dynamiques « sécurisées uniquement », avec un compte dédié pour le DHCP.
+   4. Preuve : ipconfig /all sur le client et le bail dans « Address Leases ».
+
+ÉTAPE C  GROUPES ET UTILISATEURS      groupes de sécurité globaux IT et RH ; un utilisateur dans chacun.
+
+ÉTAPE D  PARTAGES ET PROFIL ERRANT
+   \\DC-XXX\Partage  PARTAGE : Utilisateurs authentifiés = Modifier, Administrateurs = Contrôle total
+                     NTFS    : dossier IT -> groupe IT en Modification ; dossier RH -> groupe RH en Modification
+   L'idée : partage LARGE, NTFS PRÉCIS. Le plus restrictif gagne, donc c'est NTFS qui filtre.
+   Profil errant : fiche de l'utilisateur > Profil > \\DC-XXX\profils$\ituser
+      Le $ final CACHE le partage. Windows 10 ajoute .V6 au dossier (ituser.V6) : c'est normal.
+
+ÉTAPE E  LES DEUX GPO
+   GPO UTILISATEUR  liée à l'OU qui contient les utilisateurs, filtrée sur le groupe IT : interdit le Panneau de configuration,
+                    lance un script de connexion :   net use I: \\DC-XXX\Partage\IT
+   GPO ORDINATEUR   liée à l'OU Ordinateurs : installe 7-Zip. Il faut un fichier .MSI et un chemin RÉSEAU (\\DC-XXX\Logiciels\...),
+                    jamais C:\... ; le groupe « Ordinateurs du domaine » doit pouvoir LIRE le dossier.
+   Puis gpupdate /force et REDÉMARRER le client (un logiciel s'installe au démarrage).
+
+LES PREUVES À CAPTURER
+   ipconfig /all        IP reçue du DHCP                     nslookup domaine      résolu vers 192.168.10.10
+   ituser ouvre IT mais pas RH, et rhuser l'inverse          lecteur I: présent chez ituser, absent chez rhuser
+   Panneau bloqué pour ituser seulement                      fichier témoin retrouvé, profil « Itinérant »
+   gpresult /r et gpresult /h rapport.html                   7-Zip installé sans l'avoir fait à la main
+
+LES 3 PANNES RENCONTRÉES PAR LE CAMARADE
+   Promotion refusée       compte Administrator sans mot de passe -> l'activer et lui donner un mot de passe fort
+   7-Zip ne s'installe pas PC resté dans « Computers » : ce n'est PAS une OU, on ne peut pas y lier de GPO -> déplacer le PC
+   Lecteur I: absent       espace oublié dans net use I: \\...
+AUTRE PANNE TRÈS COURANTE (complément) : « domaine introuvable » à la jonction -> le client n'utilise pas le DC comme DNS.
+'''
+memo = [
+  "Ordre : réseau, AD + DNS, OU, DHCP autorisé, groupes, partages, profil, GPO, preuves.",
+  "DNS du client = IP du contrôleur de domaine.",
+  "Partage large, NTFS précis.",
+  "« Computers » n'est pas une OU : déplacer le PC.",
+  "Logiciel par GPO : .msi, chemin \\\\serveur\\..., lecture pour Ordinateurs du domaine.",
+  "gpupdate /force, redémarrer, gpresult /r.",
+  "$ à la fin d'un partage = partage caché.",
+]
+pieges = ["Mettre 8.8.8.8 comme DNS du client : il ne trouvera pas le domaine.", "Oublier d'autoriser le DHCP dans AD.", "Laisser le PC dans le conteneur Computers.", "Donner un chemin local (C:\\...) pour le MSI.", "Recopier le rapport d'un camarade : le prof verra ses noms et ses captures."]
+
+[[quiz]]
+q = "Le client répond « domaine introuvable » quand tu veux le joindre. Que vérifies-tu d'abord ?"
+choix = ["Que 7-Zip est installé", "Que son serveur DNS est l'adresse du contrôleur de domaine", "Que son profil est errant", "Que le partage est caché"]
+bonne = 2
+expl = "Le client trouve le DC grâce aux enregistrements SRV du DNS du domaine (WIN-4)."
+
+[[quiz]]
+q = "Une GPO ordinateur liée à l'OU Ordinateurs ne s'applique pas. Le PC vient d'être joint au domaine. Cause la plus probable ?"
+choix = ["Le PC est resté dans le conteneur Computers", "Le DHCP a expiré", "L'utilisateur n'est pas administrateur", "Le profil est obligatoire"]
+bonne = 1
+expl = "C'est la panne décrite dans le rapport : déplacer le PC, gpupdate /force, redémarrer."
+
+[[quiz]]
+q = "Quel chemin utiliser pour déployer 7-Zip par GPO ?"
+choix = ["C:\\Logiciels\\7zip.msi", "D:\\7zip.exe", "http://localhost/7zip", "\\\\DC-XXX\\Logiciels\\7zip.msi"]
+bonne = 4
+expl = "Chaque client lit le fichier à travers le réseau : C:\\ désignerait son propre disque."
+
+[[quiz]]
+q = "Partage : Utilisateurs authentifiés = Modifier. NTFS du dossier RH : seul le groupe RH a Modification. ituser (groupe IT) ouvre \\\\DC-XXX\\Partage\\RH. Résultat ?"
+choix = ["Il peut modifier", "Il peut lire seulement", "Accès refusé", "Il devient membre de RH"]
+bonne = 3
+expl = "Aucune autorisation NTFS ne lui correspond : refus implicite, et le plus restrictif gagne (WIN-2)."
+
+[[quiz]]
+q = "Que faut-il faire après l'installation du rôle DHCP sur un serveur du domaine ?"
+choix = ["Le déplacer dans l'OU Ordinateurs", "L'autoriser dans Active Directory", "Désactiver le DNS", "Lui donner une adresse APIPA"]
+bonne = 2
+expl = "Étape B du TP : sans autorisation, il ne distribue pas d'adresses."
+
+[[quiz]]
+q = "Pourquoi le partage des profils s'appelle-t-il « profils$ » ?"
+choix = ["Le $ cache le partage dans l'explorateur réseau", "Le $ le chiffre", "Le $ le met en lecture seule", "C'est obligatoire pour un profil errant"]
+bonne = 1
+expl = "Partage caché : on y accède seulement en tapant son chemin."
+
+[[quiz]]
+q = "Quelle commande produit le rapport HTML des GPO appliquées ?"
+choix = ["gpupdate /h rapport.html", "ipconfig /all > rapport.html", "gpedit.msc /h", "gpresult /h rapport.html"]
+bonne = 4
+expl = "gpresult /r affiche un résumé dans la console."

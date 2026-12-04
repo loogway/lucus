@@ -1,0 +1,91 @@
+# Carte des chapitres (voir modules/POO/parcours.toml pour la signification des champs).
+
+[[chapitre]]
+id = "UNIX-1"
+titre = "Présentation d'Unix et de Linux, distributions"
+doc = "Administration_UNIX"
+pages = "5-11"
+minutes = 15
+poids = "faible"
+notions = ["Unix", "Unix-like", "noyau", "distributions"]
+
+[[chapitre]]
+id = "UNIX-2"
+titre = "Types de fichiers et droits d'accès (notation symbolique et octale)"
+doc = "Administration_UNIX"
+pages = "12-16"
+minutes = 25
+poids = "fort"
+notions = ["fichier ordinaire", "répertoire", "fichier spécial", "tube", "socket", "rwx", "chmod symbolique", "chmod octal", "chown"]
+
+[[chapitre]]
+id = "UNIX-3"
+titre = "Partitions, points de montage, /etc/fstab, systèmes de fichiers"
+doc = "Administration_UNIX"
+pages = "16-22"
+minutes = 25
+poids = "moyen"
+notions = ["partition", "point de montage", "mount", "/etc/fstab", "système de fichiers (ext4, xfs...)"]
+
+[[chapitre]]
+id = "UNIX-4"
+titre = "Les processus (ps, top, htop, pstree)"
+doc = "Administration_UNIX"
+pages = "23-27"
+minutes = 20
+poids = "moyen"
+notions = ["processus", "PID / PPID", "ps", "top", "pstree", "kill et signaux"]
+
+[[chapitre]]
+id = "UNIX-5"
+titre = "Le Shell et ses variables"
+doc = "Administration_UNIX"
+pages = "28-33"
+minutes = 25
+poids = "moyen"
+notions = ["shell", "variable locale", "variable d'environnement", "export", "variables spéciales ($?, $$, $#...)"]
+
+[[chapitre]]
+id = "UNIX-6"
+titre = "Utilisateurs et groupes : /etc/passwd, /etc/shadow, /etc/group, sudo, expiration"
+doc = "Administration_UNIX"
+pages = "34-38"
+minutes = 30
+poids = "fort"
+notions = ["/etc/passwd", "/etc/shadow", "UID / GID", "useradd / usermod / userdel", "groupadd", "sudo et /etc/sudoers", "chage, verrouillage"]
+
+[[chapitre]]
+id = "UNIX-7"
+titre = "Environnement de l'utilisateur et PAM"
+doc = "Administration_UNIX"
+pages = "39-48"
+minutes = 35
+poids = "fort"
+notions = ["fichiers de profil (.bashrc, /etc/profile)", "PAM", "/etc/pam.d", "types auth/account/password/session", "control flags (required, requisite, sufficient, optional)", "limits.conf"]
+
+[[chapitre]]
+id = "UNIX-8"
+titre = "Annuaire OpenLDAP et intégration Linux (NSS, PAM, SSSD) + TP OpenLDAP"
+doc = "Administration_UNIX"
+pages = "49-62"
+minutes = 50
+poids = "fort"
+notions = ["annuaire LDAP", "DIT, DN, entrée, attribut", "client / serveur LDAP", "NSS", "SSSD", "pam_sss", "phpLDAPadmin / LAM"]
+
+[[chapitre]]
+id = "UNIX-9"
+titre = "Partage NFS (+ TP NFS)"
+doc = "Administration_UNIX"
+pages = "63-68"
+minutes = 35
+poids = "fort"
+notions = ["NFS", "/etc/exports", "exportfs", "montage côté client", "options rw / ro / root_squash"]
+
+[[chapitre]]
+id = "UNIX-10"
+titre = "Partage SAMBA (SMB/CIFS) (+ TP SAMBA)"
+doc = "Administration_UNIX"
+pages = "69-74"
+minutes = 35
+poids = "fort"
+notions = ["SMB", "CIFS", "smb.conf", "smbpasswd", "partage avec Windows"]

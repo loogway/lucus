@@ -1,0 +1,91 @@
+id = 38
+titre = "Trigger BEFORE INSERT avec clause WHEN : modifier :NEW (TP triggers 1.2)"
+chapitre = "14 - Les triggers"
+pages = "204-205, 207"
+difficulte = 2
+duree_min = 20
+notions = ["clause WHEN (condition de déclenchement)", "NEW sans deux-points dans WHEN", "affecter :NEW.colonne dans un trigger BEFORE", "valeur par défaut calculée"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_DT_ENTREE"]
+relire = "p. 204 (exemple INS_DT_EMPS et la remarque « pas de : pour OLD et NEW dans la clause WHEN »), p. 207 (exercice 1, question 2)"
+
+enonce = '''
+Exercice 1, question 2 du TP (p. 207), qui reprend l'exemple de la p. 204.
+Règle de gestion : SI LA DATE D'ENTRÉE N'EST PAS DONNÉE, ON PREND LA DATE DU JOUR.
+
+Créez le trigger TRG_DT_ENTREE : lors de l'INSERTION de chaque ligne dans E_EMPLOYE, si DT_ENTREE est NULL,
+le trigger y met la date du jour (SYSDATE).
+La condition « DT_ENTREE est NULL » doit être écrite dans la clause WHEN du trigger (pas dans un IF).
+
+Une date fournie par l'utilisateur doit être conservée, et un UPDATE ne doit pas être concerné.
+Test : INSERT INTO E_EMPLOYE (NO, NOM, PRENOM, SALAIRE) VALUES (555, 'toto', 'titi', 6000);
+       SELECT NO, DT_ENTREE FROM E_EMPLOYE WHERE NO = 555;   ROLLBACK;
+'''
+
+indices = [
+  "Pour MODIFIER la ligne en cours d'insertion, le trigger doit être BEFORE (dans un trigger AFTER, :NEW n'est plus modifiable).",
+  "La clause WHEN se place après FOR EACH ROW, entre parenthèses, et NEW s'y écrit SANS les deux-points : FOR EACH ROW WHEN (NEW.DT_ENTREE IS NULL)",
+  "Corps : BEGIN :NEW.DT_ENTREE := SYSDATE; END;   (ici, avec les deux-points).",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_DT_ENTREE
+  BEFORE INSERT ON E_EMPLOYE              -- BEFORE : on peut encore modifier la ligne
+  FOR EACH ROW
+  WHEN (NEW.DT_ENTREE IS NULL)            -- condition de déclenchement : NEW sans les deux-points
+BEGIN
+  :NEW.DT_ENTREE := SYSDATE;              -- dans le corps : avec les deux-points
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_DT_ENTREE
+  BEFORE INSERT OR UPDATE ON E_EMPLOYE
+  FOR EACH ROW
+  WHEN (NEW.DT_ENTREE IS NULL)
+BEGIN
+  :NEW.DT_ENTREE := SYSDATE;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "insertion sans date : date du jour"
+dml = ["INSERT INTO E_EMPLOYE (NO, NOM, PRENOM, SALAIRE) VALUES (555, 'toto', 'titi', 6000)"]
+sql = "SELECT CASE WHEN TRUNC(DT_ENTREE) = TRUNC(SYSDATE) THEN 'AUJOURDHUI' WHEN DT_ENTREE IS NULL THEN 'NULL' ELSE 'AUTRE' END FROM E_EMPLOYE WHERE NO = 555"
+attendu = [["AUJOURDHUI"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "insertion avec NULL explicite : date du jour"
+dml = ["INSERT INTO E_EMPLOYE (NO, NOM, DT_ENTREE) VALUES (556, 'tata', NULL)"]
+sql = "SELECT CASE WHEN TRUNC(DT_ENTREE) = TRUNC(SYSDATE) THEN 'AUJOURDHUI' WHEN DT_ENTREE IS NULL THEN 'NULL' ELSE 'AUTRE' END FROM E_EMPLOYE WHERE NO = 556"
+attendu = [["AUJOURDHUI"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "insertion avec une date : date conservée"
+dml = ["INSERT INTO E_EMPLOYE (NO, NOM, DT_ENTREE) VALUES (557, 'tutu', DATE '2000-05-05')"]
+sql = "SELECT TO_CHAR(DT_ENTREE, 'YYYY-MM-DD') FROM E_EMPLOYE WHERE NO = 557"
+attendu = [["2000-05-05"]]
+msg = "Une date fournie ne doit pas être remplacée."
+
+[[cas.verifs]]
+type = "dml"
+titre = "un UPDATE n'est pas concerné"
+dml = ["UPDATE E_EMPLOYE SET DT_ENTREE = NULL WHERE NO = 1"]
+sql = "SELECT CASE WHEN DT_ENTREE IS NULL THEN 'NULL' ELSE 'REMPLIE' END FROM E_EMPLOYE WHERE NO = 1"
+attendu = [["NULL"]]
+msg = "La règle ne concerne que l'insertion : le trigger doit être BEFORE INSERT seulement."
+
+[[cas.verifs]]
+type = "source"
+titre = "condition écrite dans la clause WHEN"
+exige = ['FOR\s+EACH\s+ROW\s+WHEN\s*\(\s*NEW\s*\.\s*DT_ENTREE\s+IS\s+NULL\s*\)', ':NEW\s*\.\s*DT_ENTREE\s*:=']
+msg = "L'énoncé impose la clause WHEN (NEW.DT_ENTREE IS NULL) et l'affectation :NEW.DT_ENTREE := ..."

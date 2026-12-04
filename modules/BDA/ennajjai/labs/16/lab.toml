@@ -1,0 +1,93 @@
+id = 16
+titre = "Transactions : COMMIT, ROLLBACK, SAVEPOINT, ROLLBACK TO"
+chapitre = "8 - Les transactions"
+pages = "66-90, 95-96"
+difficulte = 2
+duree_min = 25
+notions = ["transaction implicite", "COMMIT", "ROLLBACK", "SAVEPOINT", "ROLLBACK TO", "visibilité depuis une autre session"]
+style = "script"
+relire = "p. 78 (transaction sous Oracle), p. 84-88 (exemple 2 : SAVEPOINT et ROLLBACK TO), p. 89-90 (exemples 3 et 4)"
+
+setup = '''
+CREATE TABLE TRANSA (
+  ID  NUMBER(5) PRIMARY KEY,
+  NOM VARCHAR2(20)
+);
+'''
+
+enonce = '''
+La table TRANSA (ID, NOM) du TP p. 94 est déjà créée. Écrivez un script SQL (pas de bloc PL/SQL, de simples
+ordres terminés par ;) qui fait EXACTEMENT ceci, dans cet ordre :
+
+  1. insère (1, 'Rachid'), puis pose un point de sauvegarde P1 ;
+  2. insère (2, 'Said'), puis pose un point de sauvegarde P2 ;
+  3. insère (3, 'Mohammed') ;
+  4. annule UNIQUEMENT l'insertion de Mohammed, en revenant au point P2 ;
+  5. valide la transaction ;
+  6. insère (4, 'Karim') ;
+  7. annule cette dernière insertion.
+
+À la fin, une AUTRE session doit voir exactement Rachid et Said, et votre propre session aussi.
+Les données déjà présentes dans la table, s'il y en a, ne doivent pas être touchées.
+'''
+
+indices = [
+  "SAVEPOINT P1;  crée un point de contrôle dans la transaction en cours. ROLLBACK TO P1; annule ce qui a été fait APRÈS ce point, sans terminer la transaction.",
+  "Après ROLLBACK TO P2, Rachid et Said sont toujours là mais pas encore validés : il faut COMMIT.",
+  "Le dernier ROLLBACK (sans TO) annule tout depuis le dernier COMMIT : seulement Karim.",
+]
+
+solution = '''
+INSERT INTO TRANSA VALUES (1, 'Rachid');     -- début implicite de la transaction
+SAVEPOINT P1;                                -- point de contrôle après Rachid
+INSERT INTO TRANSA VALUES (2, 'Said');
+SAVEPOINT P2;                                -- point de contrôle après Said
+INSERT INTO TRANSA VALUES (3, 'Mohammed');
+ROLLBACK TO P2;                              -- annulation partielle : Mohammed disparaît, la transaction continue
+COMMIT;                                      -- validation : Rachid et Said deviennent durables et visibles des autres sessions
+INSERT INTO TRANSA VALUES (4, 'Karim');      -- nouvelle transaction implicite
+ROLLBACK;                                    -- annulation totale de cette transaction : Karim disparaît
+'''
+
+piege = '''
+INSERT INTO TRANSA VALUES (1, 'Rachid');
+INSERT INTO TRANSA VALUES (2, 'Said');
+COMMIT;
+'''
+
+[[cas]]
+nom = "table vide au départ"
+
+[[cas.verifs]]
+type = "session2"
+titre = "une autre session voit Rachid et Said"
+sql = "SELECT ID, NOM FROM TRANSA ORDER BY ID"
+attendu = [[1, "Rachid"], [2, "Said"]]
+msg = "Depuis une autre session on doit voir exactement (1, Rachid) et (2, Said) : vérifiez ROLLBACK TO P2 puis COMMIT."
+
+[[cas.verifs]]
+type = "query"
+titre = "votre session voit la même chose (Karim annulé)"
+sql = "SELECT ID, NOM FROM TRANSA ORDER BY ID"
+attendu = [[1, "Rachid"], [2, "Said"]]
+msg = "Dans votre session, Karim doit avoir été annulé par le ROLLBACK final."
+
+[[cas.verifs]]
+type = "source"
+titre = "le scénario demandé est suivi (savepoints, annulation partielle)"
+exige = ['SAVEPOINT\s+P1', 'SAVEPOINT\s+P2', 'INSERT[^;]*Mohammed', 'ROLLBACK\s+TO\s+(SAVEPOINT\s+)?P2', 'INSERT[^;]*Karim[^;]*;\s*ROLLBACK\s*;']
+msg = "Le script doit insérer Mohammed puis l'annuler par ROLLBACK TO P2, et insérer Karim puis l'annuler par ROLLBACK."
+
+[[cas]]
+nom = "table non vide au départ"
+cache = true
+avant = '''
+INSERT INTO TRANSA VALUES (9, 'Zineb');
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "les données existantes sont conservées"
+sql = "SELECT ID, NOM FROM TRANSA ORDER BY ID"
+attendu = [[1, "Rachid"], [2, "Said"], [9, "Zineb"]]
+msg = "La ligne déjà présente (9, Zineb) ne doit pas disparaître."

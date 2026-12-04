@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.doc binary
+*.docx binary
+*.pptx binary
+*.zip binary
+# documents des profs : gardés octet pour octet
+modules/*/*/ressources/** -text

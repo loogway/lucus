@@ -1,0 +1,68 @@
+a_retenir = "Un enregistrement regroupe plusieurs champs sous un seul nom ; %ROWTYPE en crée un tout fait à l'image d'une ligne de table."
+memo = [
+  "TYPE t_rec IS RECORD (champ1 type1, champ2 type2);  puis  v_rec t_rec;  (deux étapes : le type, puis la variable).",
+  "Accès à un champ : v_rec.champ1",
+  "v_ligne E_CLIENT%ROWTYPE; : un champ par colonne, mêmes noms et mêmes types.",
+  "SELECT * INTO v_ligne FROM E_CLIENT WHERE NO = 1;  remplit toute la ligne.",
+  "SELECT a, b INTO v_rec FROM ... : le nombre et l'ordre des colonnes doivent correspondre aux champs.",
+  "Comparable à une struct en C ; les champs peuvent avoir des types différents.",
+]
+fiche = '''
+Définition (p. 23) : un enregistrement (record) est une structure composite qui regroupe plusieurs variables
+de types différents sous un même nom. Chaque élément s'appelle un CHAMP. Comparable à une struct en C ou à
+une ligne de table.
+
+Enregistrement défini par le programmeur (p. 24), en deux étapes :
+   TYPE t_rec_emp IS RECORD (
+     num E_EMPLOYE.NO%TYPE,
+     nom E_EMPLOYE.NOM%TYPE
+   );
+   v_emp t_rec_emp;                      -- la variable
+
+Enregistrement calqué sur une table (p. 38) :
+   v_client E_CLIENT%ROWTYPE;            -- un champ par colonne de E_CLIENT
+
+Accès aux champs :  v_emp.nom   v_client.VILLE
+
+Remplissage par SELECT (p. 36-38) :
+   SELECT NOM, PRENOM INTO v_emp.nom, v_emp.pre FROM ... ;      -- champ par champ (exemple 4)
+   SELECT NOM, PRENOM INTO v_emp FROM ... ;                     -- tout l'enregistrement (exemple 5)
+   SELECT * INTO v_client FROM E_CLIENT WHERE NO = 1;           -- %ROWTYPE (exemple 6)
+
+Pièges : TYPE déclare un type, pas une variable (il faut la seconde ligne) ; on ne peut pas afficher un
+enregistrement entier avec PUT_LINE, seulement ses champs.
+'''
+
+[[quiz]]
+q = "Après TYPE t_emp IS RECORD (nom VARCHAR2(20), sal NUMBER); que manque-t-il pour utiliser un enregistrement ?"
+choix = ["Rien, t_emp est utilisable", "Déclarer une variable de ce type : v_emp t_emp;", "Un COMMIT", "Un curseur"]
+bonne = 2
+expl = "TYPE définit un modèle ; il faut ensuite déclarer une variable de ce type (p. 24)."
+
+[[quiz]]
+q = "v_client E_CLIENT%ROWTYPE; Comment lire la ville ?"
+choix = ["v_client(VILLE)", "v_client.VILLE", "E_CLIENT.VILLE", "v_client->VILLE"]
+bonne = 2
+expl = "Accès par la notation pointée : enregistrement.champ."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples ?"
+code = '''
+DECLARE
+  TYPE t_emp IS RECORD (nom VARCHAR2(50), prenom VARCHAR2(25));
+  v_emp t_emp;
+BEGIN
+  SELECT NOM, PRENOM INTO v_emp FROM E_EMPLOYE WHERE NO = 3;
+  DBMS_OUTPUT.PUT_LINE(v_emp.prenom || ' ' || v_emp.nom);
+END;
+'''
+choix = ["Hayani Mourad", "Mourad Hayani", "Une erreur : INTO n'accepte pas un enregistrement", "Rien"]
+bonne = 2
+sortie = ["Mourad Hayani"]
+expl = "INTO accepte un enregistrement dont les champs correspondent aux colonnes (exemple 5, p. 37)."
+
+[[quiz]]
+q = "Quel avantage a E_CLIENT%ROWTYPE sur un TYPE ... IS RECORD écrit à la main ?"
+choix = ["Il est plus rapide à l'exécution", "Il suit automatiquement la structure de la table", "Il peut contenir plusieurs lignes", "Il ne consomme pas de mémoire"]
+bonne = 2
+expl = "Si une colonne est ajoutée ou modifiée, l'enregistrement %ROWTYPE s'adapte sans changer le code."

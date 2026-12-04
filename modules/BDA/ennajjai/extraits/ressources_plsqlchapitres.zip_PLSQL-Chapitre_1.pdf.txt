@@ -1,0 +1,2292 @@
+SOURCE : ressources/plsqlchapitres.zip::PLSQL-Chapitre 1.pdf
+
+
+===== page 1 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Bases de Données Avancées PL/SQL
+Chapitre 1 : Introduction
+Pr. Abidi Ilham
+Année universaitaire 2025/2026
+1/61
+===== page 2 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sommaire
+1 Représentation du PL/SQL
+PL/SQL
+Avantages de PL/SQL
+Structure de PL/SQL
+Affichage
+2 Les Variables
+Déclaration des Variables
+Types des Variables
+La portée des variables
+La portée des variables
+Résolution de noms
+Opérateurs
+3 Traitements Conditionnels
+4 Traitements Itératifs (Répétitifs)
+2/61
+===== page 3 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sommaire
+1 Représentation du PL/SQL
+PL/SQL
+Avantages de PL/SQL
+Structure de PL/SQL
+Affichage
+2 Les Variables
+3 Traitements Conditionnels
+4 Traitements Itératifs (Répétitifs)
+3/61
+===== page 12 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+PL/SQL
+PL/SQL : Procedural Language for Structured Query Language
+est un langage propriétaire créé par Oracle, utilisé dans le cadre
+de bases de données relationnelles. Il permet de combiner des
+requêtes SQL, des boucles, des tests, ... pour définir des
+procédures, des fonctions, des déclencheurs,...
+Il s’agit d’une extension procédurale du SQL permettant
+d’effectuer des traitements complexes sur une base de données.
+Langage procédural :
+,→ Les variables
+,→ Les structures de contrôle et les boucles
+,→ Les procédures, les fonctions, les triggers et les packages
+Langage structuré en blocs (ensemble d’instructions)
+Externe (anonyme) ou stocké en base (procédure, fonctions ou
+triggers)
+S’intègre dans les outils SQL*FORMS, SQL*PLUS, PRO*C, etc.
+4/61
+===== page 15 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+PL/SQL
+En effet, le SQL est un langage déclaratif non procédural
+permettant d’exprimer des requêtes dans un langage relativement
+simple. En contrepartie il n’intègre aucune structure de contrôle
+permettant par exemple d’exécuter une boucle itérative.
+Ainsi PL/SQL permet de manipuler de façon complexe les
+données contenues dans une base Oracle en transmettant un
+bloc de programmation au SGBD au lieu d’envoyer une requête
+SQL.
+D’où les traitements sont directement réalisés par le SGBD. Cela
+a pour effet notamment de réduire le nombre d’échanges à
+travers le réseau et donc d’optimiser les performances des
+applications.
+5/61
+===== page 16 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Environnement PL/SQL
+La figure suivante présente la façon avec laquelle le moteur PL/SQL
+traite un bloc PL/SQL.
+De telle sorte qu’un Bloc PL/SQL contient un regroupement
+logique de :
+déclarations procédurales
+et d’ordres SQL.
+Alors, le moteur PL/SQL exécute des instructions procédurales,
+mais envoi les requêtes SQL au moteur SQL dans la base de
+données Oracle.
+6/61
+===== page 21 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Avantages de PL/SQL
+PL/SQL joue un rôle central entre le serveur Oracle (à travers les
+procédures, les fonctions, les packages, les déclencheurs de la
+base de données, etc.) et les différents outils de développement
+d’Oracle.
+PL/SQL peut regrouper un ensemble de requêtes SQL en un seul
+bloc et les envoie au serveur en une seule fois, ce qui réduit le
+trafic au niveau du serveur et augmente la performance.
+PL/SQL peut être utilisé par les outils d’Oracle (Forms, Reports,
+Designer2000,etc.)
+Les possibilités offertes sont les mêmes qu’avec des langages
+impératifs (instructions en séquence) classiques.
+Le PL/SQL permet aussi de faire appel à des procédures externes
+qui sont écrites dans un autre langage (de troisième génération,
+généralement le langage C).
+7/61
+===== page 22 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Avantages de PL/SQL
+Langage portable
+Utilisation de variable de stockage
+Utilisation de type simple ou de type structure dynamiquement (
+%TYPE, %ROWTYPE, etc.)
+Utilisation des structures de contrôle des langages procéduraux
+Gestion et manipulation des erreurs
+Création d’ordre SQL dynamique
+8/61
+===== page 27 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Structure de PL/SQL
+Un script PL/SQL est interprété par SQL+
+Un script écrit en PL/SQL se termine obligatoirement par un /
+Chaque instruction se termine par ‘ ;’
+S’il y a des erreurs de compilation, il est possible d’afficher les
+messages d’erreur avec la commande SQL+ : SHOW ERRORS .
+On peut inclure des commentaires dans un bloc PL/SQL
+– commentaires sur une seule ligne
+/* .........*/ commentaires sur plusieurs lignes (Il y a espace ou
+Entrée après /*)
+9/61
+===== page 30 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Syntaxe de PL/SQL
+Tout code écrit dans un langage procédural est formé de blocs.
+Chaque bloc comprend une section de déclaration de variables,
+et un ensemble d’instructions dans lequel les variables déclarées
+sont visibles.
+Au total il y a 3 parties dans un bloc PL/SQL qui sont délimitées
+par des marqueurs :
+10/61
+===== page 31 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Syntaxe de PL/SQL
+11/61
+===== page 33 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Affichage
+Pour afficher le contenu d’une variable, les procédures
+DBMS_OUTPUT.PUT() et DBMS_OUTPUT.PUT_LINE() prennent
+en argument une valeur à afficher ou une variable dont la valeur
+est à afficher.
+=⇒ Par défaut, les fonctions d’affichage sont désactivées Il convient,
+à moins que vous ne vouliez rien voir s’afficher, de les activer
+avec la commande SQL+ : SET SERVEROUTPUT ON.
+12/61
+===== page 34 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Affichage
+Exemple
+13/61
+===== page 35 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sommaire
+1 Représentation du PL/SQL
+2 Les Variables
+Déclaration des Variables
+Types des Variables
+La portée des variables
+La portée des variables
+Résolution de noms
+Opérateurs
+3 Traitements Conditionnels
+4 Traitements Itératifs (Répétitifs)
+14/61
+===== page 38 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Déclaration des Variables
+=⇒ Syntaxe :
+<nom variable> [CONSTANT] <type> [NOT NULL] [DEFAULT | :=
+expr] ;
+CONSTANT indique que la valeur de la variable ne pourra pas
+être modifiée dans le code du bloc PL/SQL (une constante).
+Alors, elle doit être initialisée lors de la déclaration par expr.
+NOT NULL indique que la variable ne peut pas être NULL, donc
+expr doit être indiqué.
+DEFAULT ou bien « := » permettent d’initialiser les variables.
+15/61
+===== page 42 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Déclaration des Variables
+=⇒ Affectation (où « := » est l’opérateur d’affectation)
+<NOM_VARIABLE> : = Valeur ;
+=⇒ Le nom des variables ne doit pas être le même que celui d’une
+colonne ou d’une table de la base de données.
+=⇒ Le langage PL/SQL n’est pas sensible à la casse.
+=⇒ Il est préférable de précéder le nom des variables par ’v_’.
+Ex. : v_sal, v_nom, etc.
+16/61
+===== page 50 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Types des Variables
+Plusieurs types de variables sont manipulés par un programme
+PL/SQL :
+Variables PL/SQL :
+,→ scalaires :(Constantes) recevant une seule valeur d’un type SQL
+(type Oracle), où nous utiliserons directement les mêmes types
+primitifs que dans les tables ou à travers un type d’une colonne
+d’une table déjà défini ( %TYPE) ;
+,→ composites : %ROWTYPE, RECORD et TYPE ;
+,→ références : REF ;
+,→ LOB : locators.
+Variables non PL/SQL :
+,→ Variables Attachées : définies sous SQL*Plus (de substitution
+et globales) ;
+,→ variables hôtes : déclarées dans des programmes pré-compilés.
+17/61
+===== page 53 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Types des Variables Oracle
+20/61
+===== page 57 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Conversion de types de données
+Il y a deux types de conversions :
+Conversion explicite : Le programmeur peut utiliser des
+fonctions standards comme TO_DATE, TO_CHAR, etc.
+Conversion implicite : réalisées automatiquement par le
+moteur PL/SQL , par le biais de :
+Évaluation d’expressions : en fonction opérandes en présence,
+Affectation des variables.
+21/61
+===== page 58 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Conversion de types de données
+Évaluation d’expressions :
+22/61
+===== page 59 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Type dérivé
+Il est possible d’utiliser les types dérivés (ou des types implicites) en
+utilisant les attribut %TYPE et %ROWTYPE :
+%TYPE : référence à un type existant qui est soit une colonne
+d’une table soit une variable définie précédemment.
+=⇒ L’attribut %TYPE permet de déclarer une variable scalaire à
+partir :
+,→ soit de la définition d’une colonne de la base de données
+(référence au dictionnaire de données) :
+nom_variable nom_table.nom_colonne %TYPE ;
+Ex. : LC$Num CLIENTS.numCli%TYPE ;
+,→ ou d’une autre variable déclarée précédemment
+nom_variable nom_variable_ref%TYPE ;
+Ex. : LC$Dat1 DATE ;
+LC$Dat2 LC$Dat1%TYPE ;
+=⇒ Avec %TYPE ,PL/SQL détermine le type de donnée et la taille
+de la variable.
+23/61
+===== page 60 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Type dérivé
+%ROWTYPE : référence à un type existant qui est soit une
+colonne d’une table soit une variable définie précédemment.
+=⇒ L’attribut %ROWTYPE déclare une variable composite à partir
+d’un ensemble de colonnes. La variable peut contenir toutes ou
+certaines colonnes d’une table (référence au dictionnaire de
+données)
+,→ Pour une table :
+nom_variable nom_table%ROWTYPE ;
+Ex. : LR$CLIENTS CLIENTS%ROWTYPE ;
+,→ Pour un curseur :
+nom_variable nom_curseur%ROWTYPE ;
+Ex. : LR$CURS_CLI CLIENTS_CURS%ROWTYPE ;
+=⇒ Les colonnes récupérées par la directive
+=⇒ %ROWTYPE permet de déclarer une structure composée de
+colonnes de tables, elle ne convient pas à des structures de
+données personnalisées.
+24/61
+===== page 68 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sous type et Structure
+Vous pouvez également créer des sous-types :
+SUBTYPE nom_sous-type IS type ;
+Ex. : SUBTYPE entier_court IS SMALLINT ;
+i entier_court ;
+Le type de données RECORD définit vos propres structures de
+données. Les types RECORD peuvent inclure des types LOB
+(BLOB, CLOB et BFILE) ou des extensions objets (REF, TABLE ou
+VARRAY).
+La syntaxe générale pour déclarer un RECORD est la suivante :
+TYPE nomRecord IS RECORD
+(nomChamp1 typeDonnées1 [[NOT NULL] := | DEFAULT
+expression] [, nomChamp2 typeDonnées... ] ... ) ;
+Les types RECORD ne peuvent pas être stockés dans une table.
+En revanche, il est possible qu’un champ d’un RECORD soit
+lui-même un RECORD, ou soit déclaré avec les directives
+%TYPE ou %ROWTYPE.
+Les RECORD ne peuvent pas être comparés (nullité, égalité et
+inégalité).
+25/61
+===== page 69 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sous type et Structure
+Exemple
+Code PL/SQL Commentaires
+Déclaration du RECORD contenant
+4 champs ;initialisation du champ
+usine par défaut.
+Déclaration de deux variables de type
+RECORD
+Le RECORD vols_rec est déclaré
+avec 4 champs : le premier qui est
+lui-même un RECORD, le deuxième
+et le troisième sont déclarés
+respectivement avec les directives
+%TYPE et %ROWTYPE.
+Initialisation des champs d’un
+RECORD.
+Affectation d’un RECORD.
+26/61
+===== page 70 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Variables non PL/SQL : - Variables de Substitution
+Il est possible de passer en paramètres d’entrée d’un bloc
+PL/SQL des variables définies sous SQL*Plus.
+=⇒ Ces variables sont dites de Substitution.
+On accède aux valeurs d’une telle variable dans le codePL/SQL
+en faisant préfixer le nom de la variable du symbole « & » (avec
+ou sans guillemets simples suivant qu’il s’agit d’un nombre ou
+pas).
+Avec la directive ACCEPT, vous pouvez indiquer un message à
+l’utilisateur pour l’inviter à entrer la valeur de la variable :
+ACCEPT nom_de_la_variable [PROMPT texte_a_afficher] [HIDE]
+On indique le nom de la variable à renseigner et le texte à
+afficher à l’utilisateur (est optionnel).
+L’option HIDE rendra la saisie « aveugle » (les caractères saisis
+par l’utilisateur ne s’affichent pas à la frappe).
+Il ne faut pas déclarer des variables de substitution dans un bloc
+PL/SQL.
+27/61
+===== page 71 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Variables non PL/SQL : - Variables de Substitution
+Exemple
+La Figure suivante illustre un exemple de deux variables de substitution.
+On extrait la désignation et le prix d’un article.
+Sa référence et l’augmentation ajouté au prix sont lus au clavier, ensuite le prix
+est ajouté à l’augmentation pour avoir nouveau prix de l’article.
+Il faut écrire le code de l’exemple dans un script et non pas par copier-coller vers
+SQL*Plus (à cause des instructions d’entrée ACCEPT).
+Code PL/SQL Sous SQL*Plus
+28/61
+===== page 72 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Variables non PL/SQL : -Variable de Session
+Il est possible de définir des Variables de Session (ou globales)
+définies sous SQL*Plus au niveau d’un bloc PL/SQL.
+Ces variables sont appelée aussi des Variables de Liaison.
+permettant de :
+stocker les entrées utilisateurs ;
+visualiser le contenu d’une variable à travers plusieurs exécutions
+successives de blocs PL/SQL ;
+La directive SQL*Plus à utiliser en
+début de bloc est VARIABLE.
+Sous PL/SQL , il faut faire préfixer
+le nom de la variable de session du
+symbole « : ».
+L’affichage de la variable sous
+SQL*Plus est réalisé par la directive
+PRINT.
+29/61
+===== page 73 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Variables non PL/SQL : - Variables de Session
+Exemple
+La Figure suivante illustre un exemple de variable de session.
+Code PL/SQL Sous SQL*Plus
+30/61
+===== page 74 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La portée des variables
+Une variable est accessible dans le bloc dont lequel elle a été
+déclarée et dans les blocs secondaires (imbriqués) ;
+Si le nom d’une variable déclarée dans le bloc principal est
+réutilisé (i.e. La variable est redéclarée) dans un bloc secondaire,
+c’est une nouvelle variable qui est créée.
+La Figure suivante illustre illustre un exemple sur la portée des
+variables.
+31/61
+===== page 75 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La portée des variables
+Exemple
+Code PL/SQL Résultat
+Au début du bloc principal
+v1 = 1
+Au début du bloc principal
+v2 = 5
+Dans le bloc secondaire
+v1 = 9
+Avant la modification →
+Dans le bloc secondaire
+v2 = 5
+Après la modification →
+Dans le bloc secondaire
+v2 = 55
+A la fin du bloc principal
+v1 = 1
+A la fin du bloc principal
+v2 = 55
+Procédure PL/SQL
+terminée.
+32/61
+===== page 76 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Résolution de noms
+Lors des conflits potentiels de noms (variables ou colonnes) dans
+des instructions SQL (principalement INSERT,UPDATE ,DELETE
+et SELECT ), le nom de la colonne de la table est prioritairement
+interprété au détriment de la variable (de même nom).
+Dans l’exemple suivant, l’instruction DELETE supprime tous les
+clients (et non pas seulement le client ’Sam’),
+,→ car Oracle considère les deux identificateurs comme la colonne
+de la table et non pas comme deux variables différentes !
+=⇒ On ne vas pas tester cet exemple pour conserver la base intacte.
+33/61
+===== page 77 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Résolution de noms
+Pour se prémunir de tels effets de bord, deux solutions existent :
+,→ La première consiste à nommer toutes les variables explicitement
+et différemment des colonnes.
+,→ La deuxième consiste à utiliser une étiquette de bloc (block
+label) pour lever les ambiguïtés.
+La figure suivante illustre des solutions concernant notre
+exemple :
+Préfixer les variables Étiquette de bloc
+34/61
+===== page 78 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Opérateurs
+Les opérateurs SQL
+• Logiques,
+• Arithmétiques,
+• Exponentiel (**),
+• Concaténation (∥),
+• Parenthèses,
+• et d’autre ...
+sont disponibles aussi avec PL/SQL. Les règles de priorité sont les
+mêmes que dans le cas de SQL.
+L’opérateur IS NULL permet de tester une expression avec la
+valeur NULL . Toute expression arithmétique contenant une
+valeur nulle est évaluée à NULL .
+35/61
+===== page 79 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Opérateurs
+La figure suivante illustre quelques utilisations possibles
+d’opérateurs logiques :
+Code PL/SQL Commentaires
+Incrémentation, opérateur +
+v_booleen reçoit NULL du fait de la condition.
+v_booleen reçoit TRUE car la condition est
+vraie.
+36/61
+===== page 80 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sommaire
+1 Représentation du PL/SQL
+2 Les Variables
+3 Traitements Conditionnels
+4 Traitements Itératifs (Répétitifs)
+37/61
+===== page 81 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Traitements Conditionnels : IF
+Le IF fonctionne de la même façon que dans les autres langages
+impératifs.
+Suivant les tests à programmer, on peut distinguer trois formes
+de structure IF :
+38/61
+===== page 82 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Traitements Conditionnels : IF (Exemple)
+39/61
+===== page 83 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Traitements Conditionnels : Conditions Booléennes
+Les variables booléennes pouvant prendre trois valeurs (TRUE,
+FALSE, NULL).
+Il est à noter que la négation de NULL (NOT NULL) renvoie une
+valeur nulle.
+Les tableaux suivants précisent le résultat d’opérateurs logiques
+qui mettent en jeu des variables booléennes :
+Le résultat de AND avec une opérande
+NULL donne NULL, sauf dans le cas où
+l’autre opérande est FALSE alors ça
+sera FALSE.
+Le résultat de OR avec une opérande
+NULL donne NULL, sauf dans le cas où
+l’autre opérande est TRUE alors ça sera
+TRUE.
+40/61
+===== page 84 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Traitements Conditionnels : CASE
+La structure CASE permet d’exécuter une séquence d’instructions
+en fonction de différentes conditions.
+La structure CASE est utile lorsqu’il faut évaluer une même
+expression et proposer plusieurs traitements pour diverses
+conditions.
+En fonction de la nature de l’expression et des conditions, une
+des deux écritures suivantes peut être utilisée :
+41/61
+===== page 85 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Traitements Conditionnels : CASE (Exemple)
+La clause ELSE est optionnelle et elle est utilisée pour représenter le cas par défaut.
+La figure suivante décrit l’écriture avec IF d’une programmation qu’il est plus rationnel
+d’effectuer avec une structure CASE (de type searched) :
+IF Searched CASE
+42/61
+===== page 86 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Sommaire
+1 Représentation du PL/SQL
+2 Les Variables
+3 Traitements Conditionnels
+4 Traitements Itératifs (Répétitifs)
+43/61
+===== page 87 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure tant que : WHILE
+Les trois structures répétitives tant que, répéter et pour
+utilisent l’instruction LOOP. . . END LOOP
+La structure tant que se programme à l’aide de la syntaxe
+suivante :
+La structure tant que est la plus puissante car elle permet de
+programmer aussi un répéter et un pour. Elle doit être utilisée
+quand il est nécessaire de tester une condition avant d’exécuter
+les instructions contenues dans la boucle.
+44/61
+===== page 88 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure tant que : WHILE
+La structure tant que permet de répéter une séquence de
+commandes tant que la condition reste vraie.
+,→ Avant chaque itération (et notamment avant la première), la
+condition est évaluée.
+,→ Si elle est vraie, la séquence d’instructions est exécutée, puis la
+condition est réévaluée pour un éventuel nouveau passage dans
+la boucle.
+,→ Ce processus continue jusqu’à ce que la condition soit fausse
+pour passer en séquence après le END LOOP.
+,→ Quand la condition n’est jamais vraie, la séquence d’instructions
+ne sera jamais exécutée et on passe à la séquence après le END
+LOOP.
+Quand la condition n’est jamais fausse, on dit que le programme
+boucle à l’infini.
+45/61
+===== page 89 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure tant que : WHILE (Exemple)
+La figure suivante décrit la programmation de deux tant que :
+,→ Le premier calcule la somme des 100 premiers entiers.
+,→ Le second recherche le premier numéro 4 dans une chaîne de caractères.
+Condition simple Condition composée
+46/61
+===== page 90 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure répéter : LOOP EXIT
+La structure répéter se programme à l’aide de la syntaxe
+suivante :
+Elle permet de répéter une séquence de commandes.
+L’instruction EXIT [WHEN condition ] permet de quitter une
+boucle.
+La particularité de cette structure est que la première itération
+est effectuée quelles que soient les conditions initiales.
+47/61
+===== page 91 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure répéter : LOOP EXIT
+La condition n’est évaluée qu’en fin de boucle.
+,→ Si aucune condition n’est spécifiée (EXIT présent sans WHEN
+condition), la sortie de la boucle est immédiate dès la fin des
+instructions.
+,→ Si la condition est fausse, la séquence d’instructions est de
+nouveau exécutée. Ce processus continue jusqu’à ce que la
+condition soit vraie pour passer en séquence après le END LOOP.
+,→ Quand la condition n’est jamais vraie (ou EXIT [WHEN condition
+] absent) , on dit aussi que le programme boucle à l’infini (Alors,
+de préférence il faut au moins utiliser EXIT).
+Cette structure doit être utilisée quand il n’est pas nécessaire de
+tester la condition avec les données initiales avant d’exécuter les
+instructions contenues dans la boucle.
+48/61
+===== page 92 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure répéter : LOOP EXIT (Exemple)
+La figure suivante décrit la programmation de deux répéter :
+,→ Le premier calcule la somme des 100 premiers entiers.
+,→ Le second recherche le premier numéro 4 dans une chaîne de caractères.
+Condition simple Condition composée
+49/61
+===== page 93 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure pour : FOR
+Célèbre pour les parcours de vecteurs, tableaux et matrices en
+tout genre, la structure FOR se caractérise par la connaissance a
+priori du nombre d’itérations que le programmeur souhaite faire
+effectuer à son algorithme.
+La syntaxe générale de cette structure est la suivante :
+50/61
+===== page 94 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure pour : FOR
+Elle permet de répéter une séquence de commandes une fois
+pour chaque élément dans l’intervalle délimité par deux
+expressions.
+,→ Le nombre d’itérations est calculé dès le premier passage dans la
+condition et n’est jamais réévalué par la suite quelles que soient
+les instructions au sein de la boucle.
+,→ À la première itération le compteur reçoit automatiquement la
+valeur initiale (valInf). Après chaque passage le compteur est de
+fait incrémenté (ou décrémenté si l’option REVERSE a été
+choisie).
+,→ La sortie de la boucle est automatique après l’itération
+correspondant à la valeur finale du compteur (valSup).
+La déclaration de la variable compteur n’est pas obligatoire. Il
+ne faut pas modifier cette variable dans le corps de la boucle (ou
+alors si on veut modifier volontairement son pas).
+51/61
+===== page 95 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure pour : FOR (Exemple)
+La figure suivante décrit la programmation de deux répéter :
+,→ Le premier calcule la somme des 100 premiers entiers.
+,→ Le second recherche le premier numéro 4 dans une chaîne de caractères.
+Condition simple Condition composée
+52/61
+===== page 96 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure pour : FOR (Exemple)
+Cette structure convient bien pour le premier exemple car on sait
+a priori qu’il faut faire 100 itérations.
+Pour le second, cette structure peut être utilisée mais est moins
+efficace car elle impose de parcourir tous les éléments de la
+chaîne alors qu’on pourrait interrompre le traitement dès le
+numéro trouvé.
+De plus il est nécessaire de modifier le test dans la boucle de
+manière à ne garder que le premier numéro trouvé (et pas le
+dernier si le test n’était pas changé).
+A la fin de la boucle FOR la variable v_compteur de cette boucle
+revient à son état initial avant l’exécution de la boucle (même si
+elle est déclarée). Alors, si on aura besoin d’utiliser la valeur de
+la variable v_compteur trouvée au sein de la boucle en dehors de
+cette dernière, il faut la stocker dans une autre variable (c’est ce
+qu’on a effectué dans le second exemple en utilisant la variable
+v_indice).
+53/61
+===== page 97 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La structure pour : FOR (Exemple)
+L’exemple suivant montre qu’ à la fin de la boucle FOR, la variable v_compteur revient
+à son état initial (v_compteur égale à 1).
+54/61
+===== page 98 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Boucles avec étiquettes
+Comme les blocs de traitements, les boucles peuvent être
+étiquetées.
+L’étiquette est notée par un identifiant qui apparaît après
+l’instruction de fin de boucle par la syntaxe suivante :
+Ce mécanisme présente les deux avantages suivants :
+,→ meilleure lisibilité du code ;
+,→ sortie possible de plusieurs boucles imbriquées : de la boucle
+courante et de celle(s) qui l’inclut(ent).
+L’exemple suivant décrit la programmation de la recherche d’un
+code d’une carte bleue (ici 8595) en considérant tous les codes
+possibles (en partant de 0000). Quatre boucles sont imbriquées
+et on doit sortir du programme dès que le code est trouvé pour
+ne pas examiner les autres combinaisons.
+55/61
+===== page 99 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+Boucles avec étiquettes (Exemple)
+Déclarations Code PL/SQL
+56/61
+===== page 100 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La directive CONTINUE
+La version 11g de PL/SQL propose la directive CONTINUE.
+Comme pour Java, cette directive, au sein d’une structure
+répétitive, interrompt l’itération en cours et revient au début de
+la structure :
+,→ à la condition pour un WHILE,
+,→ à l’itération suivante pour un FOR ou
+,→ à l’instruction qui suit le LOOP pour LOOP EXIT pour
+éventuellement refaire une nouvelle itération.
+À l’inverse, la directive EXIT interrompt à la fois l’itération mais
+aussi la structure répétitive.
+La syntaxe revêt une forme inconditionnelle et une forme
+conditionnelle (avec WHEN ) :
+Si vous utilisez la directive CONTINUE dans une boucle FOR
+manipulant un curseur (étudié par la suite), vous fermez
+automatiquement le curseur.
+57/61
+===== page 101 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+La directive CONTINUE (Exemple)
+Dans l’exemple suivant, la directive CONTINUE déroute le
+programme après l’instruction LOOP.
+Bloc PL/SQL Résultat
+Dans la boucle, x = 0
+Dans la boucle, x = 1
+Dans la boucle, x = 2
+Après CONTINUE, x
+= 3
+Dans la boucle, x = 3
+Après CONTINUE, x
+= 4
+Dans la boucle, x = 4
+Après CONTINUE, x
+= 5
+Après la structure, x =
+5
+Procédure PL/SQL
+terminée avec succès.
+58/61
+===== page 102 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+L’instruction GOTO
+L’instruction GOTO effectue un branchement sans condition sur
+une autre commande de la même section.
+Le format d’une instruction GOTO est le suivant :
+Nom_Etiquette est le nom d’une étiquette identifiant
+l’instruction cible
+L’instruction GOTO comporte plusieurs limites :
+,→ L’étiquette doit être suivie d’au moins un ordre exécutable.
+,→ L’étiquette cible doit être dans la même portée que l’instruction
+GOTO, chacune des structures suivantes maintien sa propre
+portée : fonctions, procédures, blocs anonymes, instruction IF,
+boucles LOOP, gestionnaire d’exceptions, instruction CASE.
+,→ L’étiquette cible doit être dans la même partie de bloc que le
+GOTO.
+59/61
+===== page 103 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+L’instruction GOTO (Exemple)
+60/61
+===== page 104 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Représentation
+du PL/SQL
+PL/SQL
+Avantages de
+PL/SQL
+Structure de PL/SQL
+Affichage
+Les Variables
+Déclaration des
+Variables
+Types des Variables
+La portée des
+variables
+La portée des
+variables
+Résolution de noms
+Opérateurs
+Traitements
+Conditionnels
+Traitements
+Itératifs
+(Répétitifs)
+L’expression NULL
+Lorsque vous voulez demander au PL/SQL de ne rien faire,
+l’instruction NULL devient très pratique.
+Le format d’une instruction NULL est le suivant :
+Le point virgule indique qu’il s’agit d’une commande et non pas
+de la valeur NULL.
+Exemple :
+61/61

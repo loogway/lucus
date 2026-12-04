@@ -1,0 +1,1091 @@
+SOURCE : ressources/plsqlchapitres.zip::PLSQL-Chapitre 4.pdf
+
+
+===== page 1 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Bases de Données Avancées PL/SQL
+Chapitre 4 : Interaction avec la base et Curseurs
+Pr. Abidi Ilham
+Année universaitaire 2024/2025
+1/37
+===== page 2 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Sommaire
+1 Interaction avec la base de données
+Extraire des données
+Manipuler des données
+Curseurs Implicites
+2 Curseurs
+Généralités
+Manipulation de base d’un curseur
+Instructions d’un curseur
+Parcours d’un curseur
+Utilisation de structures
+2/37
+===== page 3 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Sommaire
+1 Interaction avec la base de données
+Extraire des données
+Manipuler des données
+Curseurs Implicites
+2 Curseurs
+3/37
+===== page 4 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Extraire des données
+Cette section décrit les mécanismes offerts par Oracle pour
+interfacer un programme PL/SQL avec une base de données.
+La seule instruction capable d’extraire des données à partir d’un
+programme PL/SQL est SELECT. La particularité de cette
+instruction au niveau de PL/SQL est la directive INTO comme le
+montre la syntaxe suivante :
+La clause INTO est obligatoire et permet de préciser les noms
+des variables (PL/SQL, globales ou hôtes) contenant les valeurs
+renvoyées par la requête (une variable par colonne ou une
+expression sélectionnée en respectant l’ordre). A contrario, la
+clause INTO est interdite sous SQL.
+4/37
+===== page 5 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Extraire des données
+Le tableau suivant décrit l’extraction de différentes données dans
+diverses variables :
+5/37
+===== page 6 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Extraire des données
+Une requête SELECT ... INTO doit renvoyer un seul
+enregistrement (conformément à la norme ANSI du code SQL
+intégré).
+Pour traiter des requêtes renvoyant plusieurs enregistrements, il
+faut utiliser des Curseurs.
+Une requête qui renvoie plusieurs enregistrements, ou qui n’en
+renvoie aucun, génère une erreur PL/SQL en déclenchant des
+exceptions (respectivement ORA-01422 TOO_MANY_ROWS et
+ORA-01403 NO_DATA_FOUND ).
+Le tableau ci-après décrit l’extraction de différentes données
+dans diverses variables :
+La première requête ramène la liste des salaires des salariés qui
+ne peuvent pas être affectées à la simple variable v_salaire.
+La deuxième requête n’extrait aucun résultat car aucun salarié
+n’a un tel numéro.
+6/37
+===== page 8 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Extraire des données
+Il va de soi que les fonctions SQL (mono et multilignes) sont
+également disponibles sous PL/SQL à condition de les utiliser au
+sein d’une instruction SELECT.
+Deux exemples sont décrits dans le tableau suivant :
+8/37
+===== page 9 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 1-Insertion
+Les seules instructions disponibles pour manipuler, sous PL/SQL,
+les éléments d’une base de données sont les mêmes que celles
+proposées par SQL : INSERT, UPDATE, DELETE et MERGE.
+Pour libérer les verrous au niveau d’un enregistrement (et des
+tables), il faudra ajouter les instructions COMMIT ou ROLLBACK
+(aspects étudiés précédemment).
+Comme sous SQL, il faut respecter les noms, types et domaines
+de valeurs des colonnes. De même, les contraintes de vérification
+(CHECK et NOT NULL) et d’intégrité (PRIMARY KEY et FOREIGN
+KEY) doivent être immédiatement valides (si elles ne sont pas
+différées).
+Dans le cas inverse, une exception qui précise la nature du
+problème est levée et peut être interceptée dans la section
+EXCEPTION du bloc PL/SQL. Si une telle partie n’existe pas dans
+le bloc de code qui contient l’instruction INSERT, la première
+exception fera s’interrompre le programme.
+9/37
+===== page 10 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 1-Insertion
+Le tableau suivant décrit l’insertion de différents enregistrements
+sous plusieurs écritures (il est aussi possible d’utiliser des
+variables de substitution) :
+10/37
+===== page 11 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 2-Modification
+Concernant la mise à jour de colonnes par UPDATE, la clause SET
+peut être ambiguë dans le sens où l’identificateur à gauche de
+l’opérateur d’affectation est toujours une colonne de base de données,
+alors que celui à droite de l’opérateur peut correspondre à une
+colonne ou une variable.
+Si aucun enregistrement n’est modifié, aucune erreur ne se produit et
+aucune exception n’est levée (contrairement à l’instruction SELECT).
+Un curseur implicite permet de savoir combien d’enregistrements ont
+été modifiés (voir plus loin SQL%ROWCOUNT).
+Les affectations dans le code PL/SQL utilisent obligatoirement
+l’opérateur « := » tandis que les comparaisons ou affectations SQL
+nécessitent l’opérateur « = ».
+11/37
+===== page 12 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 2-Modification
+Le tableau suivant décrit la modification de différents
+enregistrements (il est aussi possible d’utiliser des variables de
+substitution).
+12/37
+===== page 13 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 3-Suppression
+La suppression par DELETE peut être ambiguë (même raison que
+pour l’instruction UPDATE) au niveau de la clause WHERE.
+Si aucun enregistrement n’est modifié, aucune erreur ne se
+produit et aucune exception n’est levée (contrairement à
+l’instruction SELECT). Un curseur implicite permet de savoir
+combien d’enregistrements ont été supprimés (voir plus loin
+SQL%ROWCOUNT).
+13/37
+===== page 14 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipuler des données : 3-Suppression
+Le tableau suivant décrit la suppression de différents
+enregistrements (il est aussi possible d’utiliser des variables de
+substitution).
+14/37
+===== page 15 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Curseurs Implicites
+PL/SQL utilise un curseur implicite pour chaque opération du
+LMD de SQL (INSERT,UPDATE et DELETE).
+Ce curseur porte le nom SQL et il est exploitable après avoir
+exécuté l’instruction. La commande qui suit le LMD remplace
+l’ancien curseur par un nouveau.
+Il existe aussi le mécanisme des curseurs explicites (auxquels le
+programmeur affecte un nom) qui servent principalement à
+parcourir un ensemble d’enregistrements. Nous étudierons ce
+type de curseurs à la section suivante.
+Les attributs de curseurs implicites permettent de connaître un
+certain nombre d’informations qui ont été renvoyées après
+l’instruction du LMD et qui peuvent être utiles au programmeur.
+15/37
+===== page 16 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Curseurs Implicites
+Ces attributs peuvent être employés dans une section de
+traitement ou d’exception. Les principaux attributs sont les
+suivants :
+SQL%ROWCOUNT : Nombre de lignes affectées par la dernière
+instruction LMD.
+SQL%FOUND : Booléen valant TRUE si la dernière instruction
+LMD affecte au moins un enregistrement.
+SQL%NOTFOUND : Booléen valant TRUE si la dernière
+instruction LMD n’affecte aucun enregistrement.
+16/37
+===== page 17 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Curseurs Implicites
+Le tableau suivant décrit la suppression de plusieurs données et
+l’extraction du nombre d’enregistrements supprimés par la
+commande LMD (ici DELETE).
+17/37
+===== page 18 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Sommaire
+1 Interaction avec la base de données
+2 Curseurs
+Généralités
+Manipulation de base d’un curseur
+Instructions d’un curseur
+Parcours d’un curseur
+Utilisation de structures
+18/37
+===== page 19 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Généralités
+Toutes les requêtes SQL sont associées à un curseur.
+Un curseur est une zone mémoire utilisée par le moteur SQL
+pour analyser, interpréter et exécuter un ordre SQL.
+On distingue deux types de curseurs :
+les curseurs explicites : servent à retourner plusieurs lignes avec
+une requête SELECT ;
+et les curseurs implicites : ne sont pas déclaré par l’utilisateur. Ils
+sont déclarés automatiquement par ORACLE lors de l’exécution
+d’une requête.
+Le tableau suivant indique, par opération, les commandes SQL
+susceptibles de jouer le rôle de curseur implicite et/ou explicite :
+19/37
+===== page 20 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Généralités
+Précédemment nous avons parlé des curseurs implicites, ici nous
+allons étudier les curseurs explicites (ou curseurs tout simplement).
+Ils sont très utilisés, pour ne pas dire qu’ils sont présents, dans toute
+procédure d’une application importante.
+20/37
+===== page 21 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Problème
+Comme on a vu dans l’exemple de l’extraction des données avec
+SELECT ... INTO cette instruction a un manque de souplesse.
+Cette requête ne fonctionne que si elle retourne une et une seule
+ligne (un seul enregistrement).
+Ne serait-il pas intéressant de pouvoir placer dans des variables
+le résultat d’une requête retournant plusieurs lignes ?
+→ Solution : consiste à l’utilisation de ce qu’on appelle curseur
+explicite ou tout simplement curseur (CURSOR).
+21/37
+===== page 22 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Curseur
+Un curseur est un objet contenant le résultat d’une requête (0,
+1 ou plusieurs lignes).
+Un curseur explicite , contrairement au curseur implicite est
+géré par l’utilisateur pour traiter un ordre SELECT qui ramène
+plusieurs lignes.
+Un curseur est une zone mémoire qui permet de traiter
+individuellement chaque ligne renvoyée par un SELECT. Durant
+son existence (de son ouverture à sa fermeture),
+Un curseur contient en permanence l’adresse de la ligne
+courante. Un programme PL/SQL peut travailler avec plusieurs
+curseurs en même temps.
+22/37
+===== page 23 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipulation de base d’un curseur
+La figure suivante illustre la manipulation de base d’un curseur.
+1 Le curseur est décrit dans la partie déclarative.
+2 Il est ouvert dans le code du programme, il s’évalue alors et va
+se charger en extrayant les données de la base.
+3 Le programme peut parcourir tout le curseur en récupérant les
+lignes une par une dans une variable locale.
+4 Le curseur est ensuite fermé.
+Tout curseur explicite est une commande SELECT pouvant
+ramener plusieurs lignes et qui est totalement à la charge du
+développeur.
+Dans la table SALARIES, il existe plusieurs salariés ayant la
+fonction =’Ingenieur’ (exactement deux salariés). Alors, il faut
+utiliser un curseur (sinon on aura une erreur avec la requête
+SELECT...INTO).
+23/37
+===== page 24 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Manipulation de base d’un curseur
+24/37
+===== page 25 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Instructions d’un curseur
+Les instructions propres aux curseurs sont définies dans le
+tableau suivant :
+25/37
+===== page 26 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Instructions d’un curseur
+Il existe plusieurs manières de parcourir un curseur, comme il
+existe plusieurs types de curseurs à parcourir. Nous allons
+aborder toutes ces notions par difficulté croissante.
+26/37
+===== page 27 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Les étapes de manipulation d’un curseur :
+1-Déclaration de Curseur
+Un curseur se déclare dans une section DECLARE : en utilisant la
+syntaxe suivante :
+Par exemple, si on tient à récupérer tous les salariés de la table
+SALARIES, on déclare le curseur suivant :
+27/37
+===== page 28 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Les étapes de manipulation d’un curseur :
+2-Ouverture de Curseur
+Lors de l’ouverture d’un curseur, la requête du curseur est
+évaluée, et le curseur contient toutes les données retournées par
+la requête.
+On ouvre un curseur par l’instruction OPEN au sein du corps du
+bloc PL/SQL (la section BEGIN) avec la syntaxe suivante :
+Dans l’exemple précédent on ouvre le curseur comme suit :
+28/37
+===== page 29 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Les étapes de manipulation d’un curseur :
+3-Lecture de Curseur
+Une fois ouvert, le curseur contient toutes les lignes du résultat
+de la requête. Les lignes résultat son récupérées une par une, par
+l’instruction FETCH en utilisant la syntaxe suivante :
+La liste de variables peut être remplacée par une structure de
+type :
+NomCurseur%ROWTYPE
+29/37
+===== page 30 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Les étapes de manipulation d’un curseur :
+3-Lecture de Curseur
+On peut récupérer les lignes du curseur CurSal, de la manière
+suivante :
+→ L’attribut %NOTFOUND teste s’il reste encore des lignes dans le
+curseur ou non. Il est utilisé avec LOOP EXIT pour sortir quand le
+dernier FETCH n’a pas renvoyé de ligne (fin de curseur).
+→ L’attribut %FOUND effectue l’inverse de %NOTFOUND, on
+l’utilise souvent avec WHILE.
+30/37
+===== page 31 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Les étapes de manipulation d’un curseur :
+4-Fermeture de Curseur
+Après utilisation, il convient de fermer le curseur par l’instruction
+CLOSE en utilisant la syntaxe suivante :
+Dans l’exemple précédant après la lecture de toutes les ligne du
+curseur il faut le fermer, comme suit :
+31/37
+===== page 33 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Parcours d’un curseur : La boucle WHILE et LOOP
+EXIT
+Suivant le traitement à effectuer sur le curseur à parcourir, vous
+pouvez choisir d’utiliser une structure répétitive tant que,
+répéter ou pour.
+Étudions dans un premier temps les deux premières solutions. Le
+paragraphe suivant traitera la dernière (structure FOR).
+Avant la première extraction,nomCurseur%NOTFOUND renvoie
+toujours NULL.
+Si l’instruction FETCH ne parvient jamais à s’exécuter
+correctement, la boucle répéter devient infinie. Il est conseillé de
+programmer la sortie d’une structure répéter à l’aide de la
+condition composée : EXIT WHEN nomCurseur%NOTFOUND OR
+nomCurseur%NOTFOUND IS NULL.
+Le tableau ci-après présente le parcours d’un curseur à l’aide des
+deux techniques WHILE (tant que) et LOOP EXIT (répéter). Ici, il
+s’agit de faire la somme des salaires des salariés de fonction
+ingénieur.
+33/37
+===== page 34 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Utilisation de structures (%ROWTYPE) : Accès par la
+notation pointée
+Il est possible de définir un enregistrement en fonction de la liste
+des colonnes d’un curseur. Cela est réalisée en utilisant une
+variable de type nomCurseur%ROWTYPE.
+→ ce qui évite de déclarer autant de variables que de colonnes
+contenues dans le curseur.
+L’accès aux valeurs des colonnes se fait par la notation pointée.
+Cette notation est illustrée dans l’exemple suivant qui affiche le
+nom des salariés n’étant pas des ingénieurs.
+34/37
+===== page 35 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Utilisation de structures (%ROWTYPE) : Accès
+par la notation pointée
+35/37
+===== page 36 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Utilisation de structures (%ROWTYPE) : Utilisation de
+la clause RETURN
+La clause RETURN permet de préciser le type de retour d’un
+curseur.
+Il est intéressant de combiner l’utilisation de cette clause avec
+une structure de données %ROWTYPE si le curseur est défini
+dans la spécification d’un paquetage.
+L’avantage de cette technique est de pouvoir recompiler le corps
+sans avoir à modifier la spécification.
+36/37
+===== page 37 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Interaction avec
+la base de
+données
+Extraire des données
+Manipuler des
+données
+Curseurs Implicites
+Curseurs
+Généralités
+Manipulation de base
+d’un curseur
+Instructions d’un
+curseur
+Parcours d’un curseur
+Utilisation de
+structures
+Utilisation de structures (%ROWTYPE) : Utilisation de
+la clause RETURN
+Le tableau suivant décrit une spécification de curseur qui peut
+être implémentée de différentes manières dans le temps :
+37/37

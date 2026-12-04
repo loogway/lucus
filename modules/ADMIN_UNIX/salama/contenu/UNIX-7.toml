@@ -1,0 +1,123 @@
+a_retenir = "Environnement : /etc/profile pour tous, ~/.bashrc pour moi. PAM = l'intermédiaire entre les services (sshd, login, sudo) et les modules qui vérifient. Une ligne PAM = type + contrôle + module. 4 types : auth, account, password, session. 4 contrôles : required, requisite, sufficient, optional."
+fiche = '''
+PARTIE A : L'ENVIRONNEMENT DE L'UTILISATEUR (p. 39-40)
+   /etc/profile       tous les utilisateurs, à la connexion          /etc/bashrc        tous : alias et fonctions
+   ~/.bash_profile    moi, au LOGIN, une seule fois                  ~/.bashrc          moi, à CHAQUE terminal ouvert
+   ~/.bash_logout     moi, à la déconnexion
+   Nuance : /etc/bashrc existe sur Red Hat. Sur Ubuntu c'est /etc/bash.bashrc, et ~/.profile remplace ~/.bash_profile.
+   source ~/.bashrc   recharger sans rouvrir le terminal.        $PS1 = format de l'invite.      printenv = tout afficher.
+   Ajouter un dossier au PATH :   export PATH=$PATH:/home/user/scripts      permanent -> mettre la ligne dans ~/.bashrc
+   (Oublier $PATH: au début efface l'ancien chemin : plus aucune commande n'est trouvée.)
+
+PARTIE B : PAM, Pluggable Authentication Modules (p. 41-49)
+   L'IMAGE : une boîte de nuit. Le service (sshd) est la PORTE, PAM est le CHEF DE LA SÉCURITÉ, /etc/pam.d/ est sa liste de
+   consignes, les modules .so sont les VIGILES (l'un regarde la carte, l'autre la tenue). La porte s'ouvre selon le rapport du chef.
+
+   LE CIRCUIT (p. 41-42, 49)
+   utilisateur -> service (sshd, login, sudo, passwd) -> PAM lit /etc/pam.d/<service> -> exécute les modules .so
+               -> sources (/etc/passwd, /etc/shadow, ou SSSD/LDAP) -> le résultat remonte -> LE SERVICE autorise ou refuse
+   /etc/pam.d/ = un fichier par service. /etc/pam.conf = rarement utilisé. Modules : /lib/x86_64-linux-gnu/security/*.so
+   common-* (common-auth...) = règles partagées ; elles s'appliquent seulement aux services qui les incluent (@include).
+
+   UNE LIGNE :   <type>  <contrôle>  <module>  [arguments]          auth required pam_unix.so
+
+   LES 4 TYPES (p. 44) : LA question de cours
+   auth       QUI es-tu ? mot de passe correct ?               pam_unix.so, pam_ldap.so
+   account    ton compte est-il VALIDE ? expiré, autorisé ?    pam_unix.so, pam_access.so
+   password   tu CHANGES de mot de passe : est-il assez fort ? pam_pwquality.so
+   session    que faire à l'OUVERTURE et à la FERMETURE ?      pam_limits.so, pam_mkhomedir.so
+
+   LES 4 CONTRÔLES (p. 45)
+                si le module RÉUSSIT                          si le module ÉCHOUE
+   required     on continue                                   on continue QUAND MÊME, mais échec final
+   requisite    on continue                                   ARRÊT immédiat, échec
+   sufficient   succès immédiat (si aucun required           on continue, pas grave
+                précédent n'a échoué)
+   optional     sans effet (sauf s'il est seul)               sans effet (sauf s'il est seul)
+   Pourquoi required continue ? Complément : l'attaquant ne sait pas quelle vérification a échoué.
+
+   LES MODULES À CONNAÎTRE (p. 46-48)
+   pam_unix.so       comptes locaux ; marche dans les 4 types      pam_sss.so       comptes LDAP, par SSSD
+   pam_pwquality.so  retry=3 minlen=10 difok=3                     (3 essais, longueur 10, au moins 3 de différence avec l'ancien)
+   pam_limits.so     applique /etc/security/limits.conf            pam_motd.so      message de bienvenue
+   pam_listfile.so   item=user sense=deny file=... : refuse les noms de la liste (onerr=fail : refuse si fichier illisible)
+   pam_nologin.so    si /etc/nologin existe, seul root entre       pam_securetty.so root seulement sur terminaux sûrs
+
+   LIMITS.CONF (p. 48)          ahmed  hard  nproc  50         50 processus/threads au maximum pour l'utilisateur
+                                ahmed  hard  nofile 100        100 fichiers ouverts PAR PROCESSUS
+                                ahmed  hard  maxlogins 2       2 sessions en même temps
+   hard = plafond que l'utilisateur ne peut pas dépasser. (Complément : soft = valeur courante, qu'il peut monter jusqu'au hard.)
+
+EXERCICE CORRIGÉ : mot de passe FAUX. Que se passe-t-il ?
+      auth required  pam_unix.so        échec noté, on continue
+      auth optional  pam_motd.so        exécuté, sans effet
+   -> refus, à la FIN. Avec requisite sur la 1re ligne : refus TOUT DE SUITE, la 2e n'est jamais exécutée.
+'''
+memo = [
+  "~/.bash_profile au login ; ~/.bashrc à chaque terminal ; source pour recharger.",
+  "PAM : service -> /etc/pam.d/ -> modules .so -> résultat au service.",
+  "Ligne PAM : type, contrôle, module, arguments.",
+  "auth = identité ; account = validité ; password = changement ; session = ouverture/fermeture.",
+  "required continue puis échoue ; requisite arrête net ; sufficient peut suffire ; optional accessoire.",
+  "pam_pwquality = force du mot de passe ; pam_limits = limits.conf.",
+  "nproc = processus ; nofile = fichiers par processus ; maxlogins = sessions.",
+]
+pieges = ["Confondre required et requisite.", "Croire que le type « password » vérifie le mot de passe à la connexion : c'est auth.", "Croire que nofile est un total pour l'utilisateur : c'est par processus.", "Dire que PAM ouvre la connexion : la décision finale revient au service."]
+
+[[quiz]]
+q = "Quel type PAM vérifie le mot de passe à la connexion ?"
+choix = ["password", "auth", "account", "session"]
+bonne = 2
+expl = "Page 44. Le type password sert seulement quand on CHANGE de mot de passe."
+
+[[quiz]]
+q = "Un module « required » échoue. Que fait PAM ?"
+choix = ["Il s'arrête aussitôt", "Il ignore l'échec", "Il réessaie trois fois", "Il exécute la suite, mais le résultat final sera un échec"]
+bonne = 4
+expl = "Page 45. L'arrêt immédiat, c'est requisite."
+
+[[quiz]]
+q = "Le compte d'Ahmed a expiré, mais son mot de passe est bon. Quel type de règle bloque la connexion ?"
+choix = ["account", "auth", "password", "optional"]
+bonne = 1
+expl = "Page 44 : account contrôle la validité du compte. (optional est un contrôle, pas un type.)"
+
+[[quiz]]
+q = "Que fait cette règle ?"
+code = '''password required pam_pwquality.so retry=3 minlen=10 difok=3'''
+choix = ["Elle bloque le compte après 3 connexions ratées", "Elle limite l'utilisateur à 10 sessions", "Elle refuse un nouveau mot de passe trop faible", "Elle oblige à changer de mot de passe tous les 10 jours"]
+bonne = 3
+expl = "Page 47 : contrôle de robustesse au moment du changement."
+
+[[quiz]]
+q = "Où se trouvent les règles PAM propres à SSH ?"
+choix = ["/etc/ssh/pam.conf", "/etc/pam.d/sshd", "/etc/security/limits.conf", "/etc/passwd"]
+bonne = 2
+expl = "Page 43 : un fichier par service dans /etc/pam.d/."
+
+[[quiz]]
+q = "Que signifie cette ligne de limits.conf ?"
+code = '''ahmed hard nofile 100'''
+choix = ["Ahmed ne peut posséder que 100 fichiers", "Les fichiers d'Ahmed font 100 Ko au maximum", "Ahmed peut lancer 100 processus", "Chaque processus d'Ahmed peut ouvrir au plus 100 descripteurs de fichiers"]
+bonne = 4
+expl = "Page 48. La limite de processus est nproc."
+
+[[quiz]]
+q = "Tu ajoutes un alias dans ~/.bashrc. Comment l'utiliser tout de suite ?"
+choix = ["source ~/.bashrc", "chmod +x ~/.bashrc", "export ~/.bashrc", "sudo reboot est obligatoire"]
+bonne = 1
+expl = "Page 40 : source recharge la configuration dans le shell courant."
+
+[[quiz]]
+q = "Aucun required n'a échoué avant, et ce module réussit. Que se passe-t-il ?"
+code = '''auth sufficient pam_sss.so
+auth required   pam_unix.so'''
+choix = ["pam_unix.so est exécuté puis décide", "PAM arrête avec un échec", "PAM termine tout de suite avec succès", "Le succès est ignoré"]
+bonne = 3
+expl = "Page 45 : sufficient = le succès suffit, la suite de la pile n'est pas exécutée."
+
+[[quiz]]
+q = "Qui prend la décision finale d'accepter la connexion SSH ?"
+choix = ["Le module pam_unix.so", "Le service sshd, d'après le résultat de PAM", "Le fichier /etc/shadow", "L'utilisateur root"]
+bonne = 2
+expl = "Pages 42 et 49 : PAM retourne un résultat, le service poursuit ou refuse."

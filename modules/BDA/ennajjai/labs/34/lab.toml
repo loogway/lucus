@@ -1,0 +1,174 @@
+id = 34
+titre = "Package : variable publique persistante, erreurs applicatives, surcharge"
+chapitre = "13 - Les packages"
+pages = "169-176"
+difficulte = 3
+duree_min = 35
+notions = ["variable de package (persiste pendant la session)", "RAISE_APPLICATION_ERROR dans un package", "surcharge : même nom, paramètres différents", "SQL%ROWCOUNT"]
+style = "objets"
+base = "exemples"
+requiert = ["PACKAGE:PAIE", "PACKAGE_BODY:PAIE"]
+relire = "p. 169-172 (exemple 2 : variables, AUG_EMP), p. 173 (remarques : persistance, surcharge), p. 174-176 (exemple 3 : surcharge)"
+
+enonce = '''
+Créez le package PAIE (spécification + corps), inspiré des exemples 2 et 3 du support.
+
+Spécification (tout est public) :
+  - NBR_AUG NUMBER := 0;                 variable de package : compteur du nombre d'employés augmentés
+  - PROCEDURE AUGMENTER (p_taux IN NUMBER, p_inf IN NUMBER, p_sup IN NUMBER)
+  - FUNCTION CA (p_employe IN NUMBER) RETURN NUMBER
+  - FUNCTION CA (p_employe IN NUMBER, p_client IN NUMBER) RETURN NUMBER       (surcharge : même nom)
+
+Comportement :
+  AUGMENTER augmente de p_taux pour cent le salaire des employés dont le salaire est compris entre p_inf et
+  p_sup (bornes incluses), et AJOUTE à NBR_AUG le nombre d'employés augmentés. Pas de COMMIT.
+       - si p_taux <= 0      : erreur ORA-20001 (RAISE_APPLICATION_ERROR), rien n'est modifié ;
+       - si p_inf >= p_sup   : erreur ORA-20002, rien n'est modifié.
+  CA(p_employe) retourne le chiffre d'affaires de l'employé : la somme des TOTAL des commandes qu'il a gérées
+  (0 s'il n'en a aucune).
+  CA(p_employe, p_client) retourne la même somme, limitée aux commandes de ce client.
+
+Exemple du support (p. 172) :  PAIE.AUGMENTER(5.5, 3000, 4500)  augmente 5 employés.
+'''
+
+indices = [
+  "Une variable déclarée dans la spécification est publique : on la lit et on l'écrit avec PAIE.NBR_AUG, et sa valeur est conservée d'un appel à l'autre pendant toute la session.",
+  "AUGMENTER : faites les deux contrôles AVANT le UPDATE (RAISE_APPLICATION_ERROR(-20001, '...')). Puis un seul UPDATE ... WHERE SALAIRE BETWEEN p_inf AND p_sup, et NBR_AUG := NBR_AUG + SQL%ROWCOUNT;",
+  "Surcharge : écrivez deux fonctions CA complètes, dans la spécification ET dans le corps ; Oracle choisit selon le nombre (ou le type) des arguments.",
+]
+
+solution = '''
+CREATE OR REPLACE PACKAGE PAIE AS
+  NBR_AUG NUMBER := 0;                                   -- variable publique, initialisée au premier usage du package dans la session
+  PROCEDURE AUGMENTER (p_taux IN NUMBER, p_inf IN NUMBER, p_sup IN NUMBER);
+  FUNCTION CA (p_employe IN NUMBER) RETURN NUMBER;                        -- surcharge : deux fonctions de même nom
+  FUNCTION CA (p_employe IN NUMBER, p_client IN NUMBER) RETURN NUMBER;    -- distinguées par leurs paramètres
+END PAIE;
+/
+
+CREATE OR REPLACE PACKAGE BODY PAIE AS
+  PROCEDURE AUGMENTER (p_taux IN NUMBER, p_inf IN NUMBER, p_sup IN NUMBER) IS
+  BEGIN
+    IF p_taux <= 0 THEN
+      RAISE_APPLICATION_ERROR(-20001, 'Le taux doit etre strictement positif');   -- remonte à l'appelant
+    END IF;
+    IF p_inf >= p_sup THEN
+      RAISE_APPLICATION_ERROR(-20002, 'Tranche de salaires erronee');
+    END IF;
+    UPDATE E_EMPLOYE
+    SET    SALAIRE = SALAIRE * (1 + p_taux / 100)
+    WHERE  SALAIRE BETWEEN p_inf AND p_sup;              -- bornes incluses
+    NBR_AUG := NBR_AUG + SQL%ROWCOUNT;                   -- cumul : la variable garde sa valeur entre deux appels
+  END AUGMENTER;
+
+  FUNCTION CA (p_employe IN NUMBER) RETURN NUMBER IS
+    v_ca NUMBER;
+  BEGIN
+    SELECT NVL(SUM(TOTAL), 0) INTO v_ca
+    FROM   E_COMMANDE
+    WHERE  EMPLOYE_NO = p_employe;
+    RETURN v_ca;
+  END CA;
+
+  FUNCTION CA (p_employe IN NUMBER, p_client IN NUMBER) RETURN NUMBER IS
+    v_ca NUMBER;
+  BEGIN
+    SELECT NVL(SUM(TOTAL), 0) INTO v_ca
+    FROM   E_COMMANDE
+    WHERE  EMPLOYE_NO = p_employe
+    AND    CLIENT_NO  = p_client;                        -- seule différence avec la première version
+    RETURN v_ca;
+  END CA;
+END PAIE;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PACKAGE PAIE AS
+  NBR_AUG NUMBER := 0;
+  PROCEDURE AUGMENTER (p_taux IN NUMBER, p_inf IN NUMBER, p_sup IN NUMBER);
+  FUNCTION CA (p_employe IN NUMBER) RETURN NUMBER;
+  FUNCTION CA (p_employe IN NUMBER, p_client IN NUMBER) RETURN NUMBER;
+END PAIE;
+/
+CREATE OR REPLACE PACKAGE BODY PAIE AS
+  PROCEDURE AUGMENTER (p_taux IN NUMBER, p_inf IN NUMBER, p_sup IN NUMBER) IS
+  BEGIN
+    UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * (1 + p_taux / 100) WHERE SALAIRE BETWEEN p_inf AND p_sup;
+    NBR_AUG := SQL%ROWCOUNT;
+    IF p_taux <= 0 THEN RAISE_APPLICATION_ERROR(-20001, 'taux'); END IF;
+    IF p_inf >= p_sup THEN RAISE_APPLICATION_ERROR(-20002, 'tranche'); END IF;
+  END;
+  FUNCTION CA (p_employe IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN SELECT SUM(TOTAL) INTO v FROM E_COMMANDE WHERE EMPLOYE_NO = p_employe; RETURN v; END;
+  FUNCTION CA (p_employe IN NUMBER, p_client IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN SELECT SUM(TOTAL) INTO v FROM E_COMMANDE WHERE EMPLOYE_NO = p_employe AND CLIENT_NO = p_client; RETURN v; END;
+END PAIE;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "call"
+titre = "AUGMENTER(5.5, 3000, 4500) : 5 employés comptés"
+plsql = "BEGIN PAIE.NBR_AUG := 0; PAIE.AUGMENTER(5.5, 3000, 4500); :r := TO_CHAR(PAIE.NBR_AUG); END;"
+attendu = "5"
+msg = "Cinq employés ont un salaire entre 3000 et 4500 : NBR_AUG doit passer de 0 à 5."
+
+[[cas.verifs]]
+type = "call"
+titre = "NBR_AUG se cumule d'un appel à l'autre"
+plsql = "BEGIN PAIE.NBR_AUG := 0; PAIE.AUGMENTER(5.5, 3000, 4500); PAIE.AUGMENTER(1, 5000, 7000); :r := TO_CHAR(PAIE.NBR_AUG); END;"
+attendu = "7"
+msg = "Après deux appels (5 puis 2 employés), NBR_AUG doit valoir 7 : la procédure AJOUTE au compteur, elle ne le remplace pas."
+
+[[cas.verifs]]
+type = "dml"
+titre = "salaires modifiés dans la tranche seulement"
+dml = ["BEGIN PAIE.AUGMENTER(5.5, 3000, 4500); END;"]
+sql = "SELECT NO, SALAIRE FROM E_EMPLOYE WHERE NO IN (1, 2, 8, 9) ORDER BY NO"
+attendu = [[1, 4500.5], [2, 4002.9], [8, 2845.78], [9, 4002.9]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "taux nul : ORA-20001"
+plsql = "BEGIN PAIE.AUGMENTER(0, 3000, 4500); END;"
+ora = 20001
+
+[[cas.verifs]]
+type = "raises"
+titre = "tranche inversée : ORA-20002"
+plsql = "BEGIN PAIE.AUGMENTER(5, 4500, 3000); END;"
+ora = 20002
+
+[[cas.verifs]]
+type = "dml"
+titre = "en cas d'erreur, aucun salaire modifié"
+dml = ["BEGIN PAIE.AUGMENTER(-10, 3000, 4500); EXCEPTION WHEN OTHERS THEN NULL; END;"]
+sql = "SELECT SUM(SALAIRE) FROM E_EMPLOYE"
+attendu = [[42361.89]]
+msg = "Les contrôles doivent être faits AVANT le UPDATE."
+
+[[cas.verifs]]
+type = "call"
+titre = "surcharge : CA à un argument et CA à deux arguments"
+plsql = "BEGIN :r := PAIE.CA(1) || '|' || PAIE.CA(1, 6) || '|' || PAIE.CA(2, 1) || '|' || NVL(TO_CHAR(PAIE.CA(9)), 'NULL'); END;"
+attendu = "346330|55000|131000|0"
+msg = "Attendu : CA(1) = 346330, CA(1, 6) = 55000, CA(2, 1) = 131000, CA(9) = 0 (et non NULL)."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE E_EMPLOYE SET SALAIRE = 4400 WHERE NO = 1;
+INSERT INTO E_COMMANDE VALUES (11, 6, DATE '2004-02-01', DATE '2004-02-05', 1, 5000);
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "compteur et chiffres d'affaires sur d'autres données"
+plsql = "BEGIN PAIE.NBR_AUG := 0; PAIE.AUGMENTER(2, 3000, 4500); :r := PAIE.NBR_AUG || '|' || PAIE.CA(1) || '|' || PAIE.CA(1, 6); END;"
+attendu = "6|351330|60000"
+msg = "Les résultats doivent être calculés à partir des tables."

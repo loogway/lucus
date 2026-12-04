@@ -1,0 +1,55 @@
+a_retenir = "Approche objet : des objets qui collaborent par messages ; chaque objet REGROUPE ses données (attributs) et ses traitements (méthodes). UML vient de la fusion OMT (Rumbaugh) + OOD (Booch) + OOSE (Jacobson), standardisé par l'OMG en 1997."
+fiche = '''
+APPROCHE ORIENTÉE OBJET (p. 71) : le système = des OBJETS qui collaborent en échangeant des MESSAGES.
+   Chaque objet regroupe ses données (attributs) ET ses traitements (méthodes).
+   Démarche : 1 identifier les objets du domaine  2 regrouper en classes  3 définir leurs relations
+              4 faire collaborer les objets pour réaliser les cas d'utilisation.
+   Bibliothèque : classes Adherent, Livre, Emprunt. emprunter() est portée par l'objet qui connaît les données, pas par une fonction globale.
+
+EXEMPLE (p. 73)
+   Adherent (- numAdh : int, - nom : String, + emprunter(l : Livre), + rendre(l : Livre))
+   Emprunt  (- dateEmprunt : Date, - dateRetourPrevue : Date, + estEnRetard() : boolean)
+   Livre    (- cote : String, - titre : String, + estDisponible() : boolean)
+   Adherent 1 --- 0..* Emprunt 0..* --- 1 Livre.  L'emprunt, qui n'était qu'un verbe, devient une CLASSE.
+
+HISTOIRE (p. 75) : OMT (Rumbaugh) + OOD (Booch) + OOSE (Jacobson) -> UML 1.x (OMG, 1997) -> UML 2.x (2005 -> 2.5).
+   Démarche associée : Processus Unifié (UP). Le cours utilise UML 2.5.1.
+
+FORCES (p. 87) : une seule représentation de l'analyse au code ; données + traitements regroupés ; réutilisation (héritage, bibliothèques) ;
+   évolution facilitée (encapsulation, polymorphisme) ; notation standard (UML) bien outillée.
+LIMITES : changer de façon de penser ; risque de SUR-CONCEPTION (trop de classes) ; mauvais usage de l'héritage ;
+   UML seul ne suffit pas, il faut une démarche.
+
+Piège classique : attribuer UML à un seul auteur, ou dire que l'objet n'a aucune limite.
+'''
+memo = [
+  "Objet = données + traitements regroupés ; collaboration par messages.",
+  "UML = fusion OMT (Rumbaugh) + OOD (Booch) + OOSE (Jacobson), standard OMG 1997 ; cours en UML 2.5.1.",
+  "Démarche objet : objets -> classes -> relations -> collaborations pour les cas d'utilisation.",
+  "Limites : sur-conception, mauvais héritage, UML ne suffit pas sans démarche.",
+]
+pieges = ["Mélanger les auteurs et leurs méthodes (OMT = Rumbaugh, OOD = Booch, OOSE = Jacobson)."]
+
+[[quiz]]
+q = "Quelles méthodes ont été unifiées pour donner UML ?"
+choix = ["Merise, SADT et DFD", "OMT (Rumbaugh), OOD (Booch), OOSE (Jacobson)", "Scrum, XP et UP", "Cascade, V et spirale"]
+bonne = 2
+expl = "Milieu des années 1990, standardisé par l'OMG en 1997 (p. 75)."
+
+[[quiz]]
+q = "Dans l'approche objet, où se trouve la méthode emprunter() de la bibliothèque ?"
+choix = ["Dans une fonction globale « gérer les prêts »", "Dans l'objet qui connaît les données concernées (Adherent)", "Dans la base de données", "Dans un DFD"]
+bonne = 2
+expl = "Le traitement est porté par l'objet qui détient les données (p. 71-73)."
+
+[[quiz]]
+q = "Lequel est une LIMITE de l'approche objet ?"
+choix = ["Données et traitements séparés", "Risque de sur-conception (trop de classes)", "Pas de notation standard", "Impossible de réutiliser du code"]
+bonne = 2
+expl = "Forces et limites p. 87. La séparation données/traitements est la limite des deux AUTRES familles."
+
+[[quiz]]
+q = "Quel organisme a standardisé UML ?"
+choix = ["ISO", "OMG", "IEEE", "Oracle"]
+bonne = 2
+expl = "Object Management Group, 1997 (p. 75)."

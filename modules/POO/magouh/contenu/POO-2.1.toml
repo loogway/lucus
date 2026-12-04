@@ -1,0 +1,52 @@
+a_retenir = "Une méthode = formalisme (notation) + démarche (étapes) + règles. UML est un formalisme, PAS une méthode ; UP est une démarche. Trois familles : fonctionnelle, systémique, objet."
+fiche = '''
+MÉTHODE DE CONCEPTION (p. 12) : ensemble structuré = FORMALISME (notation) + DÉMARCHE (étapes) + règles, pour passer d'un besoin à un logiciel.
+   Formalisme : notation graphique (rectangles, ellipses, flèches...)  ex. UML
+   Démarche   : les étapes (besoins, analyse, conception, codage)    ex. UP
+   Outil      : logiciel qui aide à modéliser                         ex. draw.io, StarUML, Enterprise Architect
+   ATTENTION : UML est un langage de modélisation (formalisme), pas une méthode : il ne dit pas dans quel ordre faire les choses.
+
+POURQUOI MODÉLISER (p. 19) : comprendre un système complexe avant de le construire ; communiquer (clients, analystes, développeurs) ;
+   comparer des solutions à faible coût ; documenter et servir de base au code.
+MODÈLE : représentation SIMPLIFIÉE d'un système réel, construite dans un BUT précis (on ne garde que l'utile).
+   Exemple : le plan de l'architecte ; une erreur sur papier coûte moins cher que sur le chantier.
+
+TROIS FAMILLES (p. 21)
+   Fonctionnelles   années 1970      « Que fait le système ? »                 fonctions, flux
+   Systémiques      années 1970-80   « Quelles données, quels traitements ? »  système d'information
+   Orientées objet  depuis 1990      « Quels objets collaborent ? »            classes, messages
+   Elles coexistent encore aujourd'hui.
+
+Piège classique : répondre « UML » à « quelle méthode ? ». UML = notation ; la méthode associée (démarche) = UP.
+'''
+memo = [
+  "Méthode = formalisme + démarche + règles.",
+  "UML = langage (formalisme) ; UP = démarche ; StarUML = outil.",
+  "Modèle = simplification d'un système réel dans un but précis.",
+  "Fonctionnelle (1970), systémique (1970-80), objet (1990+).",
+]
+pieges = ["Dire que UML est une méthode."]
+
+[[quiz]]
+q = "UML est :"
+choix = ["une méthode de conception complète", "un langage de modélisation (formalisme)", "une démarche itérative", "un outil logiciel"]
+bonne = 2
+expl = "UML est une notation ; il ne dit pas dans quel ordre travailler. La démarche associée est UP (p. 12, 111)."
+
+[[quiz]]
+q = "StarUML et draw.io sont des exemples de :"
+choix = ["formalismes", "démarches", "outils", "méthodes systémiques"]
+bonne = 3
+expl = "Outil = logiciel qui aide à modéliser (p. 12)."
+
+[[quiz]]
+q = "Un modèle est :"
+choix = ["une copie complète du système réel", "une représentation simplifiée, construite dans un but précis", "le code source final", "un diagramme UML obligatoirement"]
+bonne = 2
+expl = "On ne garde que ce qui est utile au but visé (p. 19)."
+
+[[quiz]]
+q = "Quelle famille pose la question « Quels objets collaborent ? »"
+choix = ["Fonctionnelle", "Systémique", "Orientée objet", "Agile"]
+bonne = 3
+expl = "Fonctionnelle : que fait le système ; systémique : quelles données, quels traitements ; objet : quels objets collaborent (p. 21)."

@@ -1,0 +1,38 @@
+# Modules du programme qui n'ont encore aucune version. Noms provisoires.
+# Quand un module est créé (python outils/nouveau.py), retire-le d'ici.
+
+[[module]]
+nom = "Analyse des données"
+semestre = "S5"
+
+[[module]]
+nom = "Business éthique (culture entrepreneuriale)"
+semestre = "S6"
+
+[[module]]
+nom = "Fondements de la cybersécurité"
+semestre = "S5 ou S6 (les photos se contredisent)"
+
+[[module]]
+nom = "2e langue étrangère (Anglais V ?)"
+semestre = "S5"
+
+[[module]]
+nom = "2e langue étrangère (Anglais VI ?)"
+semestre = "S6"
+
+[[module]]
+nom = "Outils de développement"
+semestre = "S6"
+
+[[module]]
+nom = "Programmation Web (JSP, Servlet, MVC, PHP, React...)"
+semestre = "S5"
+
+[[module]]
+nom = "Projet tutoré 1 (conception) et 2 (mémoire + soutenance)"
+semestre = "S6"
+
+[[module]]
+nom = "Réseaux locaux"
+semestre = "S5"

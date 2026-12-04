@@ -1,0 +1,117 @@
+a_retenir = "Un curseur traite un SELECT de plusieurs lignes, une ligne à la fois : déclarer, OPEN, FETCH en boucle, CLOSE ; la boucle FOR fait les trois derniers toute seule."
+memo = [
+  "Curseur = zone mémoire pour exécuter un ordre SQL ; implicite (géré par Oracle) ou explicite (géré par vous, pour un SELECT multi-lignes).",
+  "4 étapes : CURSOR c IS SELECT ...;  OPEN c;  FETCH c INTO v;  CLOSE c;",
+  "Attributs : c%FOUND, c%NOTFOUND (résultat du dernier FETCH), c%ROWCOUNT (lignes déjà lues), c%ISOPEN.",
+  "Boucle type : LOOP FETCH c INTO v; EXIT WHEN c%NOTFOUND; traitement; END LOOP;",
+  "FOR r IN c LOOP ... END LOOP; : OPEN, FETCH, CLOSE et déclaration de r implicites.",
+  "Paramètre : CURSOR c (p_ville VARCHAR2) IS SELECT ... WHERE VILLE = p_ville;  puis  OPEN c('Rabat') ou FOR r IN c('Rabat').",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN. Un curseur est une zone mémoire utilisée par le moteur SQL pour analyser et interpréter
+un ordre SQL (p. 110). Implicite : géré par PL/SQL pour chaque ordre SQL. Explicite : géré par l'utilisateur
+pour traiter un SELECT qui ramène PLUSIEURS lignes. (Remarque p. 110 : les implicites sont plus rapides.)
+
+Les quatre étapes (p. 117) :
+   CURSOR nom_curseur [(paramètres)] IS requête_select;     -- déclaration, dans DECLARE
+   OPEN nom_curseur;                                        -- exécute la requête (aucune exception si 0 ligne)
+   FETCH nom_curseur INTO variables | enregistrement;       -- lit la ligne suivante
+   CLOSE nom_curseur;                                       -- ferme
+
+Attributs : %ISOPEN, %FOUND, %NOTFOUND, %ROWCOUNT.
+
+Exemple minimal (forme du support, p. 119) :
+   OPEN c;
+   FETCH c INTO v_no, v_nom;
+   WHILE c%FOUND LOOP
+     DBMS_OUTPUT.PUT_LINE(v_no || ' ' || v_nom);
+     FETCH c INTO v_no, v_nom;
+   END LOOP;
+   CLOSE c;
+
+Enregistrement adapté au curseur (p. 120) :   v_ligne c%ROWTYPE;
+
+Boucle FOR de curseur (p. 121) : pas de OPEN, pas de FETCH, pas de CLOSE, pas de déclaration de la variable.
+   FOR r IN c LOOP ... r.NOM ... END LOOP;
+   FOR r IN (SELECT NO, NOM FROM E_CLIENT) LOOP ... END LOOP;       -- variante sans déclaration (p. 115)
+
+Curseur paramétré (p. 122) :
+   CURSOR c (p_ville IN E_CLIENT.VILLE%TYPE) IS SELECT NO, NOM FROM E_CLIENT WHERE VILLE = p_ville;
+   FOR r IN c('Rabat') LOOP ...
+
+Pièges : oublier le FETCH en fin de boucle WHILE (boucle infinie) ; tester %NOTFOUND AVANT le premier FETCH
+(il vaut NULL) ; FETCH sur un curseur fermé ou CLOSE deux fois : ORA-01001 ; OPEN deux fois : ORA-06511.
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (deux clients à Fes) ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NO FROM E_CLIENT WHERE VILLE = 'Fes';
+  v NUMBER;
+BEGIN
+  OPEN c;
+  LOOP
+    FETCH c INTO v;
+    EXIT WHEN c%NOTFOUND;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE(c%ROWCOUNT);
+  CLOSE c;
+END;
+'''
+choix = ["0", "2", "3", "Une erreur : curseur vide"]
+bonne = 2
+sortie = ["2"]
+expl = "%ROWCOUNT compte les lignes réellement ramenées : le troisième FETCH n'en ramène pas et ne l'incrémente pas."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (aucun client à Oujda) ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NOM FROM E_CLIENT WHERE VILLE = 'Oujda';
+BEGIN
+  FOR r IN c LOOP
+    DBMS_OUTPUT.PUT_LINE(r.NOM);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('fin');
+END;
+'''
+choix = ["Une erreur ORA-01403", "fin", "Rien", "NULL puis fin"]
+bonne = 2
+sortie = ["fin"]
+expl = "Un curseur qui ne ramène aucune ligne n'est pas une erreur : la boucle fait zéro tour. NO_DATA_FOUND ne concerne que SELECT ... INTO."
+
+[[quiz]]
+q = "Que fait la boucle FOR r IN mon_curseur LOOP à votre place ?"
+choix = ["Seulement le OPEN", "Le OPEN, les FETCH, le CLOSE et la déclaration de r", "Seulement la déclaration de r", "Le COMMIT"]
+bonne = 2
+expl = "Page 121 : ouverture, parcours et fermeture implicites, et r est implicitement de type curseur%ROWTYPE."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NO FROM E_CLIENT ORDER BY NO;
+  v NUMBER;
+BEGIN
+  OPEN c;
+  FETCH c INTO v;
+  FETCH c INTO v;
+  CLOSE c;
+  FETCH c INTO v;
+  DBMS_OUTPUT.PUT_LINE(v);
+EXCEPTION
+  WHEN INVALID_CURSOR THEN
+    DBMS_OUTPUT.PUT_LINE('curseur ferme');
+END;
+'''
+choix = ["2", "3", "curseur ferme", "1"]
+bonne = 3
+sortie = ["curseur ferme"]
+expl = "Un FETCH sur un curseur fermé lève INVALID_CURSOR (ORA-01001)."
+
+[[quiz]]
+q = "Avec CURSOR c (p_ville VARCHAR2) IS SELECT ... WHERE VILLE = p_ville; comment parcourir les clients de Casa ?"
+choix = ["FOR r IN c LOOP", "FOR r IN c('Casa') LOOP", "OPEN c; SET p_ville = 'Casa';", "FOR r IN c WHERE p_ville = 'Casa' LOOP"]
+bonne = 2
+expl = "La valeur du paramètre est donnée à l'ouverture : OPEN c('Casa') ou FOR r IN c('Casa') (p. 122)."

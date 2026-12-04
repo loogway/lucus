@@ -1,0 +1,4 @@
+#!/bin/sh
+# Vérifie le contenu avant chaque commit. Activé par : git config core.hooksPath outils/hooks
+PY=python; command -v python >/dev/null 2>&1 || PY=python3
+"$PY" outils/verifier.py || { echo "Commit arrêté : corrige les lignes ERREUR ci-dessus."; exit 1; }

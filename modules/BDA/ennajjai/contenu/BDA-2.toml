@@ -1,0 +1,59 @@
+a_retenir = "Une table se crée avec ses règles : PRIMARY KEY (identifie), FOREIGN KEY (relie), NOT NULL, UNIQUE, CHECK (valident)."
+memo = [
+  "Table = relation ; ligne = tuple ; colonne = attribut.",
+  "PRIMARY KEY = unique + NOT NULL, une seule par table ; elle peut porter sur plusieurs colonnes (clé composée).",
+  "FOREIGN KEY : colonne REFERENCES table_mere(colonne) ; la table mère doit exister avant.",
+  "Clé composée : CONSTRAINT nom PRIMARY KEY (col1, col2), déclarée à la fin de la table.",
+  "Erreurs à reconnaître : ORA-00001 doublon, ORA-01400 NULL interdit, ORA-02290 CHECK, ORA-02291 parent absent, ORA-02292 fils existant.",
+  "Oracle 21c : pas de DROP TABLE IF EXISTS, pas de INSERT ... VALUES (...), (...) (syntaxes 23ai).",
+]
+fiche = '''
+Vocabulaire (p. 7) : table (relation), ligne (tuple), colonne (attribut), clé primaire, clé étrangère.
+
+Squelette :
+   CREATE TABLE nom_table (
+     colonne1 TYPE [contrainte],
+     colonne2 TYPE [contrainte],
+     [CONSTRAINT nom_contrainte PRIMARY KEY (colonne1, colonne2)]
+   );
+
+Les cinq contraintes d'intégrité :
+   PRIMARY KEY        identifie chaque ligne (unique et non nulle)
+   FOREIGN KEY        la valeur doit exister dans la table référencée :  REFERENCES autre_table(colonne)
+   NOT NULL           valeur obligatoire
+   UNIQUE             pas de doublon (mais NULL permis)
+   CHECK (condition)  la condition doit être vraie
+
+Exemple minimal :
+   CREATE TABLE E_SERVICE (NO NUMBER(7) PRIMARY KEY, NOM VARCHAR2(50) NOT NULL);
+
+Types Oracle courants : NUMBER(p,s), VARCHAR2(n), DATE.
+Relations (p. 7) : 1-N = une clé étrangère côté N ; N-N = une table intermédiaire avec deux clés étrangères.
+
+Piège : une clé primaire sur DEUX colonnes ne s'écrit pas « PRIMARY KEY » sur chaque colonne (erreur ORA-02260) ;
+il faut une contrainte de table. Autre piège 21c : DROP TABLE IF EXISTS n'existe pas (c'est du 23ai).
+'''
+
+[[quiz]]
+q = "Quelle contrainte garantit qu'une valeur de EQUIPEMENT.NO_SALLE existe dans la table SALLE ?"
+choix = ["PRIMARY KEY", "FOREIGN KEY", "CHECK", "UNIQUE"]
+bonne = 2
+expl = "La clé étrangère (REFERENCES) assure l'intégrité référentielle ; sa violation donne ORA-02291."
+
+[[quiz]]
+q = "Comment déclarer une clé primaire formée de NO_EQUIPEMENT et NO_INTERFACE ?"
+choix = ["Écrire PRIMARY KEY après chacune des deux colonnes", "CONSTRAINT pk PRIMARY KEY (NO_EQUIPEMENT, NO_INTERFACE) à la fin de la table", "UNIQUE sur chaque colonne", "C'est impossible en Oracle"]
+bonne = 2
+expl = "Une clé composée est une contrainte de table. Une table n'a qu'une seule clé primaire."
+
+[[quiz]]
+q = "Différence entre PRIMARY KEY et UNIQUE ?"
+choix = ["Aucune", "UNIQUE interdit les NULL, pas PRIMARY KEY", "PRIMARY KEY interdit les NULL et il n'y en a qu'une par table", "UNIQUE ne porte que sur des nombres"]
+bonne = 3
+expl = "PRIMARY KEY = UNIQUE + NOT NULL, une seule par table ; on peut avoir plusieurs contraintes UNIQUE."
+
+[[quiz]]
+q = "Sur Oracle 21c, que se passe-t-il avec : DROP TABLE IF EXISTS SALLE; ?"
+choix = ["La table est supprimée si elle existe", "Erreur de syntaxe : IF EXISTS n'existe qu'à partir de la version 23ai", "Oracle demande une confirmation", "La table est vidée mais conservée"]
+bonne = 2
+expl = "Limite connue de la 21c : il faut écrire DROP TABLE SALLE; (et accepter l'erreur ORA-00942 si elle n'existe pas)."

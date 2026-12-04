@@ -1,0 +1,81 @@
+id = 1
+titre = "Bloc anonyme avec curseur paramétré"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_1.sql"
+
+enonce = '''
+    Écrivez un bloc anonyme qui lit une ville ('&VILLE') et, avec un CURSEUR, affiche pour chaque client de
+    cette ville, par numéro de client croissant :
+          <nom> : <nombre> commande(s), total <somme des TOTAL>
+    ou, si le client n'a aucune commande :
+          <nom> : aucune commande
+    puis une dernière ligne :
+          Clients sans commande : <nombre>
+    Exemple (VILLE = Rabat), première ligne :   Idrissi : 3 commande(s), total 181000
+'''
+
+solution = '''
+DECLARE
+  CURSOR c_clients (p_ville E_CLIENT.VILLE%TYPE) IS       -- curseur paramétré par la ville
+    SELECT NO, NOM FROM E_CLIENT WHERE VILLE = p_ville ORDER BY NO;
+  v_nb    NUMBER;
+  v_total NUMBER;
+  v_sans  NUMBER := 0;                                    -- compteur des clients sans commande
+BEGIN
+  FOR r IN c_clients('&VILLE') LOOP                       -- boucle FOR : OPEN, FETCH, CLOSE implicites
+    SELECT COUNT(*), NVL(SUM(TOTAL), 0) INTO v_nb, v_total   -- agrégats : toujours une ligne
+    FROM   E_COMMANDE
+    WHERE  CLIENT_NO = r.NO;
+    IF v_nb = 0 THEN
+      DBMS_OUTPUT.PUT_LINE(r.NOM || ' : aucune commande');
+      v_sans := v_sans + 1;
+    ELSE
+      DBMS_OUTPUT.PUT_LINE(r.NOM || ' : ' || v_nb || ' commande(s), total ' || v_total);
+    END IF;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Clients sans commande : ' || v_sans);
+END;
+/
+'''
+
+[[cas]]
+nom = "VILLE = Rabat"
+entrees = { VILLE = "Rabat" }
+
+[[cas.verifs]]
+type = "output"
+titre = "clients de Rabat"
+ordre = true
+nb_lignes = 6
+attendu = ['^Idrissi : 3 commande\(s\), total 181000\s*$', '^Soufiani : 1 commande\(s\), total 40500\s*$', '^Doukkali : 2 commande\(s\), total 465000\s*$', '^Zahraoui : 1 commande\(s\), total 69000\s*$', '^Meknassi : aucune commande\s*$', '^Clients sans commande : 1\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "un curseur est utilisé"
+exige = ['CURSOR\s+\w+|FOR\s+\w+\s+IN\s*\(\s*SELECT']
+msg = "L'énoncé demande un curseur."
+
+[[cas]]
+nom = "VILLE = Casa"
+cache = true
+entrees = { VILLE = "Casa" }
+
+[[cas.verifs]]
+type = "output"
+titre = "clients de Casa"
+ordre = true
+nb_lignes = 4
+attendu = ['^Miliani : 1 commande\(s\), total 50030\s*$', '^Zamouri : 1 commande\(s\), total 80100\s*$', '^Idrissi : aucune commande\s*$', '^Clients sans commande : 1\s*$']
+
+[[cas]]
+nom = "VILLE = Fes"
+cache = true
+entrees = { VILLE = "Fes" }
+
+[[cas.verifs]]
+type = "output"
+titre = "clients de Fes (aucune commande)"
+ordre = true
+nb_lignes = 3
+attendu = ['^Tazi : aucune commande\s*$', '^Alami : aucune commande\s*$', '^Clients sans commande : 2\s*$']

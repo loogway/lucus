@@ -1,0 +1,61 @@
+id = 2
+titre = "Jointure et GROUP BY"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_2.sql"
+domaine = "sql_avance"
+gabarit = '''
+-- Q1
+
+'''
+
+enonce = '''
+    Tables E_CLIENT (NO, NOM, ..., VILLE, ...) et E_COMMANDE (NO, CLIENT_NO, DATE_COMMANDE, DATE_LIVRAISON,
+    EMPLOYE_NO, TOTAL). E_COMMANDE.CLIENT_NO référence E_CLIENT.NO.
+    Sous le repère « -- Q1 », écrivez UNE requête qui affiche, pour chaque ville où au moins un client a
+    passé une commande : la VILLE et le NOMBRE DE COMMANDES passées par les clients de cette ville,
+    triées par ville (ordre alphabétique).
+'''
+
+solution = '''
+-- Q1
+SELECT c.VILLE, COUNT(*)                          -- une ligne par ville, avec le nombre de commandes
+FROM   E_CLIENT c
+JOIN   E_COMMANDE k ON k.CLIENT_NO = c.NO         -- jointure : chaque commande est reliée à son client
+GROUP  BY c.VILLE                                 -- regroupement par ville
+ORDER  BY c.VILLE;
+'''
+
+piege = '''
+-- Q1
+SELECT VILLE, DECODE(VILLE, 'Casa', 2, 'Rabat', 7, 1)
+FROM   E_CLIENT
+WHERE  VILLE IN ('Casa', 'Rabat', 'Tanger')
+GROUP  BY VILLE
+ORDER  BY VILLE;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "nombre de commandes par ville"
+q = 1
+ordonne = true
+attendu = [["Casa", 2], ["Rabat", 7], ["Tanger", 1]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-10', 2, 99000);
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "avec une commande de plus (un client de Fes)"
+q = 1
+ordonne = true
+attendu = [["Casa", 2], ["Fes", 1], ["Rabat", 7], ["Tanger", 1]]
+msg = "Le résultat doit être calculé à partir des tables (jointure + GROUP BY), pas écrit en dur."

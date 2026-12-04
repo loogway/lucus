@@ -1,0 +1,106 @@
+id = 8
+titre = "Déclarer des variables : CONSTANT, NOT NULL, DEFAULT, %TYPE, SUBTYPE"
+chapitre = "3 - Les variables"
+pages = "18-21"
+difficulte = 1
+duree_min = 20
+notions = ["types NUMBER / VARCHAR2 / PLS_INTEGER", "CONSTANT", "NOT NULL", "DEFAULT", "%TYPE", "SUBTYPE"]
+style = "script"
+base = "exemples"
+relire = "p. 19 (syntaxe de déclaration et remarque), p. 20 (types), p. 21 (SUBTYPE et %TYPE)"
+
+enonce = '''
+Écrivez un bloc anonyme qui calcule un montant TTC. Déclarations IMPOSÉES (noms et options) :
+
+   c_tva       constante NUMBER(4,2) valant 0.20
+   v_prix_ht   du MÊME TYPE que la colonne E_PRODUIT.PRIX_CONSEILLE, initialisée avec &PRIX
+   v_quantite  PLS_INTEGER, NOT NULL, initialisée avec &QTE
+   v_libelle   VARCHAR2(30), valeur par défaut 'Sans libelle' (mot-clé DEFAULT)
+   t_montant   un sous-type (SUBTYPE) de NUMBER(12,2)
+   v_ht, v_ttc de type t_montant
+   v_taxe      du même type que v_ht (avec %TYPE sur la variable)
+
+Calculs : v_ht = prix x quantité ; v_taxe = v_ht x c_tva ; v_ttc = v_ht + v_taxe.
+Affichage, quatre lignes exactement :
+   Libelle : Sans libelle
+   HT : <v_ht>
+   Taxe : <v_taxe>
+   TTC : <v_ttc>
+
+Exemple avec PRIX = 100 et QTE = 3 :  HT : 300  /  Taxe : 60  /  TTC : 360
+'''
+
+indices = [
+  "Syntaxe générale (p. 19) : nom [CONSTANT] type [NOT NULL] [:= valeur | DEFAULT valeur];  Une CONSTANT et une variable NOT NULL doivent être initialisées.",
+  "%TYPE copie le type d'une colonne (E_PRODUIT.PRIX_CONSEILLE%TYPE) ou d'une autre variable (v_ht%TYPE).",
+  "SUBTYPE t_montant IS NUMBER(12,2);  puis  v_ht t_montant;  Le sous-type se déclare AVANT les variables qui l'utilisent.",
+]
+
+solution = '''
+DECLARE
+  c_tva      CONSTANT NUMBER(4,2) := 0.20;                 -- constante : initialisation obligatoire, modification interdite
+  v_prix_ht  E_PRODUIT.PRIX_CONSEILLE%TYPE := &PRIX;       -- %TYPE : même type que la colonne
+  v_quantite PLS_INTEGER NOT NULL := &QTE;                 -- NOT NULL : initialisation obligatoire
+  v_libelle  VARCHAR2(30) DEFAULT 'Sans libelle';          -- DEFAULT équivaut à :=
+  SUBTYPE t_montant IS NUMBER(12,2);                       -- sous-type : un nom pour un type existant
+  v_ht       t_montant;                                    -- variables du sous-type
+  v_ttc      t_montant;
+  v_taxe     v_ht%TYPE;                                    -- %TYPE sur une variable
+BEGIN
+  v_ht   := v_prix_ht * v_quantite;                        -- affectation avec :=
+  v_taxe := v_ht * c_tva;
+  v_ttc  := v_ht + v_taxe;
+  DBMS_OUTPUT.PUT_LINE('Libelle : ' || v_libelle);
+  DBMS_OUTPUT.PUT_LINE('HT : ' || v_ht);
+  DBMS_OUTPUT.PUT_LINE('Taxe : ' || v_taxe);
+  DBMS_OUTPUT.PUT_LINE('TTC : ' || v_ttc);
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  c_tva CONSTANT NUMBER(4,2) := 0.20;
+  v_prix_ht E_PRODUIT.PRIX_CONSEILLE%TYPE := 100;
+  v_quantite PLS_INTEGER NOT NULL := 3;
+  v_libelle VARCHAR2(30) DEFAULT 'Sans libelle';
+  SUBTYPE t_montant IS NUMBER(12,2);
+  v_ht t_montant; v_ttc t_montant; v_taxe v_ht%TYPE;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Libelle : Sans libelle');
+  DBMS_OUTPUT.PUT_LINE('HT : 300');
+  DBMS_OUTPUT.PUT_LINE('Taxe : 60');
+  DBMS_OUTPUT.PUT_LINE('TTC : 360');
+END;
+/
+'''
+
+[[cas]]
+nom = "PRIX = 100, QTE = 3"
+entrees = { PRIX = "100", QTE = "3" }
+
+[[cas.verifs]]
+type = "output"
+titre = "affichage des quatre lignes"
+ordre = true
+nb_lignes = 4
+attendu = ['^Libelle : Sans libelle\s*$', '^HT : 300\s*$', '^Taxe : 60\s*$', '^TTC : 360\s*$']
+msg = "Attendu : Libelle : Sans libelle / HT : 300 / Taxe : 60 / TTC : 360."
+
+[[cas.verifs]]
+type = "source"
+titre = "déclarations imposées présentes"
+exige = ['c_tva\s+CONSTANT\s+NUMBER', 'v_prix_ht\s+E_PRODUIT\s*\.\s*PRIX_CONSEILLE\s*%TYPE', 'v_quantite\s+PLS_INTEGER\s+NOT\s+NULL', 'v_libelle\s+VARCHAR2\s*\(\s*30\s*\)\s+DEFAULT', 'SUBTYPE\s+t_montant\s+IS', 'v_taxe\s+v_ht\s*%TYPE']
+msg = "Une des déclarations imposées manque ou n'a pas la forme demandée (CONSTANT, %TYPE de colonne, NOT NULL, DEFAULT, SUBTYPE, %TYPE de variable)."
+
+[[cas]]
+nom = "autres valeurs"
+cache = true
+entrees = { PRIX = "250", QTE = "4" }
+
+[[cas.verifs]]
+type = "output"
+titre = "calcul avec d'autres valeurs"
+ordre = true
+attendu = ['^HT : 1000\s*$', '^Taxe : 200\s*$', '^TTC : 1200\s*$']
+msg = "Les montants doivent être calculés à partir de &PRIX et &QTE."

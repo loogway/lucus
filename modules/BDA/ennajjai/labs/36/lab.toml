@@ -1,0 +1,127 @@
+id = 36
+titre = "Trigger d'audit AFTER DELETE : archiver les suppressions"
+chapitre = "14 - Les triggers"
+pages = "194-197"
+difficulte = 2
+duree_min = 25
+notions = ["AFTER DELETE ... FOR EACH ROW", ":OLD dans un DELETE", "séquence dans un trigger", "USER et SYSDATE", "le trigger suit la transaction (COMMIT / ROLLBACK)"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_TRACE_EMPS"]
+relire = "p. 194 (règle de gestion), p. 195 (séquence et table TRACE_EMPS), p. 196 (trigger), p. 197 (test et remarque sur le COMMIT)"
+
+setup = '''
+CREATE SEQUENCE SEQ_TR_EMP START WITH 1;
+CREATE TABLE TRACE_EMPS (
+  NUMOP        NUMBER(7),
+  DT_OP        DATE,
+  OPERAT       VARCHAR2(20),
+  NOEMP        NUMBER(7),
+  NOMEMP       VARCHAR2(50),
+  PREEMP       VARCHAR2(25),
+  DTENTREMP    DATE,
+  TITREEMP     VARCHAR2(25),
+  SER_NOEMP    NUMBER(7),
+  COMMENTAIRE  VARCHAR2(200),
+  SALEMP       NUMBER(11,2),
+  OLD_PCT_COMM NUMBER(4,2)
+);
+'''
+
+enonce = '''
+Règle de gestion du support (p. 194) : CHAQUE EMPLOYÉ SUPPRIMÉ DOIT ÊTRE ARCHIVÉ.
+La séquence SEQ_TR_EMP et la table TRACE_EMPS de la p. 195 sont déjà créées.
+
+Créez le trigger TRG_TRACE_EMPS : après la suppression de chaque ligne de E_EMPLOYE, il insère dans TRACE_EMPS :
+      NUMOP        la prochaine valeur de SEQ_TR_EMP
+      DT_OP        la date du jour (SYSDATE)
+      OPERAT       l'utilisateur Oracle qui fait la suppression (USER)
+      NOEMP, NOMEMP, PREEMP, DTENTREMP, TITREEMP, SER_NOEMP, COMMENTAIRE, SALEMP, OLD_PCT_COMM
+                   les anciennes valeurs de la ligne supprimée (NO, NOM, PRENOM, DT_ENTREE, TITRE,
+                   SERVICE_NO, COMMENTAIRE, SALAIRE, PCT_COMMISSION).
+
+(Le support donne au trigger le même nom que la table, TRACE_EMPS ; ici il s'appelle TRG_TRACE_EMPS pour
+ne pas confondre les deux objets.)
+Test : DELETE E_EMPLOYE WHERE NO IN (7, 8, 9, 10);  SELECT * FROM TRACE_EMPS;  ROLLBACK;
+'''
+
+indices = [
+  "CREATE OR REPLACE TRIGGER TRG_TRACE_EMPS AFTER DELETE ON E_EMPLOYE FOR EACH ROW BEGIN INSERT INTO TRACE_EMPS VALUES (...); END;",
+  "Dans un DELETE, seules les valeurs :OLD existent (:NEW est vide). Exemple : :OLD.NO, :OLD.NOM, :OLD.SALAIRE.",
+  "Les 12 valeurs, dans l'ordre des colonnes : SEQ_TR_EMP.NEXTVAL, SYSDATE, USER, :OLD.NO, :OLD.NOM, :OLD.PRENOM, :OLD.DT_ENTREE, :OLD.TITRE, :OLD.SERVICE_NO, :OLD.COMMENTAIRE, :OLD.SALAIRE, :OLD.PCT_COMMISSION.",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_TRACE_EMPS
+  AFTER DELETE ON E_EMPLOYE               -- après la suppression
+  FOR EACH ROW                            -- une exécution par ligne supprimée
+BEGIN
+  INSERT INTO TRACE_EMPS VALUES (
+    SEQ_TR_EMP.NEXTVAL,                   -- numéro d'opération
+    SYSDATE,                              -- date de l'opération
+    USER,                                 -- utilisateur connecté
+    :OLD.NO,                              -- anciennes valeurs de la ligne supprimée
+    :OLD.NOM,
+    :OLD.PRENOM,
+    :OLD.DT_ENTREE,
+    :OLD.TITRE,
+    :OLD.SERVICE_NO,
+    :OLD.COMMENTAIRE,
+    :OLD.SALAIRE,
+    :OLD.PCT_COMMISSION
+  );
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_TRACE_EMPS
+  AFTER DELETE ON E_EMPLOYE
+BEGIN
+  INSERT INTO TRACE_EMPS (NUMOP, DT_OP, OPERAT) VALUES (SEQ_TR_EMP.NEXTVAL, SYSDATE, USER);
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "quatre suppressions : quatre lignes archivées avec les anciennes valeurs"
+dml = ["DELETE E_EMPLOYE WHERE NO IN (7, 8, 9, 10)"]
+sql = "SELECT NOEMP, NOMEMP, PREEMP, TO_CHAR(DTENTREMP, 'YYYY-MM-DD'), TITREEMP, SER_NOEMP, SALEMP FROM TRACE_EMPS ORDER BY NOEMP"
+attendu = [[7, "Touzani", "Said", "1996-01-06", "Chef de service", 3, 5400.5], [8, "ElBasri", "Samir", "1998-01-11", "Magasinier", 3, 2845.78], [9, "Bahja", "Salah", "2003-01-01", "Comptable", 4, 3794.22], [10, "Bahja", "Brahim", "1995-01-19", "Chef de service", 4, 6000.34]]
+msg = "Après DELETE des employés 7 à 10, TRACE_EMPS doit contenir 4 lignes avec les anciennes valeurs (:OLD)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "numéro d'opération, date et utilisateur renseignés"
+dml = ["DELETE E_EMPLOYE WHERE NO IN (7, 8, 9, 10)"]
+sql = "SELECT COUNT(DISTINCT NUMOP), COUNT(CASE WHEN TRUNC(DT_OP) = TRUNC(SYSDATE) THEN 1 END), COUNT(CASE WHEN OPERAT = USER THEN 1 END) FROM TRACE_EMPS"
+attendu = [[4, 4, 4]]
+msg = "NUMOP doit venir de SEQ_TR_EMP.NEXTVAL (4 valeurs distinctes), DT_OP de SYSDATE, OPERAT de USER."
+
+[[cas.verifs]]
+type = "dml"
+titre = "commission archivée dans OLD_PCT_COMM"
+dml = ["DELETE E_LIGNE", "DELETE E_COMMANDE", "DELETE E_EMPLOYE WHERE NO = 3"]
+sql = "SELECT NOEMP, OLD_PCT_COMM FROM TRACE_EMPS"
+attendu = [[3, 12.5]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "suppression refusée (ORA-02292) : rien n'est archivé"
+dml = ["DELETE E_EMPLOYE WHERE NO = 1"]
+ora = 2292
+sql = "SELECT COUNT(*) FROM TRACE_EMPS"
+attendu = [[0]]
+msg = "Si le DELETE échoue, l'archivage fait par le trigger est annulé avec lui."
+
+[[cas.verifs]]
+type = "dml"
+titre = "un DELETE sans ligne supprimée n'archive rien"
+dml = ["DELETE E_EMPLOYE WHERE NO = 999"]
+sql = "SELECT COUNT(*) FROM TRACE_EMPS"
+attendu = [[0]]
+msg = "Un trigger de ligne ne s'exécute pas si aucune ligne n'est touchée (FOR EACH ROW)."

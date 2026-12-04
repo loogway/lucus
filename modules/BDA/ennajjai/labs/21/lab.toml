@@ -1,0 +1,137 @@
+id = 21
+titre = "RAISE_APPLICATION_ERROR et PRAGMA EXCEPTION_INIT"
+chapitre = "10 - Gestion des erreurs et des exceptions"
+pages = "137-139, 169, 178"
+difficulte = 3
+duree_min = 25
+notions = ["RAISE_APPLICATION_ERROR(-20xxx, message)", "PRAGMA EXCEPTION_INIT(nom, code)", "ORA-02292 (enregistrement fils)", "erreur renvoyée à l'appelant"]
+style = "script"
+base = "exemples"
+relire = "p. 169 (PRAGMA EXCEPTION_INIT dans l'exemple 2 des packages), p. 178 (ORA-02292), p. 188 (RAISE_APPLICATION_ERROR)"
+
+enonce = '''
+Deux outils que le support utilise sans les détailler (p. 169 et p. 188) et qui tombent souvent à l'examen :
+  - RAISE_APPLICATION_ERROR(-20xxx, 'message') : lève une erreur À VOUS, avec un numéro entre -20000 et -20999,
+    qui remonte à l'appelant comme une vraie erreur ORA ;
+  - PRAGMA EXCEPTION_INIT(nom, -code) : donne un NOM à une erreur Oracle qui n'en a pas, pour pouvoir écrire
+    WHEN nom THEN.
+
+Écrivez un bloc anonyme qui supprime le client numéro &NUMERO de E_CLIENT.
+  - Si la suppression réussit, affichez :   Client <numéro> supprime      (pas de COMMIT)
+  - Si aucun client ne porte ce numéro, le bloc doit se terminer par l'erreur
+        ORA-20011 avec le message  Client <numéro> inexistant
+  - Si le client a des commandes, Oracle lève ORA-02292 (clé étrangère). Associez cette erreur à une
+    exception nommée e_client_reference, interceptez-la, et terminez le bloc par l'erreur
+        ORA-20010 avec le message  Client <numéro> : commandes existantes
+
+Ici, les deux derniers cas doivent VRAIMENT se terminer en erreur (c'est le but de RAISE_APPLICATION_ERROR).
+'''
+
+indices = [
+  "Un DELETE qui ne trouve aucune ligne ne lève rien : testez SQL%ROWCOUNT = 0 (ou SQL%NOTFOUND) puis RAISE_APPLICATION_ERROR(-20011, ...).",
+  "Dans DECLARE :  e_client_reference EXCEPTION;  PRAGMA EXCEPTION_INIT(e_client_reference, -2292);  (le code est négatif, sans les zéros).",
+  "Dans EXCEPTION :  WHEN e_client_reference THEN RAISE_APPLICATION_ERROR(-20010, 'Client ' || v_numero || ' : commandes existantes');",
+]
+
+solution = '''
+DECLARE
+  v_numero E_CLIENT.NO%TYPE := &NUMERO;
+  e_client_reference EXCEPTION;                          -- nom choisi pour l'erreur ORA-02292
+  PRAGMA EXCEPTION_INIT(e_client_reference, -2292);      -- association nom <-> code Oracle
+BEGIN
+  DELETE FROM E_CLIENT WHERE NO = v_numero;              -- lève ORA-02292 si des commandes référencent ce client
+  IF SQL%ROWCOUNT = 0 THEN                               -- aucune ligne supprimée : numéro inconnu
+    RAISE_APPLICATION_ERROR(-20011, 'Client ' || v_numero || ' inexistant');   -- erreur applicative renvoyée à l'appelant
+  END IF;
+  DBMS_OUTPUT.PUT_LINE('Client ' || v_numero || ' supprime');
+EXCEPTION
+  WHEN e_client_reference THEN                           -- grâce au PRAGMA, l'erreur a un nom
+    RAISE_APPLICATION_ERROR(-20010, 'Client ' || v_numero || ' : commandes existantes');
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  v_numero NUMBER := &NUMERO;
+  e_client_reference EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_client_reference, -2292);
+BEGIN
+  IF v_numero = 1 THEN RAISE_APPLICATION_ERROR(-20010, 'Client 1 : commandes existantes'); END IF;
+  IF v_numero = 99 THEN RAISE_APPLICATION_ERROR(-20011, 'Client 99 inexistant'); END IF;
+  DELETE FROM E_CLIENT WHERE NO = v_numero;
+  DBMS_OUTPUT.PUT_LINE('Client ' || v_numero || ' supprime');
+END;
+/
+'''
+
+[[cas]]
+nom = "client sans commande"
+entrees = { NUMERO = "5" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "suppression réussie et annoncée"
+ora = 0
+sortie = ['^Client 5 supprime\s*$']
+
+[[cas.verifs]]
+type = "query"
+titre = "le client 5 n'existe plus"
+sql = "SELECT COUNT(*) FROM E_CLIENT WHERE NO = 5"
+attendu = [[0]]
+
+[[cas.verifs]]
+type = "source"
+titre = "PRAGMA EXCEPTION_INIT utilisé"
+exige = ['e_client_reference\s+EXCEPTION', 'PRAGMA\s+EXCEPTION_INIT\s*\(\s*e_client_reference\s*,\s*-\s*0*2292\s*\)', 'WHEN\s+e_client_reference\s+THEN']
+msg = "L'énoncé demande : e_client_reference EXCEPTION; PRAGMA EXCEPTION_INIT(e_client_reference, -2292); puis WHEN e_client_reference THEN."
+
+[[cas]]
+nom = "client avec commandes"
+entrees = { NUMERO = "1" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "ORA-20010 renvoyée"
+ora = 20010
+msg = "Le client 1 a des commandes : le bloc doit se terminer par l'erreur applicative ORA-20010."
+
+[[cas]]
+nom = "client inexistant"
+entrees = { NUMERO = "99" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "ORA-20011 renvoyée"
+ora = 20011
+msg = "Aucun client 99 : le bloc doit se terminer par l'erreur applicative ORA-20011."
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { NUMERO = "5" }
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 3000);
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "le client 5 a maintenant une commande : ORA-20010"
+ora = 20010
+msg = "Le comportement doit dépendre de la base (clé étrangère), pas du numéro saisi."
+
+[[cas]]
+nom = "données modifiées 2"
+cache = true
+entrees = { NUMERO = "99" }
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM) VALUES (99, 'Test');
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "le client 99 existe maintenant : suppression"
+ora = 0
+sortie = ['^Client 99 supprime\s*$']
+msg = "Le comportement doit dépendre de la base, pas du numéro saisi."

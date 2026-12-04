@@ -1,0 +1,244 @@
+# Carte des chapitres, même format que les autres modules (voir modules/POO/parcours.toml).
+# labs = numéros des labs corrigés (modules/BDA/labs/NN) qui valident le chapitre, en plus du quiz.
+
+[[chapitre]]
+id = "BDA-1"
+titre = "Théorie : base de données, SGBD, rôles"
+partie = "Rappels - concepts fondamentaux"
+doc = "Cours_BD_Avanc"
+pages = "3-9"
+minutes = 20
+poids = "faible"
+labs = []
+notions = []
+
+[[chapitre]]
+id = "BDA-2"
+titre = "Prérequis SQL : CREATE TABLE et contraintes"
+partie = "Rappels - modèle relationnel et DDL"
+doc = "Cours_BD_Avanc"
+pages = "7-8"
+minutes = 15
+poids = "faible"
+labs = [1]
+notions = ["CREATE TABLE", "PRIMARY KEY", "FOREIGN KEY", "NOT NULL", "UNIQUE", "CHECK", "clé primaire composée"]
+
+[[chapitre]]
+id = "BDA-3"
+titre = "Prérequis SQL : INSERT, UPDATE, DELETE, SELECT simple"
+partie = "Rappels - DML"
+doc = "Cours_BD_Avanc"
+pages = "8, 33"
+minutes = 15
+poids = "faible"
+labs = [2, 3]
+notions = ["INSERT INTO", "UPDATE ... SET ... WHERE", "DELETE ... WHERE", "COMMIT", "SELECT", "WHERE", "BETWEEN", "LIKE", "IS NULL", "ORDER BY ... DESC", "fonction de date"]
+
+[[chapitre]]
+id = "BDA-4"
+titre = "Prérequis SQL : jointures et sous-requêtes"
+partie = "Rappels - jointures"
+doc = "Cours_BD_Avanc"
+pages = "7-8, 33"
+minutes = 15
+poids = "moyen"
+labs = [4, 5]
+notions = ["JOIN ... ON", "JOIN ... USING", "alias de table", "jointure de 3 tables", "LEFT JOIN", "sous-requête scalaire (=, >)", "IN", "NOT IN", "MAX", "AVG"]
+
+[[chapitre]]
+id = "BDA-5"
+titre = "Prérequis SQL : GROUP BY, agrégats, HAVING"
+partie = "Rappels - regroupements"
+doc = "Cours_BD_Avanc"
+pages = "8"
+minutes = 15
+poids = "moyen"
+labs = [6]
+notions = ["COUNT", "SUM", "GROUP BY", "HAVING", "jointure + regroupement"]
+
+[[chapitre]]
+id = "BDA-6"
+titre = "Théorie : pourquoi PL/SQL, moteur PL/SQL et moteur SQL"
+partie = "1 - Motivations"
+doc = "Cours_BD_Avanc"
+pages = "10-12"
+minutes = 15
+poids = "moyen"
+labs = []
+notions = []
+
+[[chapitre]]
+id = "BDA-7"
+titre = "Structure d'un bloc PL/SQL"
+partie = "2 - Structure d'un bloc PL/SQL"
+doc = "Cours_BD_Avanc"
+pages = "15-17"
+minutes = 15
+poids = "moyen"
+labs = [7]
+notions = ["DECLARE / BEGIN / END", "DBMS_OUTPUT.PUT_LINE", "bloc imbriqué", "portée et masquage d'une variable", "&variable de substitution"]
+
+[[chapitre]]
+id = "BDA-8"
+titre = "Les variables"
+partie = "3 - Les variables"
+doc = "Cours_BD_Avanc"
+pages = "18-21"
+minutes = 15
+poids = "moyen"
+labs = [8]
+notions = ["types NUMBER / VARCHAR2 / PLS_INTEGER", "CONSTANT", "NOT NULL", "DEFAULT", "%TYPE", "SUBTYPE"]
+
+[[chapitre]]
+id = "BDA-9"
+titre = "Affectation : :=, saisie clavier, SELECT ... INTO"
+partie = "5 - Assignation des variables et affectation"
+doc = "Cours_BD_Avanc"
+pages = "25-39"
+minutes = 17
+poids = "moyen"
+labs = [9, 11]
+notions = [":=", "&variable (saisie clavier)", "SELECT ... INTO", "%TYPE", "NVL sur un agrégat", "NO_DATA_FOUND (ORA-01403)", "TOO_MANY_ROWS (ORA-01422)", "section EXCEPTION", "WHEN ... THEN"]
+
+[[chapitre]]
+id = "BDA-10"
+titre = "Les enregistrements : RECORD et %ROWTYPE"
+partie = "4 - Les enregistrements"
+doc = "Cours_BD_Avanc"
+pages = "22-24, 36-38"
+minutes = 15
+poids = "moyen"
+labs = [10]
+notions = ["%ROWTYPE", "TYPE ... IS RECORD", "accès enregistrement.champ", "SELECT * INTO enregistrement"]
+
+[[chapitre]]
+id = "BDA-11"
+titre = "Structures de contrôle : IF, CASE, LOOP, WHILE, FOR"
+partie = "6 - Structures de contrôle"
+doc = "Cours_BD_Avanc"
+pages = "40-62"
+minutes = 17
+poids = "moyen"
+labs = [12, 13, 14]
+notions = ["IF ... THEN ... ELSIF ... ELSE ... END IF", "CASE sélecteur WHEN", "CASE WHEN condition", "END CASE", "LOOP ... EXIT WHEN ... END LOOP", "WHILE ... LOOP", "FOR i IN [REVERSE] a..b LOOP", "<<etiquette>> et EXIT etiquette WHEN", "FOR i IN 1..n", "SELECT ... INTO dans une boucle", "IF dans une boucle", "COUNT(*) INTO"]
+
+[[chapitre]]
+id = "BDA-12"
+titre = "Les collections : INDEX BY, NESTED TABLE, VARRAY"
+partie = "7 - Les collections"
+doc = "Cours_BD_Avanc"
+pages = "2 ; zip plsqlchapitres, chapitre 2"
+minutes = 30
+poids = "moyen"
+labs = [15]
+notions = ["TYPE ... IS TABLE OF ... INDEX BY PLS_INTEGER", "collection(i)", "COUNT", "FIRST / LAST", "BULK COLLECT INTO"]
+
+[[chapitre]]
+id = "BDA-13"
+titre = "Les transactions : ACID, COMMIT, ROLLBACK, SAVEPOINT"
+partie = "8 - Les transactions"
+doc = "Cours_BD_Avanc"
+pages = "9, 66-96"
+minutes = 20
+poids = "moyen"
+labs = [16, 17]
+notions = ["transaction implicite", "COMMIT", "ROLLBACK", "SAVEPOINT", "ROLLBACK TO", "visibilité depuis une autre session", "isolation entre sessions", "ordre DDL = COMMIT implicite", "ALTER TABLE", "ROLLBACK après un DDL"]
+
+[[chapitre]]
+id = "BDA-14"
+titre = "INSERT, UPDATE, DELETE dans un bloc et curseur implicite SQL"
+partie = "9 - INSERT, UPDATE, DELETE dans un bloc PL/SQL"
+doc = "Cours_BD_Avanc"
+pages = "97-106, 110-115"
+minutes = 15
+poids = "moyen"
+labs = [18]
+notions = ["DML dans un bloc", "séquence et NEXTVAL", "curseur implicite SQL", "SQL%ROWCOUNT", "SQL%FOUND / SQL%NOTFOUND", "COMMIT dans un bloc"]
+
+[[chapitre]]
+id = "BDA-15"
+titre = "Gestion des erreurs et des exceptions"
+partie = "10 - Gestion des erreurs et des exceptions"
+doc = "Cours_BD_Avanc"
+pages = "135-141"
+minutes = 20
+poids = "fort"
+labs = [19, 20, 21, 22]
+notions = ["exceptions internes (prédéfinies)", "section EXCEPTION", "WHEN nom THEN", "le bloc s'arrête à la première erreur", "déclarer une exception (nom EXCEPTION)", "RAISE", "WHEN e1 OR e2", "WHEN OTHERS", "SQLCODE", "SQLERRM", "RAISE_APPLICATION_ERROR(-20xxx, message)", "PRAGMA EXCEPTION_INIT(nom, code)", "ORA-02292 (enregistrement fils)", "erreur renvoyée à l'appelant", "SELECT INTO + exceptions", "ZERO_DIVIDE ou exception utilisateur", "INSERT du résultat dans une table", "aucun effet en cas d'erreur"]
+
+[[chapitre]]
+id = "BDA-16"
+titre = "Les curseurs explicites : OPEN, FETCH, CLOSE, boucle FOR, paramètres"
+partie = "11 - Les curseurs"
+doc = "Cours_BD_Avanc"
+pages = "107-123"
+minutes = 20
+poids = "fort"
+labs = [23, 24]
+notions = ["CURSOR nom IS requête", "OPEN", "FETCH ... INTO", "CLOSE", "%FOUND / %NOTFOUND", "%ROWCOUNT", "%ISOPEN", "FOR enregistrement IN curseur LOOP", "ouverture, lecture et fermeture implicites", "CURSOR nom(paramètre) IS", "réutiliser un curseur avec d'autres valeurs"]
+
+[[chapitre]]
+id = "BDA-17"
+titre = "Curseurs et mise à jour : FOR UPDATE, WHERE CURRENT OF, TP"
+partie = "11 - Les curseurs (mise à jour et TRAVAUX PRATIQUES)"
+doc = "Cours_BD_Avanc"
+pages = "124-132"
+minutes = 15
+poids = "fort"
+labs = [25, 26, 27, 28]
+notions = ["CURSOR ... FOR UPDATE", "verrouillage des lignes", "UPDATE ... WHERE CURRENT OF curseur", "COMMIT après la boucle", "OPEN / FETCH / CLOSE / %FOUND", "IF / ELSIF dans une boucle de curseur", "UPDATE + INSERT par ligne", "EXTRACT(YEAR FROM date)", "curseur avec jointure et GROUP BY", "boucle FOR de curseur", "INSERT dans la boucle", "alias de colonne dans un curseur", "deux curseurs paramétrés", "saisie d'une année", "NOT IN / NOT EXISTS dans un curseur", "agrégat par client"]
+
+[[chapitre]]
+id = "BDA-18"
+titre = "Procédures et fonctions stockées"
+partie = "12 - Les procédures et les fonctions stockées"
+doc = "Cours_BD_Avanc"
+pages = "142-160, 177-180"
+minutes = 20
+poids = "fort"
+labs = [29, 30, 31, 32]
+notions = ["CREATE OR REPLACE PROCEDURE", "paramètre IN", "paramètre OUT", "paramètre IN OUT", "DEFAULT", "appel positionnel et appel nommé (=>)", "CREATE OR REPLACE FUNCTION ... RETURN type", "instruction RETURN", "appel dans une expression", "appel dans un SELECT", "ALTER ... COMPILE / DROP", "procédure avec paramètre IN", "DELETE + SQL%ROWCOUNT", "PRAGMA EXCEPTION_INIT(-2292)", "traitement d'exception dans une procédure", "procédure + curseur", "exception utilisateur (externe) dans une procédure", "RAISE", "affichage ancien / nouveau salaire"]
+
+[[chapitre]]
+id = "BDA-19"
+titre = "Les packages"
+partie = "13 - Les packages"
+doc = "Cours_BD_Avanc"
+pages = "161-176"
+minutes = 17
+poids = "fort"
+labs = [33, 34]
+notions = ["CREATE PACKAGE (spécification)", "CREATE PACKAGE BODY (corps)", "appel package.element", "élément privé (dans le corps seulement)", "variable de package (persiste pendant la session)", "RAISE_APPLICATION_ERROR dans un package", "surcharge : même nom, paramètres différents", "SQL%ROWCOUNT"]
+
+[[chapitre]]
+id = "BDA-20"
+titre = "Les triggers : sur table, sur ligne, :OLD et :NEW"
+partie = "14 - Les triggers"
+doc = "Cours_BD_Avanc"
+pages = "181-197"
+minutes = 20
+poids = "fort"
+labs = [35, 36, 37]
+notions = ["CREATE OR REPLACE TRIGGER", "BEFORE UPDATE", "FOR EACH ROW", ":OLD et :NEW", "RAISE_APPLICATION_ERROR annule l'ordre", "AFTER DELETE ... FOR EACH ROW", ":OLD dans un DELETE", "séquence dans un trigger", "USER et SYSDATE", "le trigger suit la transaction (COMMIT / ROLLBACK)", "trigger sur table (sans FOR EACH ROW)", "déclenché une seule fois par ordre", "événements multiples : INSERT OR UPDATE OR DELETE", "prédicats INSERTING / UPDATING / DELETING"]
+
+[[chapitre]]
+id = "BDA-21"
+titre = "Triggers avancés : clause WHEN, modifier :NEW, INSTEAD OF, TP"
+partie = "14 - Les triggers (suite et TRAVAUX PRATIQUES)"
+doc = "Cours_BD_Avanc"
+pages = "198-210"
+minutes = 17
+poids = "fort"
+labs = [38, 39, 40, 41]
+notions = ["clause WHEN (condition de déclenchement)", "NEW sans deux-points dans WHEN", "affecter :NEW.colonne dans un trigger BEFORE", "valeur par défaut calculée", "AFTER INSERT OR DELETE OR UPDATE OF colonne", "INSERTING / UPDATING / DELETING", ":OLD et :NEW selon l'événement", "historisation", "trigger BEFORE INSERT OR UPDATE de ligne", "SELECT INTO une autre table dans un trigger", "plusieurs RAISE_APPLICATION_ERROR", "calcul de :NEW.colonne", "vue de jointure", "INSTEAD OF INSERT / DELETE", "trigger sur vue", "séquence et NEXTVAL"]
+
+[[chapitre]]
+id = "BDA-22"
+titre = "Synthèse : tout combiner"
+partie = "Synthèse des chapitres 8 à 14"
+doc = "Cours_BD_Avanc"
+pages = "66-210"
+minutes = 15
+poids = "fort"
+labs = [42]
+notions = ["package (spécification + corps)", "RAISE_APPLICATION_ERROR", "SAVEPOINT / ROLLBACK TO dans une procédure", "curseur FOR", "trigger BEFORE INSERT de ligne", "séquence"]

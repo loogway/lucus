@@ -1,0 +1,100 @@
+id = 7
+titre = "Premier bloc PL/SQL : sections, bloc imbriqué, portée"
+chapitre = "2 - Structure d'un bloc PL/SQL"
+pages = "15-17"
+difficulte = 1
+duree_min = 20
+notions = ["DECLARE / BEGIN / END", "DBMS_OUTPUT.PUT_LINE", "bloc imbriqué", "portée et masquage d'une variable", "&variable de substitution"]
+style = "script"
+relire = "p. 17 (les sections d'un bloc et la remarque sur la portée)"
+
+enonce = '''
+Écrivez UN bloc anonyme dans reponse.sql (terminé par END; puis une ligne contenant seulement /).
+
+Bloc externe, section DECLARE :
+   v_cours    VARCHAR2(30) := '&COURS';
+   v_seances  NUMBER       := &SEANCES;
+(&COURS et &SEANCES sont des variables de substitution : SQL Developer vous demande leur valeur à
+l'exécution ; le correcteur y met ses propres valeurs de test. Écrivez-les exactement ainsi.)
+
+Le bloc doit afficher, dans cet ordre, une ligne par DBMS_OUTPUT.PUT_LINE :
+   Debut
+   Interne : SQL
+   Heures : <2 x v_seances>
+   Externe : <valeur de v_cours du bloc externe>
+   Fin
+
+Les lignes « Interne » et « Heures » sont affichées par un BLOC IMBRIQUÉ (un second DECLARE ... BEGIN ... END;
+placé dans le BEGIN du premier). Ce bloc interne déclare SA PROPRE variable v_cours, initialisée à 'SQL',
+et une variable v_heures qui vaut 2 fois v_seances.
+
+Exemple avec COURS = PL/SQL et SEANCES = 5 : la 3e ligne est « Heures : 10 », la 4e « Externe : PL/SQL ».
+Dans SQL Developer, activez l'affichage : menu Affichage > Sortie SGBD, puis le bouton + vert.
+'''
+
+indices = [
+  "Squelette : DECLARE ... BEGIN  PUT_LINE('Debut');  DECLARE ... BEGIN ... END;  PUT_LINE(...);  END;  puis / sur sa propre ligne.",
+  "La concaténation se fait avec || : DBMS_OUTPUT.PUT_LINE('Heures : ' || v_heures);",
+  "Dans le bloc interne, v_cours désigne la variable interne ('SQL') : elle masque celle du bloc externe. Après le END; interne, v_cours redevient celle du bloc externe.",
+]
+
+solution = '''
+DECLARE                                              -- section optionnelle : déclarations du bloc externe
+  v_cours   VARCHAR2(30) := '&COURS';                -- valeur fournie à l'exécution
+  v_seances NUMBER       := &SEANCES;
+BEGIN                                                -- section obligatoire
+  DBMS_OUTPUT.PUT_LINE('Debut');
+  DECLARE                                            -- bloc imbriqué : ses variables n'existent qu'ici
+    v_cours  VARCHAR2(30) := 'SQL';                  -- même nom : masque la variable externe
+    v_heures NUMBER := 2 * v_seances;                -- v_seances (externe) reste visible à l'intérieur
+  BEGIN
+    DBMS_OUTPUT.PUT_LINE('Interne : ' || v_cours);   -- affiche la variable interne
+    DBMS_OUTPUT.PUT_LINE('Heures : ' || v_heures);
+  END;                                               -- fin du bloc interne : v_heures n'existe plus
+  DBMS_OUTPUT.PUT_LINE('Externe : ' || v_cours);     -- de nouveau la variable externe
+  DBMS_OUTPUT.PUT_LINE('Fin');
+END;                                                 -- obligatoire
+/
+'''
+
+piege = '''
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Debut');
+  DBMS_OUTPUT.PUT_LINE('Interne : SQL');
+  DBMS_OUTPUT.PUT_LINE('Heures : 10');
+  DBMS_OUTPUT.PUT_LINE('Externe : PL/SQL');
+  DBMS_OUTPUT.PUT_LINE('Fin');
+END;
+/
+'''
+
+[[cas]]
+nom = "COURS = PL/SQL, SEANCES = 5"
+entrees = { COURS = "PL/SQL", SEANCES = "5" }
+
+[[cas.verifs]]
+type = "output"
+titre = "les cinq lignes, dans l'ordre"
+ordre = true
+nb_lignes = 5
+attendu = ['^Debut\s*$', '^Interne : SQL\s*$', '^Heures : 10\s*$', '^Externe : PL/SQL\s*$', '^Fin\s*$']
+msg = "Attendu : Debut / Interne : SQL / Heures : 10 / Externe : PL/SQL / Fin (une ligne chacune, respectez les espaces autour des deux-points)."
+
+[[cas.verifs]]
+type = "source"
+titre = "un vrai bloc imbriqué avec sa propre déclaration"
+exige = ['DECLARE.*BEGIN.*DECLARE.*BEGIN.*END\s*;.*END\s*;']
+msg = "L'énoncé demande un second DECLARE ... BEGIN ... END; à l'intérieur du premier bloc."
+
+[[cas]]
+nom = "autres valeurs"
+cache = true
+entrees = { COURS = "Reseaux", SEANCES = "7" }
+
+[[cas.verifs]]
+type = "output"
+titre = "les cinq lignes avec d'autres valeurs"
+ordre = true
+nb_lignes = 5
+attendu = ['^Debut\s*$', '^Interne : SQL\s*$', '^Heures : 14\s*$', '^Externe : Reseaux\s*$', '^Fin\s*$']
+msg = "Les valeurs affichées doivent venir des variables (&COURS, &SEANCES), pas être écrites en dur."

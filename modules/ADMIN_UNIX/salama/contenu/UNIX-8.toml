@@ -1,0 +1,152 @@
+a_retenir = "LDAP = un annuaire central, en arbre, pour ne créer un compte qu'une fois. OpenLDAP en est le serveur (service slapd, port 389). Côté Linux : NSS répond à « qui est-ce ? », PAM à « peut-il entrer ? », SSSD fait le lien avec LDAP et garde un cache."
+fiche = '''
+L'IMAGE : sans LDAP, chaque serveur a son propre carnet d'adresses (/etc/passwd). Avec LDAP, un seul ANNUAIRE pour toute l'école.
+
+L'ARBRE ET LE DN (p. 50-52)
+   dc=hightech,dc=local                        dc = Domain Component       (hightech.local -> dc=hightech,dc=local)
+    |-- ou=People                              ou = Organizational Unit    (un tiroir)
+    |     `-- uid=etudiant1                    uid / cn = nom de l'utilisateur / du groupe
+    `-- ou=Groups
+          `-- cn=etudiants
+   DN = l'adresse complète et unique, du plus précis au plus général :   uid=etudiant1,ou=People,dc=hightech,dc=local
+   Entrée = un noeud de l'arbre ; attribut = une information (uidNumber, homeDirectory...) ; l'arbre entier = le DIT.
+   LDAP est orienté LECTURE : recherches rapides. C'est un PROTOCOLE standard, indépendant du système.
+
+OPENLDAP CONTRE ACTIVE DIRECTORY (p. 51, 62)
+                       OpenLDAP                  Active Directory
+   Serveur             slapd (Linux/Unix)        contrôleur de domaine (Windows)
+   Protocole           LDAP                      LDAP + Kerberos + DNS
+   Authentification    LDAP Bind, SASL           Kerberos surtout, NTLM
+   GPO                 NON                       OUI
+   Licence             libre                     propriétaire
+
+LES 3 COMPOSANTS CÔTÉ LINUX (p. 53-55, 58) : LA question de cours
+   NSS    « QUI est cet utilisateur ? »   UID, GID, groupes       /etc/nsswitch.conf     libnss_sss.so.2
+   PAM    « PEUT-IL entrer ? »            mot de passe, accès     /etc/pam.d/            pam_sss.so
+   SSSD   l'INTERMÉDIAIRE + CACHE         parle à OpenLDAP        /etc/sssd/sssd.conf
+   nsswitch.conf :   passwd: files sss      -> chercher d'abord dans les fichiers locaux, puis par SSSD
+
+LES 6 ÉTAPES D'UNE CONNEXION SSH AVEC UN COMPTE LDAP (p. 56-57)
+   1. ssh ahmed@serveur -> sshd appelle PAM (/etc/pam.d/sshd).
+   2. PAM lit common-auth : pam_unix.so (local), pam_sss.so (SSSD).
+   3. SSSD demande à OpenLDAP (Bind) : correct -> code 0 ; incorrect -> « Invalid credentials », code 49.
+   4. Règles account : compte actif ? groupe autorisé ? machine autorisée ?
+   5. Règles session : pam_mkhomedir.so crée le dossier personnel, pam_limits.so applique les limites.
+   6. Connexion ouverte, SANS ligne dans /etc/passwd.
+   Vérifier :  getent passwd ahmed     (cat /etc/passwd ne le montrerait pas)
+   Nuance : p. 56 dit que pam_sss.so est testé en premier. En réalité c'est l'ORDRE DES LIGNES du fichier qui décide.
+
+FICHIER LDIF (p. 59-60) : le texte qui décrit les entrées. UNE LIGNE VIDE entre deux entrées.
+   dn: uid=etudiant1,ou=People,dc=hightech,dc=local
+   objectClass: inetOrgPerson          <- une personne (cn, sn obligatoires)
+   objectClass: posixAccount           <- un compte Linux : uidNumber, gidNumber, homeDirectory, loginShell
+   objectClass: shadowAccount
+   uid: etudiant1
+   cn: Etudiant Un
+   sn: Un
+   uidNumber: 10001
+   gidNumber: 10000
+   homeDirectory: /home/reseau/etudiant1
+   loginShell: /bin/bash
+   userPassword: {SSHA}xxxx            <- empreinte créée par slappasswd
+   Modifier :  dn: uid=etudiant1,...   puis   changetype: modify   puis   replace: loginShell   puis   loginShell: /bin/zsh
+
+COMMANDES (p. 60)      ldapadd ajouter   ldapsearch chercher   ldapmodify modifier   ldapdelete supprimer   ldappasswd mot de passe
+   ldapadd -x -D cn=admin,dc=hightech,dc=local -W -f base.ldif
+   ldapsearch -x -LLL -b dc=hightech,dc=local "(uid=etudiant1)"
+   -x authentification simple   -D QUI se connecte (DN)   -W demande le mot de passe   -f fichier
+   -b base de recherche         -H adresse du serveur     -LLL affichage court
+FICHIERS (p. 59)  configuration /etc/ldap/slapd.d/ (cn=config : se change avec ldapmodify, JAMAIS à la main) ; base /var/lib/ldap/
+INTERFACES WEB (p. 61-62)  phpLDAPadmin (technique, arborescence) ; LAM (orienté gestion d'utilisateurs, plus simple).
+
+TP OPENLDAP : LE FIL (document TP, p. 1-8)
+   1. sudo apt update ; sudo apt install slapd ldap-utils                   slapd = serveur, ldap-utils = commandes
+   2. sudo dpkg-reconfigure slapd     omettre la configuration ? NON    domaine hightech.local    organisation HighTech
+                                      mot de passe admin LDAP (différent de sudo)    supprimer la base à la purge ? NON
+                                      déplacer l'ancienne base ? OUI  (n'importe PAS les anciens utilisateurs)
+   3. Vérifier : systemctl is-active slapd ;  sudo ss -lntp | grep ':389' ;  ldapsearch ... -s base ;
+                 ldapwhoami -x -H ldap://localhost -D "cn=admin,dc=hightech,dc=local" -W
+   4. unites.ldif avec ou=IT et ou=RH -> ldapadd -> ldapsearch ... "(objectClass=organizationalUnit)" dn ou
+   PANNES : code 49 = DN admin ou mot de passe faux.   code 32 « No such object » = mauvaise base (-b).
+            slapd ne démarre pas = sudo journalctl -u slapd -n 50 --no-pager
+'''
+memo = [
+  "dc = domaine, ou = unité, uid/cn = utilisateur/groupe ; DN = adresse complète.",
+  "slapd = serveur OpenLDAP, TCP 389 (LDAPS : 636).",
+  "NSS = qui ? PAM = peut-il entrer ? SSSD = lien avec LDAP + cache.",
+  "nsswitch.conf : passwd: files sss.",
+  "posixAccount : uidNumber, gidNumber, homeDirectory, loginShell.",
+  "ldapadd -x -D <admin> -W -f fichier.ldif.",
+  "Code 49 = identifiants faux ; code 32 = objet/base introuvable.",
+  "getent passwd ahmed vérifie que Linux voit le compte LDAP.",
+  "OpenLDAP n'a pas de GPO, Active Directory oui.",
+]
+pieges = ["Confondre NSS (identité) et PAM (authentification).", "Écrire le DN à l'envers : on part du plus précis.", "Confondre organisation (o) et unité organisationnelle (ou).", "Oublier la ligne vide entre deux entrées LDIF.", "Confondre -D (qui se connecte) et -b (où chercher).", "Confondre le compte admin LDAP et root Linux."]
+
+[[quiz]]
+q = "Quel est le DN correct d'etudiant1, rangé dans People, domaine hightech.local ?"
+choix = ["dc=hightech,dc=local,ou=People,uid=etudiant1", "uid=etudiant1,dc=People,ou=hightech.local", "uid=etudiant1,ou=People,dc=hightech,dc=local", "etudiant1@hightech.local"]
+bonne = 3
+expl = "Page 52 : du plus précis au plus général, un dc par morceau du domaine."
+
+[[quiz]]
+q = "Quel composant répond à « qui est cet utilisateur, quel est son UID ? »"
+choix = ["NSS", "PAM", "slapd", "sudo"]
+bonne = 1
+expl = "Page 54. PAM répond à « peut-il s'authentifier et accéder au service ? »"
+
+[[quiz]]
+q = "Quel est le rôle de SSSD ?"
+choix = ["Stocker l'annuaire LDAP", "Remplacer SSH", "Chiffrer /etc/shadow", "Relier NSS et PAM au serveur LDAP, avec un cache"]
+bonne = 4
+expl = "Pages 54 et 58. L'annuaire est stocké par le serveur OpenLDAP (slapd)."
+
+[[quiz]]
+q = "ldapadd répond « Invalid credentials (49) ». Que vérifies-tu ?"
+choix = ["Que slapd est installé", "Le DN de l'administrateur et le mot de passe", "Les lignes vides du fichier LDIF", "L'espace disque"]
+bonne = 2
+expl = "TP, p. 8 : code 49 = identifiants refusés. Une mauvaise base donnerait le code 32."
+
+[[quiz]]
+q = "Quelle classe d'objet apporte uidNumber, gidNumber et homeDirectory ?"
+choix = ["organizationalUnit", "posixAccount", "inetOrgPerson", "dcObject"]
+bonne = 2
+expl = "Page 60 : ce sont les attributs que Linux utilise par NSS/SSSD."
+
+[[quiz]]
+q = "Dans cette commande, à quoi sert -D ?"
+code = '''ldapadd -x -D cn=admin,dc=hightech,dc=local -W -f base.ldif'''
+choix = ["À indiquer la base de recherche", "À supprimer l'entrée", "À indiquer le compte avec lequel on se connecte", "À activer le débogage"]
+bonne = 3
+expl = "TP, p. 7. La base de recherche, c'est -b ; -W demande le mot de passe."
+
+[[quiz]]
+q = "Ahmed existe seulement dans LDAP. Comment vérifier que Linux le reconnaît ?"
+choix = ["cat /etc/passwd", "cat /etc/shadow", "ls /home", "getent passwd ahmed"]
+bonne = 4
+expl = "Page 57 : getent passe par NSS, donc aussi par SSSD et LDAP."
+
+[[quiz]]
+q = "Que signifie cette ligne de /etc/nsswitch.conf ?"
+code = '''passwd: files sss'''
+choix = ["Chercher d'abord dans les fichiers locaux, puis par SSSD", "Copier /etc/passwd dans LDAP", "Utiliser seulement LDAP", "Vérifier les mots de passe en SSH"]
+bonne = 1
+expl = "Page 54 : c'est la configuration de NSS."
+
+[[quiz]]
+q = "Quelle fonction Active Directory possède-t-il, mais pas OpenLDAP ?"
+choix = ["Les utilisateurs et groupes", "Les stratégies de groupe (GPO)", "Le protocole LDAP", "L'authentification centralisée"]
+bonne = 2
+expl = "Pages 51 et 62."
+
+[[quiz]]
+q = "Sur quel port écoute slapd par défaut ?"
+choix = ["22", "445", "389", "2049"]
+bonne = 3
+expl = "Page 53 et TP p. 6. 22 = SSH, 445 = SMB, 2049 = NFS."
+
+[[quiz]]
+q = "À la première connexion d'un compte LDAP, quel module crée son dossier personnel ?"
+choix = ["pam_unix.so", "pam_limits.so", "pam_motd.so", "pam_mkhomedir.so"]
+bonne = 4
+expl = "Page 57 : règle de type session, modèle /etc/skel."

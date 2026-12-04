@@ -1,0 +1,79 @@
+id = 1
+titre = "Bloc anonyme : curseur avec regroupement"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_1.sql"
+
+enonce = '''
+    Écrivez un bloc anonyme qui lit un seuil (&SEUIL) et, avec un CURSEUR, affiche les produits dont le stock
+    TOTAL (somme des QTE_STOCK de E_STOCK, tous entrepôts confondus) est strictement inférieur au seuil,
+    par numéro de produit croissant :
+          <nom du produit> : <stock total>
+    puis une dernière ligne :
+          Produits a commander : <nombre de produits affichés>
+    Exemple (SEUIL = 15), première ligne :   Souris : 10
+'''
+
+solution = '''
+DECLARE
+  CURSOR c_alerte (p_seuil NUMBER) IS                    -- curseur paramétré par le seuil
+    SELECT p.NOM, SUM(s.QTE_STOCK) AS STOCK_TOTAL        -- alias pour lire la colonne calculée
+    FROM   E_PRODUIT p
+    JOIN   E_STOCK s ON s.PRODUIT_NO = p.NO
+    GROUP  BY p.NO, p.NOM
+    HAVING SUM(s.QTE_STOCK) < p_seuil                    -- condition sur le groupe : HAVING
+    ORDER  BY p.NO;
+  v_nb NUMBER := 0;
+BEGIN
+  FOR r IN c_alerte(&SEUIL) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.NOM || ' : ' || r.STOCK_TOTAL);
+    v_nb := v_nb + 1;                                    -- compteur des produits affichés
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Produits a commander : ' || v_nb);
+END;
+/
+'''
+
+[[cas]]
+nom = "SEUIL = 15"
+entrees = { SEUIL = "15" }
+
+[[cas.verifs]]
+type = "output"
+titre = "quatre produits sous le seuil"
+ordre = true
+nb_lignes = 5
+attendu = ['^Souris : 10\s*$', '^Imprimante : 2\s*$', '^Commutateur : 3\s*$', '^Onduleur : 0\s*$', '^Produits a commander : 4\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "un curseur est utilisé"
+exige = ['CURSOR\s+\w+|FOR\s+\w+\s+IN\s*\(\s*SELECT']
+msg = "L'énoncé demande un curseur."
+
+[[cas]]
+nom = "SEUIL = 0"
+cache = true
+entrees = { SEUIL = "0" }
+
+[[cas.verifs]]
+type = "output"
+titre = "aucun produit sous le seuil"
+nb_lignes = 1
+attendu = ['^Produits a commander : 0\s*$']
+
+[[cas]]
+nom = "autres données"
+cache = true
+entrees = { SEUIL = "15" }
+avant = '''
+INSERT INTO E_STOCK VALUES (11, 4, 3, 40, 5, 100, DATE '2004-01-08');
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "stock total sur plusieurs entrepôts"
+ordre = true
+nb_lignes = 4
+attendu = ['^Souris : 10\s*$', '^Commutateur : 3\s*$', '^Onduleur : 0\s*$', '^Produits a commander : 3\s*$']
+interdit = ['^Imprimante']

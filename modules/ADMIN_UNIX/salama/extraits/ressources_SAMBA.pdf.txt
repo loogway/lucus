@@ -1,0 +1,107 @@
+SOURCE : ressources/SAMBA.pdf
+
+
+===== page 1 =====
+SAMBA
+1. Installation et configuration
+a) Installation du service Samba
+# sudo apt update
+# sudo apt install samba -y
+b) Création du dossier partagé
+# sudo mkdir -p /srv/samba/partage
+# sudo chown ahmed:ahmed /srv/samba/partage
+# sudo chmod 770 /srv/samba/partage
+→ 770 : seul le propriétaire (Ahmed) et son groupe peuvent lire/écrire.
+c) Configuration du fichier /etc/samba/smb.conf
+Ajouter à la fin du fichier :
+[partage]
+ path = /srv/samba/partage
+ browseable = yes
+ read only = no
+ guest ok = no
+ valid users = ahmed
+d) Création de l’utilisateur Samba
+# sudo smbpasswd -a ahmed
+# sudo smbpasswd -e ahmed
+→ L’utilisateur ahmed doit exister dans le système Linux.
+e) Vérification et redémarrage
+# testparm # Vérifie la syntaxe
+# sudo systemctl restart smbd
+===== page 2 =====
+2. Accès depuis un client
+a) Depuis Windows :
+Dans l’explorateur :
+\\192.168.13.131\partage
+→ Entrer l’utilisateur Samba ahmed et son mot de passe.
+b) Depuis Linux :
+Installe cifs-utils :
+# dnf install cifs-utils
+# dns install smb
+# sudo mount -t cifs //192.168.13.131/partage /mnt/samba -o username=ahmed
+3. Bonnes pratiques de sécurité
+• Désactiver SMB1 :
+server min protocol = SMB2
+• Restreindre les IP :
+hosts allow = 192.168.13.
+hosts deny = ALL
+• Vérifier les permissions Unix (propriétaire + groupe).
+• Limiter les accès invités (guest ok = no).
+Partage Samba avancé avec groupes, restrictions IP et 
+montage automatique
+1. Sur le serveur Samba
+a) Créer les répertoires
+# sudo mkdir -p /srv/samba/public
+# sudo mkdir -p /srv/samba/projet
+b) Créer les groupes et utilisateurs
+# sudo groupadd profs
+# sudo groupadd etudiants
+===== page 3 =====
+# sudo useradd -m -G profs ahmed
+# sudo useradd -m -G etudiants sara
+# sudo smbpasswd -a ahmed
+# sudo smbpasswd -a sara
+c) Appliquer les droits Unix
+# sudo chown -R root:profs /srv/samba/projet
+# sudo chown -R root:etudiants /srv/samba/public
+# sudo chmod -R 770 /srv/samba/projet
+# sudo chmod -R 775 /srv/samba/public
+d) Modifier /etc/samba/smb.conf
+Ajoute à la fin :
+[public]
+ path = /srv/samba/public
+ browseable = yes
+ writable = yes
+ guest ok = yes
+ create mask = 0775
+ directory mask = 0775
+[projet]
+ path = /srv/samba/projet
+ browseable = yes
+ writable = yes
+ guest ok = no
+ valid users = @profs
+ hosts allow = 192.168.13.0/24
+===== page 4 =====
+ hosts deny = ALL
+➢ @profs → autorise uniquement les utilisateurs du groupe profs
+➢ hosts allow → autorise uniquement le réseau local 192.168.13.0
+➢ guest ok = yes → rend le dossier public accessible sans mot de passe
+e) Redémarre Samba
+# sudo testparm
+# sudo systemctl restart smbd
+2. Sur le client Linux
+a) Créer les points de montage
+sudo mkdir -p /mnt/public
+sudo mkdir -p /mnt/projet
+b. Monter manuellement pour test
+# sudo mount -t cifs //192.168.13.132/public /mnt/public -o guest,vers=3.0
+# sudo mount -t cifs //192.168.13.132/projet /mnt/projet -o username=ahmed,vers=3.0
+Vérifie :
+# df -h | grep cifs
+b) Automatiser le montage au démarrage
+Édite /etc/fstab :
+# Public (accès invité)
+//192.168.13.132/public /mnt/public cifs guest,vers=3.0 0 0
+# Projet (accès restreint)
+//192.168.13.132/projet /mnt/projet cifs username=ahmed,password=TonMotDePasse,vers=3.0 
+0 0

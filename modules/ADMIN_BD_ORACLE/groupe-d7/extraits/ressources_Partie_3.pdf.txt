@@ -1,0 +1,722 @@
+SOURCE : ressources/Partie_3.pdf
+
+
+===== page 1 =====
+3
+Gérer les fichiers de journalisation
+===== page 2 =====
+Objectifs
+A la fin de ce chapitre, vous pourrez : 
+• Expliquer le rôle des fichiers de 
+journalisation en ligne 
+• Décrire la structure des fichiers de 
+journalisation en ligne 
+• Gérer les changements de fichier de 
+journalisation et les CHECKPOINTs
+• Multiplexer et mettre à jour les fichiers 
+de journalisation en ligne 
+• OMF
+===== page 3 =====
+Utiliser des fichiers de journalisation
+Les fichiers de journalisation (REDO LOG FILES) présentent 
+les caractéristiques suivantes : 
+• Ils enregistrent toutes les modifications apportées aux 
+données. 
+• Ils offrent un mécanisme de récupération. 
+• Ils peuvent être 
+organisés en groupes. 
+• Deux groupes au 
+moins sont requis.
+• Un membre par groupe
+ est requis 
+DATA FILES REDOLOG Control FILES
+FILES
+===== page 4 =====
+Utiliser des fichiers de journalisation
+Les fichiers de journalisation (fichiers redo log) permettent de journaliser les transactions en cas de panne de la
+base de données. Chaque transaction est écrite de manière synchrone dans le tampon de journalisation (redo log
+buffer), puis transférée dans les fichiers de journalisation pour fournir un mécanisme de récupération en cas de
+défaillance physique (à l'exception, par exemple, du chargement de données par chemin direct dans des objets
+lorsque la clause NOLOGGING est activée). Il peut s'agir de transactions qui n'ont pas encore été validées,
+d'informations sur des segments d'annulation et d'instructions de gestion des schémas et des objets. Les fichiers
+de journalisation sont utilisés, par exemple, en cas d'échec d'instance pour récupérer les données validées qui
+n'ont pas été écrites dans les fichiers de données. Ils ne servent qu'à la récupération de données.
+===== page 5 =====
+Fichier password
+Présentation des principaux composants
+de l’Architecture Oracle
+I n s t a n c e
+ 
+REDO LOG BUFFER
+CACHE
+SHARED POOL
+DATA DICTIONARY
+CACHE
+LIBRARY CACHE
+DBWR LGWR SMON PMON CKPT Autres
+DATA FILES Control FILES
+Base de données 
+DATABASE BUFFER
+ CACHE
+REDOLOG 
+FILES
+JAVA POOL
+LARGE POOL 
+Fichier de
+paramètres
+Fichiers de
+Journalisation
+archivés
+STREAMS POOL
+System
+Global
+Area
+Fichier ALERT
+===== page 6 =====
+Présentation des principaux composants
+L'architecture Oracle comporte plusieurs composants principaux qui seront présentés plus loin dans ce chapitre.
+Serveur Oracle : Un serveur Oracle comporte plusieurs fichiers, processus et structures mémoire, mais ces
+éléments ne sont pas tous utilisés dans le traitement des instructions SQL. Certains de ces éléments améliorent
+les performances de la base de données, permettent de récupérer la base en cas d'incident logiciel ou matériel
+ou exécutent d'autres tâches nécessaires à la gestion de la base. Le serveur Oracle est constitué d'une instance
+Oracle et d'une base Oracle.
+Instance Oracle : Une instance Oracle est une combinaison des processus d'arrière-plan et des structures
+mémoire. Pour accéder aux données de la base, il est nécessaire de démarrer l'instance. A chaque démarrage
+d'instance, une mémoire SGA (System Global Area) est allouée et des processus d'arrière-plan Oracle sont
+lancés. Ces processus exécutent des fonctions pour le compte du processus appelant. Ils regroupent des
+fonctions qui, sinon, seraient gérées par plusieurs programmes Oracle exécutés par chaque utilisateur. Les
+processus d'arrière-plan effectuent des opérations d'entrée/sortie et surveillent d'autres processus Oracle afin de
+permettre un plus grand parallélisme et d'améliorer les performances et la fiabilité.
+Base de données Oracle : La base Oracle est constituée de fichiers du système d'exploitation, appelés fichiers de
+base de données. Ces fichiers constituent l'espace de stockage physique des données de la base. Ils permettent
+de maintenir la cohérence des données et peuvent être récupérés en cas d'échec de l'instance.
+===== page 7 =====
+I n s t a n c e
+ 
+REDO LOG 
+BUFFER
+CACHE
+SHARED POOL
+DATA DICTIONARY
+CACHE
+LIBRARY CACHE
+DBWR SMON PMON CKPT Autres
+DATABASE BUFFER
+ CACHE
+JAVA POOL
+LARGE POOL 
+STREAMS POOL
+Syste
+m
+Glob
+al
+Area
+REDOLOG 
+FILES
+ Lorsqu'une transaction est validée (COMMIT)
+ Lorsqu’un tiers du REDO LOG BUFFER est 
+occupé
+ Chaque 3 secondes
+ Lorsque le REDO LOG BUFFER atteint plus 1MO 
+ Avant DBWn
+Evénements qui déclenchent LGWR:
+LGWR
+===== page 8 =====
+Structure des fichiers de journalisation
+L'administrateur de base de données peut configurer la base Oracle pour gérer des copies de fichiers de
+journalisation en ligne afin d'éviter de perdre des données en cas d'incident.
+Groupes de fichiers de journalisation en ligne :
+Un ensemble de copies identiques de fichiers de journalisation en ligne est nommé groupe de fichiers de
+journalisation en ligne.
+Le processus d'arrière-plan LGWR écrit simultanément les mêmes informations dans tous les fichiers de
+journalisation en ligne d'un groupe.
+Le serveur Oracle nécessite au moins deux groupes de fichiers de journalisation en ligne pour garantir un
+fonctionnement correct de la base de données.
+Membres des fichiers de journalisation en ligne
+Chaque fichier de journalisation en ligne d'un groupe est nommé membre.
+Les membres d'un groupe portent tous le même numéro de séquence de journal et ont tous la même taille. Ce
+type de numéro, permettant d'identifier de manière unique chaque fichier de journalisation, est attribué lorsque
+le serveur Oracle écrit dans un groupe de fichiers de journalisation. Le numéro en cours est stocké dans le fichier
+de contrôle et dans l'en-tête de tous les fichiers de données.
+===== page 9 =====
+I n s t a n c e
+ 
+REDO LOG 
+BUFFER
+CACHE
+SHARED POOL
+DATA DICTIONARY
+CACHE
+LIBRARY CACHE
+DBWR SMON PMON CKPT Autres
+DATABASE BUFFER
+ CACHE
+JAVA POOL
+LARGE POOL 
+STREAMS POOL
+Syste
+m
+Glob
+al
+Area
+LGWR
+Groupe 1 Groupe 2 Groupe 3
+Membre
+Disque 1
+Disque 2 Membre
+Membre
+Membre
+Membre
+Membre
+CKPT
+CKPT
+CKPT
+===== page 10 =====
+Groupe 1 Groupe 2 Groupe 3
+Membre
+Disque 1
+Disque 2 Membre
+Membre
+Membre
+Membre
+Membre
+CKPT
+CKPT
+CKPT
+===== page 11 =====
+Structure des fichiers de journalisation (suite)
+Créer des fichiers de journalisation initiaux
+Les groupes de fichiers de journalisation en ligne (online) et les membres initiaux sont créés en même temps que
+la base de données.
+Les paramètres suivants limitent le nombre de fichiers de journalisation en ligne :
+Le paramètre MAXLOGFILES de la commande CREATE DATABASE définit le nombre maximum absolu de groupes
+de fichiers de journalisation en ligne.
+La valeur maximale et la valeur par défaut du paramètre MAXLOGFILES dépendent du système d'exploitation.
+Le paramètre MAXLOGMEMBERS de la commande CREATE DATABASE détermine le nombre maximum de
+membres par groupe. La valeur maximale et la valeur par défaut de ce paramètre dépendent du système
+d'exploitation.
+===== page 12 =====
+Evénements qui déclenchent CKPT:
+ Logswitch: 
+ Automatique: groupe est plein
+ Manuel:
+ Forcer un CHECKPOINT
+ lorsque la commande ALTER TABLESPACE [OFFLINE NORMAL|READ 
+ONLY|BEGIN BACKUP]entraîne l'exécution de points de reprise sur 
+certains fichiers de données. 
+ lors de l'arrêt d'une instance à l'aide de l'option Normal, Transactional
+ou Immediate,
+ Le paramètre FAST_START_MTTR_TARGET 
+ALTER SYSTEM SWITCH LOGFILE;
+ALTER SYSTEM CHECKPOINT;
+===== page 13 =====
+Mode de fonctionnement des fichiers 
+de journalisation
+• Les fichiers de journalisation sont utilisés de façon 
+cyclique. 
+• Lorsqu'un fichier de ce type est rempli, le processus 
+LGWR passe au groupe de fichiers de journalisation 
+suivant. 
+– On parle alors de changement de fichier de 
+journalisation. 
+– Les informations sont écrites dans le fichier 
+de contrôle. 
+===== page 14 =====
+Mode de fonctionnement des fichiers de journalisation
+Le serveur Oracle enregistre de manière séquentielle toutes les modifications apportées à la base de données
+dans le tampon de journalisation. Les entrées de journalisation sont écrites par le processus LGWR dans l'un des
+groupes de fichiers de journalisation, appelé groupe de fichiers de journalisation en cours, dans les cas suivants :
+lorsqu'une transaction est validée,
+lorsqu'un tiers du tampon de journalisation est occupé,
+lorsque le tampon de journalisation contient plus d'un mégaoctet d'enregistrements modifiés,
+avant que le processus DBWn n'écrive les blocs modifiés du cache de tampons (buffer cache) de la base de
+données dans les fichiers de données.
+Les fichiers de journalisation sont utilisés de façon cyclique. Chaque groupe est identifié par un numéro de
+séquence remplacé à chaque nouvelle utilisation du journal.
+Changements de fichier de journalisation
+Le processus LGWR écrit de façon séquentielle dans les fichiers de journalisation en ligne. Lorsque le groupe de
+fichiers de journalisation en ligne en cours est complet, le processus LGWR passe au groupe suivant. On parle
+alors de changement de fichier de journalisation.
+Lorsque le dernier fichier de journalisation en ligne disponible est complet, le processus LGWR revient au premier
+groupe et reprend l'écriture.
+===== page 15 =====
+
+===== page 16 =====
+Mode de fonctionnement des fichiers de journalisation (suite)
+Points de reprise
+Au cours d'un point de reprise :
+Plusieurs tampons "dirty" de la base de données gérés par le fichier de journalisation faisant l'objet d'un point de
+reprise (checkpoint) sont écrits par DBWn dans les fichiers de données. Leur nombre est déterminé par le
+paramètre FAST_START_MTTR_TARGET, s'il est défini. La valeur par défaut est 0.
+Remarque : Le paramètre FAST_START_MTTR_TARGET est traité en détail dans le cours Oracle9i DBA II.
+Le processus d'arrière-plan des points de reprise CKPT met à jour le fichier de contrôle pour indiquer qu'il s'est
+exécuté correctement. Si le point de reprise est lancé par un changement de fichier de journalisation, ce
+processus met également à jour les en-têtes des fichiers de données.
+Des points de reprise peuvent se produire pour tous les fichiers de données de la base ou pour certains
+uniquement.
+Un point de reprise se produit, par exemple, dans les cas suivants :
+à chaque changement de fichier de journalisation,
+lors de l'arrêt d'une instance à l'aide de l'option Normal, Transactional ou Immediate,
+lorsque son exécution est forcée par le paramètre d'initialisation FAST_START_MTTR_TARGET,
+lorsque l'administrateur de base de données l'exécute manuellement,
+lorsque la commande ALTER TABLESPACE [OFFLINE NORMAL|READ ONLY|BEGIN BACKUP]entraîne l'exécution de
+points de reprise sur certains fichiers de données.
+Des informations sur chaque point de reprise sont enregistrées dans le fichier alert_SID.log si le paramètre
+d'initialisation LOG_CHECKPOINTS_TO_ALERT possède la valeur TRUE. La valeur par défaut FALSE de ce
+paramètre ne permet pas d'enregistrer les points de reprise.
+===== page 17 =====
+Ajout des groupes de journalisation
+Groupe 1 Groupe 2 Groupe 3
+ALTER DATABASE ADD LOGFILE GROUP 3 
+('$HOME/ORADATA/u01/log3a.rdo',
+ '$HOME/ORADATA/u02/log3b.rdo')
+SIZE 1M;
+log3b.rdo
+log1a.rd log3a.rdo
+o
+log1b.rd
+o
+log2a.rd
+o
+log2b.rd
+o
+ALTER DATABASE [database]
+ADD LOGFILE [GROUP integer] 
+filespec
+[, [GROUP integer] filespec]...]
+===== page 18 =====
+Ajouter des groupes de fichiers de journalisation en ligne
+Dans certains cas, vous pouvez être amené à créer des groupes de fichiers de journalisation supplémentaires.
+Par exemple, vous pouvez ajouter des groupes pour résoudre les problèmes de disponibilité. Utilisez la
+commande SQL suivante pour créer un groupe de fichiers de journalisation en ligne :
+ALTER DATABASE [database]
+ADD LOGFILE [GROUP integer] filespec
+[, [GROUP integer] filespec]...]
+Définissez le nom et l'emplacement des membres en suivant les spécifications de fichier. Vous pouvez choisir la
+valeur du paramètre GROUP pour chaque groupe de fichiers de journalisation. Si vous omettez ce paramètre, le
+serveur Oracle génère automatiquement la valeur.
+===== page 19 =====
+ALTER DATABASE ADD LOGFILE MEMBER
+'$HOME/ORADATA/u04/log1c.rdo' TO GROUP 1,
+'$HOME/ORADATA/u04/log2c.rdo' TO GROUP 2,
+'$HOME/ORADATA/u04/log3c.rdo' TO GROUP 3;
+Groupe 1 Groupe 2 Groupe 3
+log1a.rd
+o
+log1b.rd
+o
+log2a.rd
+o
+log2b.rd
+o
+log1c.rdo log2c.rdo
+log3a.rd
+o
+log3b.rd
+o
+log3c.rdo
+Ajout des membres de journalisation
+ALTER DATABASE [database]
+ADD LOGFILE MEMBER
+[ 'filename' [REUSE] [, 'filename' [REUSE]]...
+TO {GROUP integer
+ |('filename'[, 'filename']...) }
+]...
+===== page 20 =====
+Ajouter des membres à des fichiers de journalisation en ligne
+Pour ajouter des membres à des groupes de fichiers de journalisation existants, utilisez la commande ALTER
+DATABASE LOGFILE MEMBER suivante :
+ALTER DATABASE [database]
+ADD LOGFILE MEMBER
+[ 'filename' [REUSE]
+[, 'filename' [REUSE]]...
+TO {GROUP integer
+|('filename'[, 'filename']...)
+}
+]...
+Utilisez le nom complet des membres pour ne pas créer les fichiers dans un répertoire par défaut du serveur de
+bases de données.
+Si le fichier existe déjà, il doit être de même taille et vous devez indiquer l'option REUSE. Vous pouvez identifier
+le groupe cible en indiquant un ou plusieurs membres ou le numéro du groupe.
+===== page 21 =====
+Supprimer des groupes de journalisation
+ALTER DATABASE DROP LOGFILE GROUP 3;
+log1a.rd
+o
+log2a.rd
+o
+log3a.rdo
+Groupe 1 Groupe 2 Groupe 3
+ALTER DATABASE [database]
+DROP LOGFILE {GROUP integer|('filename'[, filename']...)}
+[,{GROUP integer|('filename'[, 
+'filename']...)}]...
+===== page 22 =====
+Supprimer des groupes de fichiers de journalisation en ligne
+Pour augmenter ou réduire la taille des groupes de fichiers de journalisation en ligne, ajoutez-en de nouveaux
+(ayant la nouvelle taille), puis supprimez les anciens.
+Utilisez la commande ALTER DATABASE DROP LOGFILE suivante pour supprimer l'ensemble d'un groupe de
+fichiers de journalisation en ligne :
+ALTER DATABASE [database]
+DROP LOGFILE {GROUP integer|('filename'[, 'filename']...)}
+[,{GROUP integer|('filename'[, 'filename']...)}]...
+Restrictions :
+Une instance nécessite au moins deux groupes de fichiers de journalisation en ligne.
+Vous ne pouvez pas supprimer un groupe actif ou en cours.
+Lorsque vous supprimez un groupe de fichiers de journalisation en ligne, les fichiers du système d'exploitation
+sont conservés.
+===== page 23 =====
+Supprimer des membres de fichiers 
+de journalisation en ligne 
+ALTER DATABASE DROP LOGFILE MEMBER 
+'$HOME/ORADATA/u04/log3c.rdo';
+Groupe 1 Groupe 2
+log1b.rd
+o
+log1c.rd
+o
+log1a.rd
+o
+log1b.rd
+o
+log2c.rd
+o
+log1a.rd
+o
+ALTER DATABASE [database]
+DROP LOGFILE MEMBER 'filename'[, 
+'filename']...
+===== page 24 =====
+Supprimer des membres de fichiers de journalisation
+Vous pouvez être amené à supprimer un membre d'un fichier de journalisation en ligne parce qu'il n'est plus
+valide. Utilisez la commande ALTER DATABASE DROP LOGFILE MEMBER suivante pour supprimer un ou plusieurs
+membres d'un fichier de journalisation en ligne :
+ALTER DATABASE [database]
+DROP LOGFILE MEMBER 'filename'[, 'filename']...
+Restrictions :
+Vous ne pouvez pas supprimer le dernier membre valide du groupe.
+S'il s'agit du groupe en cours, vous devez imposer un changement de fichier de journalisation pour supprimer le
+membre.
+Si la base de données fonctionne en mode ARCHIVELOG et que le groupe de fichiers de journalisation du membre
+n'est pas archivé, vous ne pouvez pas supprimer le membre.
+Lorsque vous supprimez un membre d'un groupe de fichiers de journalisation en ligne, le fichier du système
+d'exploitation n'est pas supprimé si vous n'utilisez pas la fonction OMF.
+===== page 25 =====
+
+===== page 26 =====
+Configuration des fichiers de journalisation en ligne (suite)
+Placez les fichiers de données et les fichiers de journalisation en ligne sur des disques différents afin de réduire la
+contention entre les processus LGWR et DBWn et limiter les risques de perte de ces fichiers en cas de défaillance
+physique.
+Définir la taille des fichiers de journalisation en ligne
+La taille minimale d'un fichier de journalisation en ligne est de 50 Ko, et sa taille maximale est fonction du
+système d'exploitation. Les membres des groupes peuvent avoir des tailles différentes. Toutefois, la différence
+de taille ne procure aucun avantage.
+Des groupes de tailles différentes ne doivent exister que temporairement lorsque vous souhaitez changer la taille
+des membres des groupes de fichiers de journalisation en ligne. Dans ce cas, vous devez créer de nouveaux
+groupes de taille différente et supprimer les anciens groupes.
+La configuration des fichiers de journalisation en ligne peut être affectée par :
+le nombre de changements de fichier de journalisation et de points de reprise,
+le nombre d'entrées de journalisation et leur volume,
+l'espace de stockage disponible sur le support (une bande, par exemple, si l'archivage est activé).
+===== page 27 =====
+Obtenir des informations 
+sur les groupes et les membres 
+Pour obtenir des informations sur les groupes et les 
+membres, interrogez les vues suivantes : 
+• V$LOG
+• V$LOGFILE
+===== page 28 =====
+Obtenir des informations sur les groupes et les membres
+Vue V$LOG
+L'interrogation suivante renvoie des informations sur le fichier de journalisation en ligne à partir du fichier de
+contrôle :
+SQL> SELECT group#, sequence#, bytes, members, status
+2 FROM v$log;
+GROUP# SEQUENCE# BYTES MEMBERS STATUS
+--------- ---------- -------- --------- --------- 1 688 1048576 1 CURRENT
+2 689 1048576 1 INACTIVE
+2 rows selected.
+Les éléments suivants correspondent aux valeurs les plus courantes de la colonne STATUS :
+UNUSED indique qu'aucune écriture n'a encore été effectuée dans le groupe de fichiers de journalisation en ligne.
+Ce statut est affecté aux fichiers de journalisation en ligne qui viennent d'être ajoutés.
+CURRENT désigne le groupe de fichiers de journalisation en ligne en cours. Ce statut implique que ce groupe est
+actif.
+===== page 29 =====
+
+===== page 30 =====
+Obtenir des informations sur les groupes et les membres (suite)
+ACTIVE indique que le groupe de fichiers de journalisation en ligne est actif, mais qu'il ne s'agit pas du groupe en
+cours. Il est nécessaire pour la récupération après panne et peut être utilisé pour la récupération de blocs. Il peut
+être archivé ou non.
+CLEARING indique que le journal est recréé sous la forme d'un fichier vide suite à l'exécution de la commande
+ALTER DATABASE CLEAR LOGFILE. Une fois effacé, le fichier reçoit le statut UNUSED.
+CLEARING_CURRENT indique qu'un thread fermé est supprimé du fichier journal en cours. Le journal peut
+conserver ce statut si une erreur de changement de fichier se produit, par exemple une erreur d'entrée/sortie lors
+de l'écriture de l'en-tête du nouveau journal.
+INACTIVE indique que le groupe de fichiers de journalisation en ligne n'est plus utile à la récupération d'instance.
+Il peut être archivé ou non.
+Vue V$LOGFILE
+Interrogez cette vue pour obtenir le nom de tous les membres d'un groupe.
+SQL> SELECT member FROM V$LOGFILE;
+MEMBER
+-------------------------------------
+/u01/home/db03/ORADATA/u03/log02a.rdo
+/u01/home/db03/ORADATA/u03/log01a.rdo
+La colonne STATUS peut prendre l'une des valeurs suivantes :
+INVALID indique que le fichier est inaccessible.
+STALE indique que le contenu du fichier est incomplet.
+DELETED indique que le fichier n'est plus utilisé.
+===== page 31 =====
+L'absence de valeur indique que le fichier est utilisé.
+===== page 32 =====
+MODE NOARCHIVELOG
+LGWR = Attends Uniquement le CHECKPOINT avant 
+d’écrire dans un nouveau groupe
+01/01/2026
+Sauvegarde 
+de la BD
+Ecrasés
+Aujourd’hui
+Problème
+===== page 33 =====
+I n s t a n c e
+ 
+REDO LOG 
+BUFFER
+CACHE
+SHARED POOL
+DATA DICTIONARY
+CACHE
+LIBRARY CACHE
+DBWR SMON PMON CKPT Autres
+DATABASE BUFFER
+ CACHE
+JAVA POOL
+LARGE POOL 
+STREAMS POOL
+Syste
+m
+Glob
+al
+Area
+LGWR
+Groupe 1 Groupe 2 Groupe 3
+Membre
+Disque 1
+Disque 2 Membre
+Membre
+Membre
+Membre
+Membre
+CKPT
+CKPT
+CKPT
+===== page 34 =====
+MODE ARCHIVELOG
+===== page 35 =====
+Groupe 1
+Membre 1
+Membre 2
+CKPT
+CKPT
+C:\ARCHIVE1 C:\ARCHIVE2
+Groupe 2
+Membre 1
+Membre 2
+Groupe 3
+Membre 1
+Membre 2
+ARC
+CKPT
+===== page 36 =====
+Groupe 1
+Membre 1
+Membre 2
+CKPT
+CKPT
+C:\ARCHIVE1
+C:\ARCHIVE2
+Groupe 2
+Membre 1
+Membre 2
+Groupe 3
+Membre 1
+Membre 2
+ARC
+CKPT
+Aujourd’hui
+Problème
+===== page 37 =====
+MODE ARCHIVELOG
+LGWR = Attends le CHECKPOINT et ARCHIVER avant d’écrire 
+dans un nouveau groupe
+01/01/2026
+Sauvegarde 
+de la BD
+Aujourd’hui
+Problème
+===== page 38 =====
+Activer le Mode ARCHIVELOG
+===== page 39 =====
+MOUNT
+ALTER DATABASE ARCHIVELOG;
+Ajouter les paramètres dans le fichier PFILE
+OPEN
+1 Préparer les destinations
+2
+3
+4
+5
+6 Select log_mode from V$DATABASE;
+ARCHIVE LOG LIST;
+===== page 40 =====
+# Initialization Parameter File: initdba01.ora
+db_name = dba01
+instance_name = dba01
+control_files = (C:\control01dba01.ctl,D:\control01dba02.ctl)
+db_block_size = 4096
+db_cache_size = 4M
+shared_pool_size = 500000003
+java_pool_size = 50000000 
+max_dump_file_size = 10240
+background_dump_dest = /home/dba01/ADMIN/BDUMP
+user_dump_dest = /home/dba01/ADMIN/UDUMP
+core_dump_dest = /home/dba01/ADMIN/CDUMP
+undo_management = AUTO
+undo_tablespace = UNDOTBS
+Log_archive_dest = ‘C:\ARCHIVE1’
+Log_archive_duplex_dest = ‘C:\ARCHIVE2’
+# db_recovery_file_dest = ,,,,,,,,
+. . .
+===== page 41 =====
+Fichiers de journalisation archivés
+• Vous pouvez archiver les fichiers de journalisation 
+en ligne complets. 
+• L'exécution de la base de données en mode 
+ARCHIVELOG et l'archivage des fichiers de 
+journalisation présentent deux avantages : 
+– Récupération : La sauvegarde de la base de données 
+et des fichiers de journalisation en ligne et archivés 
+peuvent garantir la récupération de toutes les 
+transactions validées. 
+– Sauvegarde : Peut s'effectuer lorsque la base de 
+données est ouverte. 
+• Par défaut, une base de données est créée en mode 
+NOARCHIVELOG. 
+===== page 42 =====
+Fichiers de journalisation archivés
+L'une des principales décisions d'un administrateur de base de données consiste à déterminer si la base de
+données doit être configurée pour fonctionner en mode ARCHIVELOG ou NOARCHIVELOG.
+Mode NOARCHIVELOG
+En mode NOARCHIVELOG, lorsque les fichiers de journalisation en ligne sont complets, ils sont remplacés et un
+changement de fichier de journalisation se produit. Le processus LGWR ne remplace pas un groupe de fichiers de
+journalisation tant que le processus de point de reprise de ce groupe n'est pas terminé.
+Mode ARCHIVELOG
+Si la base de données est configurée pour fonctionner en mode ARCHIVELOG, les groupes inactifs de fichiers de
+journalisation en ligne complets doivent être archivés. Dans la mesure où toutes les modifications apportées à la
+base de données sont enregistrées dans les fichiers de journalisation en ligne, l'administrateur de base de
+données peut utiliser la sauvegarde physique et les fichiers de journalisation en ligne archivés pour récupérer la
+base de données sans perdre les données validées.
+Vous pouvez archiver les fichiers de journalisation en ligne de deux manières :
+manuellement,
+automatiquement (méthode recommandée).
+===== page 43 =====
+
+===== page 44 =====
+
+===== page 45 =====
+Fichiers de journalisation archivés (suite)
+Mode ARCHIVELOG (suite)
+Le paramètre d'initialisation LOG_ARCHIVE_START indique si l'archivage doit être automatique ou manuel lors du
+démarrage de l'instance.
+TRUE indique que l'archivage est automatique. ARCn lance l'archivage du groupe de fichiers de journalisation
+complet à chaque changement de fichier.
+La valeur par défaut FALSE indique que l'administrateur de base de données archive manuellement les fichiers de
+journalisation complets. Il doit exécuter manuellement une commande à chaque fois qu'il souhaite archiver un
+fichier de journalisation en ligne. Vous pouvez archiver manuellement tous les fichiers de ce type ou uniquement
+certains d'entre eux.
+===== page 46 =====
+Synthèse
+Ce chapitre vous a permis d'apprendre à : 
+• expliquer le rôle des fichiers de journalisation en 
+ligne 
+• obtenir des informations sur les fichiers de 
+journalisation 
+• gérer les changements de fichier de journalisation et 
+les points de reprise 
+• multiplexer et mettre à jour les fichiers de 
+journalisation en ligne 
+• gérer les fichiers de journalisation en ligne à l'aide 
+d'OMF 
+===== page 47 =====
+Présentation de l'exercice 7
+Dans cet exercice, vous allez : 
+• créer des membres et des groupes de fichiers 
+de journalisation en ligne 
+• gérer des membres et des groupes de fichiers 
+de journalisation en ligne 
+===== page 48 =====
+Présentation de l'exercice 7
+Remarque : Cet exercice peut être réalisé avec SQL*Plus, ou avec Oracle Enterprise Manager et SQL*Plus
+Worksheet.
+===== page 49 =====
+
+===== page 50 =====
+Exercice 7 : gérer les fichiers de journalisation
+1 Répertoriez le nombre et l'emplacement des fichiers journaux existants et affichez le
+nombre de groupes de fichiers de journalisation et de membres que contient votre base
+de données.
+Indices :
+- Interrogez la vue dynamique V$LOGFILE.
+- Utilisez la vue dynamique V$LOG.
+2 Dans quel mode la base de données est-elle configurée ? L'archivage est-il activé ?
+Indices :
+- Interrogez la vue dynamique des performances V$DATABASE.
+- Interrogez la vue dynamique des performances V$INSTANCE.
+3 En respectant les conventions d'appellation suivantes, ajoutez un membre à chaque
+groupe de fichiers de journalisation de la base de données stockée sur u04 :
+Ajoutez un membre au groupe 1 : log01b.rdo
+Ajoutez un membre au groupe 2 : log02b.rdo
+Vérifiez le résultat obtenu.
+Indices :
+- Exécutez la commande ALTER DATABASE ADD LOGFILE MEMBER pour
+ajouter un membre à chaque groupe de fichiers de journalisation.
+- Interrogez la vue dynamique des performances V$LOGFILE pour vérifier le
+résultat.
+===== page 51 =====
+4 En respectant les conventions d'appellation suivantes, ajoutez un groupe de fichiers de
+journalisation à votre base de données et placez deux membres sur u03 et u04.
+Ajoutez le groupe 3 : log03a.rdo et log03b.rdo
+Vérifiez le résultat obtenu.
+Indices :
+- Exécutez la commande ALTER DATABASE ADD LOGFILE pour créer un
+groupe.
+- Interrogez la vue dynamique des performances V$LOGFILE pour afficher le
+nom des nouveaux membres du nouveau groupe.
+- Interrogez la vue dynamique des performances V$LOG pour afficher le nombre
+de groupes de fichiers de journalisation et de membres.
+===== page 52 =====
+
+===== page 53 =====
+Exercice 7 : gérer les fichiers de journalisation (suite)
+5 Supprimez le groupe de fichiers de journalisation créé à l'étape 4.
+Indices :
+- Exécutez la commande ALTER DATABASE DROP LOGFILE GROUP pour
+supprimer le groupe de fichiers de journalisation.
+- Interrogez la vue dynamique V$LOG pour vérifier le résultat.
+- Supprimez du groupe les fichiers du système d'exploitation.
+6 Redimensionnez tous les fichiers de journalisation en ligne en leur attribuant la taille
+1024 Ko. (Les fichiers journaux ne pouvant pas être redimensionnés, vous devez ajouter 
+de nouveaux journaux et supprimer les anciens.)
+Indices :
+- Exécutez la commande ALTER DATABASE ADD LOGFILE GROUP pour
+ajouter deux nouveaux groupes d'une taille de 1024 Ko.
+- Interrogez la vue dynamique V$LOG pour vérifier le groupe actif.
+- Exécutez la commande ALTER SYSTEM SWITCH LOGFILE pour forcer les
+changements de fichier de journalisation et attribuer au groupe le statut inactif.
+Le nombre de changements de fichier requis varie.
+- Exécutez la commande ALTER DATABASE DROP LOGFILE pour supprimer
+les groupes inactifs.
+- Interrogez la vue dynamique V$LOG pour vérifier le résultat.
+===== page 54 =====

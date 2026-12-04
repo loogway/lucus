@@ -1,0 +1,115 @@
+id = 39
+titre = "TP triggers, exercice 1 : historique des salaires (TRACE_SALAIRE)"
+chapitre = "14 - Les triggers (TRAVAUX PRATIQUES)"
+pages = "206-207"
+difficulte = 3
+duree_min = 30
+notions = ["AFTER INSERT OR DELETE OR UPDATE OF colonne", "INSERTING / UPDATING / DELETING", ":OLD et :NEW selon l'événement", "historisation"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_TRACE_SALAIRE"]
+relire = "p. 207 (énoncé), p. 187 (prédicats), p. 191 (:OLD et :NEW), p. 196 (exemple de trigger d'archivage)"
+
+setup = '''
+CREATE TABLE TRACE_SALAIRE (
+  NO_EMP      NUMBER,
+  ANCIEN_SAL  NUMBER(7,2),
+  NOUVEAU_SAL NUMBER(7,2),
+  DATE_MODIF  DATE,
+  COMMENTAIRE VARCHAR2(30)
+);
+'''
+
+enonce = '''
+Exercice 1, question 1 du TP (p. 207). La table est déjà créée (les noms de colonnes du support, AncienSal,
+NouveauSal, Date_Modif, sont écrits ici avec des tirets bas) :
+      TRACE_SALAIRE (NO_EMP, ANCIEN_SAL, NOUVEAU_SAL, DATE_MODIF, COMMENTAIRE)
+
+Créez le trigger TRG_TRACE_SALAIRE qui constitue l'historique de toutes les modifications apportées aux
+salaires des employés. Pour chaque ligne de E_EMPLOYE concernée, il insère dans TRACE_SALAIRE :
+
+   événement                          ANCIEN_SAL          NOUVEAU_SAL          COMMENTAIRE
+   INSERT d'un employé                NULL                salaire inséré       'INSERT'
+   UPDATE qui CHANGE le salaire       ancien salaire      nouveau salaire      'UPDATE'
+   DELETE d'un employé                salaire supprimé    NULL                 'DELETE'
+
+avec NO_EMP = numéro de l'employé et DATE_MODIF = SYSDATE.
+Un UPDATE qui ne change PAS le salaire (autre colonne, ou même valeur) ne laisse AUCUNE trace.
+'''
+
+indices = [
+  "En-tête : AFTER INSERT OR DELETE OR UPDATE OF SALAIRE ON E_EMPLOYE FOR EACH ROW.  « UPDATE OF SALAIRE » : le trigger ne se déclenche que si la colonne SALAIRE figure dans le SET.",
+  "IF INSERTING THEN ... (:NEW.NO, NULL, :NEW.SALAIRE ...) ELSIF DELETING THEN ... (:OLD.NO, :OLD.SALAIRE, NULL ...) ELSE ... END IF;   En INSERT, :OLD est vide ; en DELETE, :NEW est vide.",
+  "Pour l'UPDATE, ajoutez la condition :NEW.SALAIRE <> :OLD.SALAIRE : « SET SALAIRE = SALAIRE » déclenche le trigger sans rien changer.",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_TRACE_SALAIRE
+  AFTER INSERT OR DELETE OR UPDATE OF SALAIRE ON E_EMPLOYE   -- UPDATE OF : seulement si SALAIRE est dans le SET
+  FOR EACH ROW
+BEGIN
+  IF INSERTING THEN                                          -- pas d'ancienne valeur
+    INSERT INTO TRACE_SALAIRE VALUES (:NEW.NO, NULL, :NEW.SALAIRE, SYSDATE, 'INSERT');
+  ELSIF DELETING THEN                                        -- pas de nouvelle valeur
+    INSERT INTO TRACE_SALAIRE VALUES (:OLD.NO, :OLD.SALAIRE, NULL, SYSDATE, 'DELETE');
+  ELSIF :NEW.SALAIRE <> :OLD.SALAIRE THEN                    -- UPDATE : seulement si la valeur change vraiment
+    INSERT INTO TRACE_SALAIRE VALUES (:OLD.NO, :OLD.SALAIRE, :NEW.SALAIRE, SYSDATE, 'UPDATE');
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_TRACE_SALAIRE
+  AFTER INSERT OR DELETE OR UPDATE ON E_EMPLOYE
+  FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    INSERT INTO TRACE_SALAIRE VALUES (:NEW.NO, NULL, :NEW.SALAIRE, SYSDATE, 'INSERT');
+  ELSIF DELETING THEN
+    INSERT INTO TRACE_SALAIRE VALUES (:OLD.NO, :OLD.SALAIRE, NULL, SYSDATE, 'DELETE');
+  ELSE
+    INSERT INTO TRACE_SALAIRE VALUES (:OLD.NO, :OLD.SALAIRE, :NEW.SALAIRE, SYSDATE, 'UPDATE');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE du salaire : ancien et nouveau tracés"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = 5000 WHERE NO = 1"]
+sql = "SELECT NO_EMP, ANCIEN_SAL, NOUVEAU_SAL, COMMENTAIRE, CASE WHEN TRUNC(DATE_MODIF) = TRUNC(SYSDATE) THEN 'JOUR' END FROM TRACE_SALAIRE"
+attendu = [[1, 4500.5, 5000, "UPDATE", "JOUR"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE de plusieurs lignes : une trace par employé"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = SALAIRE + 100 WHERE SERVICE_NO = 2"]
+sql = "SELECT NO_EMP, ANCIEN_SAL, NOUVEAU_SAL, COMMENTAIRE FROM TRACE_SALAIRE ORDER BY NO_EMP"
+attendu = [[2, 3794.22, 3894.22, "UPDATE"], [3, 4500.5, 4600.5, "UPDATE"], [4, 4079.2, 4179.2, "UPDATE"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "INSERT : ancien salaire NULL"
+dml = ["INSERT INTO E_EMPLOYE (NO, NOM, SALAIRE) VALUES (555, 'toto', 6000)"]
+sql = "SELECT NO_EMP, ANCIEN_SAL, NOUVEAU_SAL, COMMENTAIRE FROM TRACE_SALAIRE"
+attendu = [[555, "<NULL>", 6000, "INSERT"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "DELETE : nouveau salaire NULL"
+dml = ["DELETE FROM E_EMPLOYE WHERE NO = 8"]
+sql = "SELECT NO_EMP, ANCIEN_SAL, NOUVEAU_SAL, COMMENTAIRE FROM TRACE_SALAIRE"
+attendu = [[8, 2845.78, "<NULL>", "DELETE"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE sans changement de salaire : aucune trace"
+dml = ["UPDATE E_EMPLOYE SET NOM = 'Test' WHERE NO = 2", "UPDATE E_EMPLOYE SET SALAIRE = SALAIRE WHERE NO = 3"]
+sql = "SELECT COUNT(*) FROM TRACE_SALAIRE"
+attendu = [[0]]
+msg = "Modifier une autre colonne, ou remettre le même salaire, ne doit laisser aucune trace (UPDATE OF SALAIRE et test :NEW.SALAIRE <> :OLD.SALAIRE)."

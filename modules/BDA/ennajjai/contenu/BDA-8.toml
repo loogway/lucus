@@ -1,0 +1,88 @@
+a_retenir = "nom [CONSTANT] type [NOT NULL] [:= valeur] ; une variable non initialisée vaut NULL ; %TYPE copie le type d'une colonne ou d'une variable."
+memo = [
+  "Déclaration : nom [CONSTANT] type [NOT NULL] [:= expression | DEFAULT expression];",
+  "CONSTANT et NOT NULL imposent une initialisation.",
+  "Types : NUMBER(e,d), PLS_INTEGER, CHAR(n), VARCHAR2(n), DATE, BOOLEAN (TRUE, FALSE, NULL).",
+  "table.colonne%TYPE ou variable%TYPE : même type, suit les changements de la table.",
+  "SUBTYPE nom IS type; donne un nom à un type existant.",
+  "Variable non initialisée = NULL ; NULL + 5 = NULL ; 'a' || NULL = 'a'.",
+]
+fiche = '''
+Syntaxe (p. 19) :
+   nom_variable [CONSTANT] type [NOT NULL] [:= expression | DEFAULT expression];
+
+   - nom : lettres, chiffres, $, _, # ; 30 caractères au plus ; jamais un mot réservé ;
+   - CONSTANT : la valeur ne pourra plus changer ; initialisation obligatoire ;
+   - NOT NULL : la variable ne peut pas être NULL ; initialisation obligatoire.
+
+Types de base (p. 20) : NUMBER[(e,d)], PLS_INTEGER, CHAR[(n)], VARCHAR2[(n)], BOOLEAN, DATE (et RAW, LONG, ROWID).
+
+Types dérivés (p. 21) :
+   v_nom    E_EMPLOYE.NOM%TYPE;          -- même type que la colonne
+   v_liv    v_com%TYPE;                  -- même type qu'une autre variable
+   v_ligne  E_EMPLOYE%ROWTYPE;           -- une ligne entière (étape « enregistrements »)
+   SUBTYPE nom_employe IS VARCHAR2(20) NOT NULL;      -- sous-type
+
+Exemple minimal :
+   DECLARE
+     c_taux  CONSTANT NUMBER(4,2) := 0.20;
+     v_total NUMBER(10,2) := 100;
+   BEGIN
+     v_total := v_total * (1 + c_taux);
+   END;
+
+Pièges : une variable non initialisée vaut NULL, et tout calcul avec NULL donne NULL ;
+BOOLEAN existe en PL/SQL mais ne peut pas être affiché directement par PUT_LINE ;
+affecter une valeur trop longue ou non numérique lève VALUE_ERROR (ORA-06502).
+'''
+
+[[quiz]]
+q = "Quelle déclaration est correcte ?"
+choix = ["c_tva CONSTANT NUMBER;", "c_tva CONSTANT NUMBER := 0.2;", "CONSTANT c_tva NUMBER := 0.2;", "c_tva NUMBER CONSTANT := 0.2;"]
+bonne = 2
+expl = "Le mot CONSTANT se place entre le nom et le type, et une constante doit être initialisée (p. 19)."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  a NUMBER;
+  b NUMBER := 5;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('[' || (a + b) || ']');
+END;
+'''
+choix = ["[5]", "[]", "[0]", "Une erreur : a n'est pas initialisée"]
+bonne = 2
+sortie = ["[]"]
+expl = "a vaut NULL ; NULL + 5 = NULL ; la concaténation d'un NULL n'ajoute rien."
+
+[[quiz]]
+q = "Quel est l'intérêt de v_nom E_EMPLOYE.NOM%TYPE; ?"
+choix = ["La variable est initialisée avec le nom du premier employé", "La variable prend le type de la colonne et le suit si la colonne change", "La variable devient une constante", "La variable est partagée entre les sessions"]
+bonne = 2
+expl = "%TYPE copie le type : pas de risque d'incohérence entre la variable et la colonne."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  v_code VARCHAR2(3);
+BEGIN
+  v_code := 'ABCD';
+  DBMS_OUTPUT.PUT_LINE(v_code);
+EXCEPTION
+  WHEN VALUE_ERROR THEN
+    DBMS_OUTPUT.PUT_LINE('trop long');
+END;
+'''
+choix = ["ABCD", "ABC", "trop long", "Rien"]
+bonne = 3
+sortie = ["trop long"]
+expl = "4 caractères dans un VARCHAR2(3) : ORA-06502 (VALUE_ERROR), interceptée ici. PL/SQL ne tronque pas."
+
+[[quiz]]
+q = "v_quantite PLS_INTEGER NOT NULL; (sans valeur initiale) :"
+choix = ["Correct : la variable vaut 0", "Erreur de compilation : une variable NOT NULL doit être initialisée", "Correct : la variable vaut NULL", "Erreur seulement à l'exécution"]
+bonne = 2
+expl = "Remarque p. 19 : une variable déclarée NOT NULL doit être initialisée."

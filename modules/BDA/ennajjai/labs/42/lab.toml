@@ -1,0 +1,277 @@
+id = 42
+titre = "Synthèse : package + curseur + exceptions + transaction + trigger"
+chapitre = "Synthèse des chapitres 8 à 14"
+pages = "66-90, 135-139, 142-176, 183-197"
+difficulte = 3
+duree_min = 60
+notions = ["package (spécification + corps)", "RAISE_APPLICATION_ERROR", "SAVEPOINT / ROLLBACK TO dans une procédure", "curseur FOR", "trigger BEFORE INSERT de ligne", "séquence"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_LIGNE_STOCK", "PACKAGE:GESTION_COMMANDES", "PACKAGE_BODY:GESTION_COMMANDES"]
+relire = "p. 84-88 (SAVEPOINT), p. 139 (exceptions), p. 164 (package), p. 121 (curseur FOR), p. 190-192 (trigger de ligne)"
+
+setup = '''
+CREATE TABLE STOCK_GLOBAL (
+  PRODUIT_NO NUMBER(7) CONSTRAINT PK_STOCK_GLOBAL PRIMARY KEY CONSTRAINT FK_STOCK_GLOBAL_PRODUIT REFERENCES E_PRODUIT(NO),
+  QUANTITE   NUMBER(9) NOT NULL
+);
+INSERT INTO STOCK_GLOBAL VALUES (1, 65);
+INSERT INTO STOCK_GLOBAL VALUES (2, 10);
+INSERT INTO STOCK_GLOBAL VALUES (3, 20);
+INSERT INTO STOCK_GLOBAL VALUES (4, 2);
+INSERT INTO STOCK_GLOBAL VALUES (5, 25);
+INSERT INTO STOCK_GLOBAL VALUES (6, 3);
+INSERT INTO STOCK_GLOBAL VALUES (7, 60);
+INSERT INTO STOCK_GLOBAL VALUES (8, 0);
+CREATE SEQUENCE SEQ_COMMANDE START WITH 100;
+'''
+
+enonce = '''
+Exercice de synthèse, du niveau d'un gros exercice d'examen. Déjà créés : la table STOCK_GLOBAL (PRODUIT_NO,
+QUANTITE : quantité totale disponible par produit) et la séquence SEQ_COMMANDE (départ 100).
+
+A. Trigger TRG_LIGNE_STOCK, avant chaque insertion d'une ligne dans E_LIGNE :
+     - si la QUANTITE demandée dépasse la quantité disponible du produit dans STOCK_GLOBAL -> erreur ORA-20021 ;
+     - sinon, il diminue STOCK_GLOBAL.QUANTITE de la quantité commandée.
+
+B. Package GESTION_COMMANDES (spécification + corps) avec deux procédures publiques :
+
+   PASSER_COMMANDE (p_client IN NUMBER, p_employe IN NUMBER, p_produit IN NUMBER, p_quantite IN NUMBER,
+                    p_commande OUT NUMBER)
+     - si le client n'existe pas          -> erreur ORA-20020 ;
+     - si p_quantite <= 0                 -> erreur ORA-20022 ;
+     - sinon crée une commande : NO = SEQ_COMMANDE.NEXTVAL (renvoyé dans p_commande), CLIENT_NO, EMPLOYE_NO,
+       DATE_COMMANDE = SYSDATE, TOTAL = prix conseillé du produit x quantité ;
+       puis sa ligne dans E_LIGNE : NO = 1, COMMANDE_NO, PRODUIT_NO, PRIX = prix conseillé, QUANTITE.
+     - ATOMICITÉ : si la ligne est refusée par le trigger (stock insuffisant), la commande déjà insérée ne doit
+       PAS rester, et l'erreur ORA-20021 doit remonter à l'appelant. La procédure ne fait ni COMMIT ni ROLLBACK
+       complet : elle utilise un SAVEPOINT.
+
+   RAPPORT_CLIENT (p_client IN NUMBER)
+     affiche, avec un curseur, une ligne par commande du client, par numéro croissant :
+            Commande <no> : <total>
+     puis   Total : <somme>
+     ou seulement   Aucune commande   si le client n'en a pas.
+'''
+
+indices = [
+  "Trigger : SELECT QUANTITE INTO v_dispo FROM STOCK_GLOBAL WHERE PRODUIT_NO = :NEW.PRODUIT_NO;  IF :NEW.QUANTITE > v_dispo THEN RAISE_APPLICATION_ERROR(-20021, ...); END IF;  puis UPDATE STOCK_GLOBAL ...",
+  "PASSER_COMMANDE : contrôles d'abord (client : SELECT COUNT(*) ; quantité), lecture du prix conseillé, puis SAVEPOINT avant_commande; INSERT commande ; INSERT ligne.",
+  "Atomicité : EXCEPTION WHEN OTHERS THEN ROLLBACK TO avant_commande; RAISE;   (RAISE seul relance l'erreur en cours). Placez ce traitement dans un bloc interne qui ne contient que le SAVEPOINT et les deux INSERT.",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_LIGNE_STOCK
+  BEFORE INSERT ON E_LIGNE
+  FOR EACH ROW
+DECLARE
+  v_dispo STOCK_GLOBAL.QUANTITE%TYPE;
+BEGIN
+  SELECT QUANTITE INTO v_dispo                         -- quantité disponible du produit commandé
+  FROM   STOCK_GLOBAL
+  WHERE  PRODUIT_NO = :NEW.PRODUIT_NO;
+  IF :NEW.QUANTITE > v_dispo THEN
+    RAISE_APPLICATION_ERROR(-20021, 'Stock insuffisant pour le produit ' || :NEW.PRODUIT_NO);   -- refuse l'insertion
+  END IF;
+  UPDATE STOCK_GLOBAL                                  -- sortie de stock
+  SET    QUANTITE = QUANTITE - :NEW.QUANTITE
+  WHERE  PRODUIT_NO = :NEW.PRODUIT_NO;
+END;
+/
+
+CREATE OR REPLACE PACKAGE GESTION_COMMANDES AS         -- spécification : l'interface publique
+  PROCEDURE PASSER_COMMANDE (p_client IN NUMBER, p_employe IN NUMBER, p_produit IN NUMBER,
+                             p_quantite IN NUMBER, p_commande OUT NUMBER);
+  PROCEDURE RAPPORT_CLIENT (p_client IN NUMBER);
+END GESTION_COMMANDES;
+/
+
+CREATE OR REPLACE PACKAGE BODY GESTION_COMMANDES AS
+  PROCEDURE PASSER_COMMANDE (p_client IN NUMBER, p_employe IN NUMBER, p_produit IN NUMBER,
+                             p_quantite IN NUMBER, p_commande OUT NUMBER) IS
+    v_nb   NUMBER;
+    v_prix E_PRODUIT.PRIX_CONSEILLE%TYPE;
+  BEGIN
+    SELECT COUNT(*) INTO v_nb FROM E_CLIENT WHERE NO = p_client;      -- COUNT ne lève jamais NO_DATA_FOUND
+    IF v_nb = 0 THEN
+      RAISE_APPLICATION_ERROR(-20020, 'Client ' || p_client || ' inexistant');
+    END IF;
+    IF p_quantite <= 0 THEN
+      RAISE_APPLICATION_ERROR(-20022, 'Quantite invalide');
+    END IF;
+    SELECT PRIX_CONSEILLE INTO v_prix FROM E_PRODUIT WHERE NO = p_produit;
+
+    BEGIN                                                             -- bloc interne : la partie à rendre atomique
+      SAVEPOINT avant_commande;                                       -- point de retour
+      p_commande := SEQ_COMMANDE.NEXTVAL;
+      INSERT INTO E_COMMANDE (NO, CLIENT_NO, DATE_COMMANDE, EMPLOYE_NO, TOTAL)
+      VALUES (p_commande, p_client, SYSDATE, p_employe, v_prix * p_quantite);
+      INSERT INTO E_LIGNE (NO, COMMANDE_NO, PRODUIT_NO, PRIX, QUANTITE)   -- déclenche TRG_LIGNE_STOCK
+      VALUES (1, p_commande, p_produit, v_prix, p_quantite);
+    EXCEPTION
+      WHEN OTHERS THEN
+        ROLLBACK TO avant_commande;                                   -- annule la commande déjà insérée, pas le reste de la transaction
+        RAISE;                                                        -- relance la même erreur vers l'appelant
+    END;
+  END PASSER_COMMANDE;
+
+  PROCEDURE RAPPORT_CLIENT (p_client IN NUMBER) IS
+    CURSOR c_commandes IS
+      SELECT NO, TOTAL FROM E_COMMANDE WHERE CLIENT_NO = p_client ORDER BY NO;
+    v_somme NUMBER := 0;
+    v_nb    NUMBER := 0;
+  BEGIN
+    FOR r IN c_commandes LOOP                                         -- curseur FOR : ouverture et fermeture implicites
+      DBMS_OUTPUT.PUT_LINE('Commande ' || r.NO || ' : ' || r.TOTAL);
+      v_somme := v_somme + r.TOTAL;
+      v_nb := v_nb + 1;
+    END LOOP;
+    IF v_nb = 0 THEN
+      DBMS_OUTPUT.PUT_LINE('Aucune commande');
+    ELSE
+      DBMS_OUTPUT.PUT_LINE('Total : ' || v_somme);
+    END IF;
+  END RAPPORT_CLIENT;
+END GESTION_COMMANDES;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_LIGNE_STOCK
+  BEFORE INSERT ON E_LIGNE
+  FOR EACH ROW
+DECLARE
+  v_dispo NUMBER;
+BEGIN
+  SELECT QUANTITE INTO v_dispo FROM STOCK_GLOBAL WHERE PRODUIT_NO = :NEW.PRODUIT_NO;
+  IF :NEW.QUANTITE > v_dispo THEN RAISE_APPLICATION_ERROR(-20021, 'Stock insuffisant'); END IF;
+  UPDATE STOCK_GLOBAL SET QUANTITE = QUANTITE - :NEW.QUANTITE WHERE PRODUIT_NO = :NEW.PRODUIT_NO;
+END;
+/
+CREATE OR REPLACE PACKAGE GESTION_COMMANDES AS
+  PROCEDURE PASSER_COMMANDE (p_client IN NUMBER, p_employe IN NUMBER, p_produit IN NUMBER, p_quantite IN NUMBER, p_commande OUT NUMBER);
+  PROCEDURE RAPPORT_CLIENT (p_client IN NUMBER);
+END GESTION_COMMANDES;
+/
+CREATE OR REPLACE PACKAGE BODY GESTION_COMMANDES AS
+  PROCEDURE PASSER_COMMANDE (p_client IN NUMBER, p_employe IN NUMBER, p_produit IN NUMBER, p_quantite IN NUMBER, p_commande OUT NUMBER) IS
+    v_nb NUMBER; v_prix NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO v_nb FROM E_CLIENT WHERE NO = p_client;
+    IF v_nb = 0 THEN RAISE_APPLICATION_ERROR(-20020, 'Client inexistant'); END IF;
+    IF p_quantite <= 0 THEN RAISE_APPLICATION_ERROR(-20022, 'Quantite invalide'); END IF;
+    SELECT PRIX_CONSEILLE INTO v_prix FROM E_PRODUIT WHERE NO = p_produit;
+    p_commande := SEQ_COMMANDE.NEXTVAL;
+    INSERT INTO E_COMMANDE (NO, CLIENT_NO, DATE_COMMANDE, EMPLOYE_NO, TOTAL) VALUES (p_commande, p_client, SYSDATE, p_employe, v_prix * p_quantite);
+    INSERT INTO E_LIGNE (NO, COMMANDE_NO, PRODUIT_NO, PRIX, QUANTITE) VALUES (1, p_commande, p_produit, v_prix, p_quantite);
+  END;
+  PROCEDURE RAPPORT_CLIENT (p_client IN NUMBER) IS
+    v_somme NUMBER := 0; v_nb NUMBER := 0;
+  BEGIN
+    FOR r IN (SELECT NO, TOTAL FROM E_COMMANDE WHERE CLIENT_NO = p_client ORDER BY NO) LOOP
+      DBMS_OUTPUT.PUT_LINE('Commande ' || r.NO || ' : ' || r.TOTAL); v_somme := v_somme + r.TOTAL; v_nb := v_nb + 1;
+    END LOOP;
+    IF v_nb = 0 THEN DBMS_OUTPUT.PUT_LINE('Aucune commande'); ELSE DBMS_OUTPUT.PUT_LINE('Total : ' || v_somme); END IF;
+  END;
+END GESTION_COMMANDES;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "dml"
+titre = "trigger : insertion d'une ligne, stock diminué"
+dml = ["INSERT INTO E_LIGNE VALUES (3, 1, 2, 120, 10)"]
+sql = "SELECT QUANTITE FROM STOCK_GLOBAL WHERE PRODUIT_NO = 2"
+attendu = [[0]]
+msg = "Commander 10 unités du produit 2 (10 en stock) doit être accepté et ramener le stock à 0."
+
+[[cas.verifs]]
+type = "dml"
+titre = "trigger : stock insuffisant, ORA-20021, stock inchangé"
+dml = ["INSERT INTO E_LIGNE VALUES (3, 1, 2, 120, 11)"]
+ora = 20021
+sql = "SELECT QUANTITE FROM STOCK_GLOBAL WHERE PRODUIT_NO = 2"
+attendu = [[10]]
+
+[[cas.verifs]]
+type = "call"
+titre = "PASSER_COMMANDE : total, stock et numéro de séquence"
+plsql = "DECLARE n NUMBER; t NUMBER; q NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 1, 4, n); SELECT TOTAL INTO t FROM E_COMMANDE WHERE NO = n; SELECT QUANTITE INTO q FROM STOCK_GLOBAL WHERE PRODUIT_NO = 1; :r := t || '|' || q || '|' || CASE WHEN n >= 100 THEN 'SEQUENCE' ELSE 'AUTRE' END; END;"
+attendu = "1000|61|SEQUENCE"
+msg = "PASSER_COMMANDE(5, 2, 1, 4, n) : total 4 x 250 = 1000, stock du produit 1 : 65 - 4 = 61, numéro donné par SEQ_COMMANDE."
+
+[[cas.verifs]]
+type = "dml"
+titre = "PASSER_COMMANDE : commande et ligne correctement remplies"
+dml = ["DECLARE n NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 1, 4, n); END;"]
+sql = "SELECT l.NO, l.PRODUIT_NO, l.PRIX, l.QUANTITE, c.CLIENT_NO, c.EMPLOYE_NO, CASE WHEN TRUNC(c.DATE_COMMANDE) = TRUNC(SYSDATE) THEN 'JOUR' END FROM E_LIGNE l JOIN E_COMMANDE c ON c.NO = l.COMMANDE_NO WHERE c.NO >= 100"
+attendu = [[1, 1, 250, 4, 5, 2, "JOUR"]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "client inexistant : ORA-20020"
+plsql = "DECLARE n NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(99, 2, 1, 4, n); END;"
+ora = 20020
+
+[[cas.verifs]]
+type = "raises"
+titre = "quantité nulle : ORA-20022"
+plsql = "DECLARE n NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 1, 0, n); END;"
+ora = 20022
+
+[[cas.verifs]]
+type = "raises"
+titre = "stock insuffisant : ORA-20021 remonte à l'appelant"
+plsql = "DECLARE n NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 4, 3, n); END;"
+ora = 20021
+msg = "Le produit 4 n'a que 2 unités : l'erreur du trigger (ORA-20021) doit remonter jusqu'à l'appelant."
+
+[[cas.verifs]]
+type = "dml"
+titre = "atomicité : après l'échec, aucune commande ne reste"
+dml = ["DECLARE n NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 4, 3, n); EXCEPTION WHEN OTHERS THEN NULL; END;"]
+sql = "SELECT (SELECT COUNT(*) FROM E_COMMANDE), (SELECT QUANTITE FROM STOCK_GLOBAL WHERE PRODUIT_NO = 4) FROM DUAL"
+attendu = [[10, 2]]
+msg = "Quand la ligne est refusée, la commande insérée juste avant doit être annulée (SAVEPOINT puis ROLLBACK TO dans le traitement d'exception). Sinon il reste une commande sans ligne."
+
+[[cas.verifs]]
+type = "output"
+titre = "RAPPORT_CLIENT(1)"
+plsql = "BEGIN GESTION_COMMANDES.RAPPORT_CLIENT(1); END;"
+ordre = true
+nb_lignes = 4
+attendu = ['^Commande 1 : 50000\s*$', '^Commande 2 : 60000\s*$', '^Commande 5 : 71000\s*$', '^Total : 181000\s*$']
+
+[[cas.verifs]]
+type = "output"
+titre = "RAPPORT_CLIENT d'un client sans commande"
+plsql = "BEGIN GESTION_COMMANDES.RAPPORT_CLIENT(5); END;"
+nb_lignes = 1
+attendu = ['^Aucune commande\s*$']
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE STOCK_GLOBAL SET QUANTITE = 100 WHERE PRODUIT_NO = 4;
+UPDATE E_PRODUIT SET PRIX_CONSEILLE = 1000 WHERE NO = 4;
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 700);
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "PASSER_COMMANDE sur d'autres données"
+plsql = "DECLARE n NUMBER; t NUMBER; q NUMBER; BEGIN GESTION_COMMANDES.PASSER_COMMANDE(5, 2, 4, 3, n); SELECT TOTAL INTO t FROM E_COMMANDE WHERE NO = n; SELECT QUANTITE INTO q FROM STOCK_GLOBAL WHERE PRODUIT_NO = 4; :r := t || '|' || q; END;"
+attendu = "3000|97"
+msg = "Le prix et le stock doivent être lus dans les tables."
+
+[[cas.verifs]]
+type = "output"
+titre = "RAPPORT_CLIENT(5) sur d'autres données"
+plsql = "BEGIN GESTION_COMMANDES.RAPPORT_CLIENT(5); END;"
+ordre = true
+nb_lignes = 2
+attendu = ['^Commande 11 : 700\s*$', '^Total : 700\s*$']

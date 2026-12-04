@@ -1,0 +1,148 @@
+id = 4
+titre = "Jointures : ON, USING, alias, jointure externe"
+chapitre = "Rappels - jointures"
+pages = "7-8"
+difficulte = 2
+duree_min = 30
+notions = ["JOIN ... ON", "JOIN ... USING", "alias de table", "jointure de 3 tables", "LEFT JOIN"]
+style = "script"
+base = "exemples"
+relire = "p. 7 (clé primaire / clé étrangère) et p. 33 (les flèches du schéma = les conditions de jointure)"
+gabarit = '''
+-- Q1
+
+
+-- Q2
+
+
+-- Q3
+
+
+-- Q4
+
+'''
+
+enonce = '''
+Quatre requêtes dans reponse.sql, chacune sous son repère (-- Q1 ...).
+
+  Q1. Pour chaque commande : son numéro, le NOM du client et le NOM de l'employé qui l'a gérée,
+      triées par numéro de commande. Utilisez JOIN ... ON et des alias de table.
+  Q2. NOM des employés dont le titre est 'Commercial', par ordre alphabétique, en joignant
+      E_EMPLOYE et E_TITRE avec JOIN ... USING (les deux tables ont une colonne TITRE).
+  Q3. Les lignes de la commande numéro 7 : NOM du produit, QUANTITE, et montant de la ligne
+      (PRIX x QUANTITE), triées par numéro de ligne.
+  Q4. Pour les clients de 'Casa' : NOM du client et numéro de ses commandes. Un client SANS commande
+      doit quand même apparaître, avec un numéro de commande vide. Tri par numéro de client puis de commande.
+'''
+
+indices = [
+  "Q1 : E_COMMANDE possède deux clés étrangères, donc deux jointures : ... JOIN E_CLIENT cl ON cl.NO = co.CLIENT_NO JOIN E_EMPLOYE em ON em.NO = co.EMPLOYE_NO.",
+  "Q2 : avec USING (TITRE), la colonne commune s'écrit SANS préfixe de table (TITRE, pas e.TITRE).",
+  "Q4 : la jointure interne élimine les clients sans commande. LEFT JOIN garde toutes les lignes de la table de gauche.",
+]
+
+solution = '''
+-- Q1
+SELECT co.NO, cl.NOM, em.NOM                       -- deux colonnes NOM : le préfixe (alias) est obligatoire
+FROM   E_COMMANDE co                               -- co, cl, em : alias de table
+JOIN   E_CLIENT  cl ON cl.NO = co.CLIENT_NO        -- clé étrangère vers le client
+JOIN   E_EMPLOYE em ON em.NO = co.EMPLOYE_NO       -- clé étrangère vers l'employé
+ORDER  BY co.NO;
+
+-- Q2
+SELECT e.NOM
+FROM   E_EMPLOYE e
+JOIN   E_TITRE t USING (TITRE)                     -- colonne de même nom dans les deux tables
+WHERE  TITRE = 'Commercial'                        -- colonne de USING : jamais de préfixe
+ORDER  BY e.NOM;
+
+-- Q3
+SELECT p.NOM, l.QUANTITE, l.PRIX * l.QUANTITE      -- expression calculée
+FROM   E_LIGNE l
+JOIN   E_PRODUIT p ON p.NO = l.PRODUIT_NO
+WHERE  l.COMMANDE_NO = 7
+ORDER  BY l.NO;
+
+-- Q4
+SELECT cl.NOM, co.NO
+FROM   E_CLIENT cl
+LEFT   JOIN E_COMMANDE co ON co.CLIENT_NO = cl.NO  -- LEFT JOIN : garde les clients sans commande (co.NO vaut NULL)
+WHERE  cl.VILLE = 'Casa'
+ORDER  BY cl.NO, co.NO;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 commande, client, employé"
+q = 1
+ordonne = true
+attendu = [[1, "Idrissi", "Alaoui"], [2, "Idrissi", "Filali"], [3, "Soufiani", "Alaoui"], [4, "Miliani", "Alaoui"], [5, "Idrissi", "Filali"], [6, "Zamouri", "Hayani"], [7, "Doukkali", "Ansari"], [8, "Doukkali", "Alaoui"], [9, "Zahraoui", "Naciri"], [10, "Bennani", "Alaoui"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 commerciaux"
+q = 2
+ordonne = true
+attendu = [["Ansari"], ["Filali"], ["Hayani"]]
+
+[[cas.verifs]]
+type = "source"
+titre = "Q2 écrite avec USING"
+exige = ['JOIN\s+\w+(\s+\w+)?\s+USING\s*\(']
+msg = "La question 2 demande la syntaxe JOIN ... USING (colonne)."
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 lignes de la commande 7"
+q = 3
+ordonne = true
+attendu = [["Commutateur", 5, 12000], ["Routeur", 10, 9000]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 clients de Casa, avec ou sans commande"
+q = 4
+ordonne = true
+attendu = [["Miliani", 4], ["Zamouri", 6], ["Idrissi", "<NULL>"]]
+msg = "Le client Idrissi de Casa n'a aucune commande : il doit apparaître avec un numéro de commande vide (jointure externe)."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_EMPLOYE (NO, NOM, TITRE, SERVICE_NO, SALAIRE) VALUES (11, 'Zidane', 'Commercial', 2, 3000);
+INSERT INTO E_COMMANDE VALUES (11, 7, DATE '2004-02-01', DATE '2004-02-05', 11, 500);
+INSERT INTO E_LIGNE VALUES (3, 7, 1, 250, 2);
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (14, 'Kabbaj', 'Casa');
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 avec une commande de plus"
+q = 1
+ordonne = true
+attendu = [[1, "Idrissi", "Alaoui"], [2, "Idrissi", "Filali"], [3, "Soufiani", "Alaoui"], [4, "Miliani", "Alaoui"], [5, "Idrissi", "Filali"], [6, "Zamouri", "Hayani"], [7, "Doukkali", "Ansari"], [8, "Doukkali", "Alaoui"], [9, "Zahraoui", "Naciri"], [10, "Bennani", "Alaoui"], [11, "Idrissi", "Zidane"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 avec un commercial de plus"
+q = 2
+ordonne = true
+attendu = [["Ansari"], ["Filali"], ["Hayani"], ["Zidane"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 avec une ligne de plus"
+q = 3
+ordonne = true
+attendu = [["Commutateur", 5, 12000], ["Routeur", 10, 9000], ["Clavier", 2, 500]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 avec d'autres clients"
+q = 4
+ordonne = true
+attendu = [["Miliani", 4], ["Zamouri", 6], ["Idrissi", 11], ["Kabbaj", "<NULL>"]]

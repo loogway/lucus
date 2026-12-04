@@ -1,0 +1,123 @@
+id = 11
+titre = "SELECT INTO : zéro ligne ou plusieurs lignes (TP séance 1, question 4)"
+chapitre = "5 - Assignation des variables et affectation"
+pages = "39, 62"
+difficulte = 2
+duree_min = 20
+notions = ["NO_DATA_FOUND (ORA-01403)", "TOO_MANY_ROWS (ORA-01422)", "section EXCEPTION", "WHEN ... THEN"]
+style = "script"
+base = "exemples"
+relire = "p. 39 (exemples 7 et 8 : ORA-01403 et ORA-01422) et p. 17 (section EXCEPTION)"
+
+enonce = '''
+TP séance 1, question 4 : vérifier si un client existe. Ici la recherche se fait par NOM.
+
+Écrivez un bloc anonyme qui lit un nom dans '&NOM_CLIENT' et cherche le numéro du client qui porte
+ce nom avec SELECT NO INTO. Il affiche UNE ligne :
+
+   Client trouve : numero <no>               s'il existe exactement un client de ce nom
+   Aucun client de ce nom                    si le SELECT ne rend aucune ligne
+   Plusieurs clients portent ce nom          si le SELECT rend plusieurs lignes
+
+Le bloc ne doit JAMAIS se terminer sur une erreur ORA : traitez les deux cas dans la section EXCEPTION.
+Essayez dans SQL Developer avec Tazi, puis Dupont, puis Idrissi.
+'''
+
+indices = [
+  "Un SELECT ... INTO doit rendre exactement UNE ligne. 0 ligne lève l'exception NO_DATA_FOUND ; 2 lignes ou plus lèvent TOO_MANY_ROWS.",
+  "La section EXCEPTION se place entre le dernier ordre du BEGIN et le END; final.",
+  "EXCEPTION  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE(...);  WHEN TOO_MANY_ROWS THEN DBMS_OUTPUT.PUT_LINE(...);",
+]
+
+solution = '''
+DECLARE
+  v_nom E_CLIENT.NOM%TYPE := '&NOM_CLIENT';      -- chaîne saisie : la substitution est entre apostrophes
+  v_no  E_CLIENT.NO%TYPE;
+BEGIN
+  SELECT NO INTO v_no                            -- doit rendre exactement une ligne
+  FROM   E_CLIENT
+  WHERE  NOM = v_nom;
+  DBMS_OUTPUT.PUT_LINE('Client trouve : numero ' || v_no);   -- exécuté seulement si le SELECT a réussi
+EXCEPTION                                        -- section de traitement des erreurs
+  WHEN NO_DATA_FOUND THEN                        -- ORA-01403 : aucune ligne
+    DBMS_OUTPUT.PUT_LINE('Aucun client de ce nom');
+  WHEN TOO_MANY_ROWS THEN                        -- ORA-01422 : plusieurs lignes
+    DBMS_OUTPUT.PUT_LINE('Plusieurs clients portent ce nom');
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  v_nom E_CLIENT.NOM%TYPE := '&NOM_CLIENT';
+BEGIN
+  IF v_nom = 'Tazi' THEN DBMS_OUTPUT.PUT_LINE('Client trouve : numero 5');
+  ELSIF v_nom = 'Idrissi' THEN DBMS_OUTPUT.PUT_LINE('Plusieurs clients portent ce nom');
+  ELSE DBMS_OUTPUT.PUT_LINE('Aucun client de ce nom');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "NOM_CLIENT = Tazi"
+entrees = { NOM_CLIENT = "Tazi" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "un seul client : numéro affiché"
+ora = 0
+sortie = ['^Client trouve : numero 5\s*$']
+msg = "Pour Tazi, attendu : « Client trouve : numero 5 »."
+
+[[cas]]
+nom = "NOM_CLIENT = Dupont"
+entrees = { NOM_CLIENT = "Dupont" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "aucun client : NO_DATA_FOUND traitée"
+ora = 0
+sortie = ['^Aucun client de ce nom\s*$']
+msg = "Pour un nom inconnu, l'exception NO_DATA_FOUND doit être interceptée et le message affiché."
+
+[[cas]]
+nom = "NOM_CLIENT = Idrissi"
+entrees = { NOM_CLIENT = "Idrissi" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "deux clients : TOO_MANY_ROWS traitée"
+ora = 0
+sortie = ['^Plusieurs clients portent ce nom\s*$']
+msg = "Deux clients s'appellent Idrissi : l'exception TOO_MANY_ROWS doit être interceptée."
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { NOM_CLIENT = "Tazi" }
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (14, 'Tazi', 'Rabat');
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "Tazi en double : TOO_MANY_ROWS"
+ora = 0
+sortie = ['^Plusieurs clients portent ce nom\s*$']
+msg = "Le résultat doit dépendre du contenu de la table, pas du nom saisi."
+
+[[cas]]
+nom = "données modifiées 2"
+cache = true
+entrees = { NOM_CLIENT = "Dupont" }
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (77, 'Dupont', 'Rabat');
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "Dupont existe maintenant"
+ora = 0
+sortie = ['^Client trouve : numero 77\s*$']
+msg = "Le résultat doit dépendre du contenu de la table."

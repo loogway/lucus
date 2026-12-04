@@ -1,0 +1,41 @@
+a_retenir = "En procédural, des procédures agissent sur des données PARTAGÉES par tous : changer une donnée oblige à relire toutes les procédures. En objet, chaque objet GARDE ses données et offre des services : on ne touche plus aux données, on demande à l'objet."
+fiche = '''
+AVANT : PROGRAMMATION PROCÉDURALE (p. 11-12)
+   Des procédures (emprunter(), rendre(), calculerAmende(), inscrire()) agissent sur des DONNÉES PARTAGÉES (livres[], adherents[], emprunts[]).
+   Appel : emprunter(livre, adherent);
+   Problème : on change la structure d'un livre -> TOUTES les procédures qui le touchent peuvent casser, il faut toutes les relire.
+
+AVEC LES OBJETS (p. 16)
+   Un programme est fait d'objets ; chacun garde ses données et offre des services ; les objets s'envoient des MESSAGES.
+   Appel : adherent.emprunter(livre);
+   On ne touche plus aux données : on DEMANDE à l'objet.
+
+GROS PROGRAMMES (p. 20) : 2 000 procédures qui touchent les mêmes données  VS  100 classes x 20 méthodes qui gardent chacune leurs données.
+   On change la structure d'un livre : en procédural, des centaines de procédures à relire ; en objet, la seule classe Livre.
+
+Piège classique : croire que l'objet supprime les algorithmes. Les méthodes contiennent toujours des algorithmes ; ce qui change,
+c'est QUI possède les données et QUI a le droit d'y toucher.
+'''
+memo = [
+  "Procédural : emprunter(livre, adherent) sur des données globales.",
+  "Objet : adherent.emprunter(livre) ; l'objet garde ses données.",
+  "Changer la structure d'un livre : procédural = tout relire ; objet = une seule classe.",
+]
+
+[[quiz]]
+q = "Quel appel est écrit dans le style ORIENTÉ OBJET ?"
+choix = ["emprunter(livre, adherent);", "adherent.emprunter(livre);", "EMPRUNTER(ADHERENT, LIVRE)", "call emprunter"]
+bonne = 2
+expl = "On envoie un message à l'objet adherent (p. 16)."
+
+[[quiz]]
+q = "En programmation procédurale, quel est le principal problème quand la structure d'un livre change ?"
+choix = ["Le programme devient plus rapide", "Toutes les procédures qui touchent aux livres peuvent casser et doivent être relues", "Il faut changer de langage", "Aucun problème"]
+bonne = 2
+expl = "Les données sont partagées par toutes les procédures (p. 12)."
+
+[[quiz]]
+q = "En objet, qui a le droit de modifier les données d'un livre ?"
+choix = ["N'importe quelle procédure", "Les méthodes de l'objet livre lui-même", "La base de données", "Le main uniquement"]
+bonne = 2
+expl = "Chaque objet garde ses données ; on lui demande un service (p. 16)."

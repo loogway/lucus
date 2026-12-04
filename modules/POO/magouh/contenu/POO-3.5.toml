@@ -1,0 +1,71 @@
+a_retenir = "Héritage = la classe fille récupère la structure et le comportement de la mère et ajoute les siens (relation « est un »). À n'utiliser que si on peut mettre une fille PARTOUT où l'on attend la mère (principe de substitution) ; sinon, composition (« a un »)."
+fiche = '''
+LE PROBLÈME (p. 87) : Livre, Revue, Dvd répètent titre, disponible, emprunter(), rendre() -> corriger rendre() 3 fois... et en oublier une.
+HÉRITAGE (p. 93) : une classe plus spécifique récupère AUTOMATIQUEMENT la structure et le comportement d'une classe plus générale
+   et y ajoute les siens. Document (mère / super-classe) <- Livre(auteur), Revue(numero), Dvd(duree) (filles / sous-classes).
+
+LIRE UNE HIÉRARCHIE (p. 97-98) : la flèche (triangle creux) MONTE vers le plus général ; on lit de bas en haut avec « est un ».
+   Un directeur est un manager, un manager est un employé -> un directeur est un employé.
+   « Un employé est un manager » : FAUX. En Java, tout en haut : Object.
+
+EN JAVA (p. 100-102)
+   public class Document { protected String titre; protected boolean disponible = true;
+       public Document(String titre) { this.titre = titre; }
+       public void emprunter() { disponible = false; } }
+   class Livre extends Document { private String auteur;
+       public Livre(String titre, String auteur) { super(titre); this.auteur = auteur; } }
+   extends  : Livre reçoit tout ce qu'a Document.
+   super(...) : appelle D'ABORD le constructeur de la mère (c'est elle qui remplit titre) ; c'est la 1re instruction.
+   l.emprunter() marche alors que la méthode n'est pas écrite dans Livre : elle est héritée.
+
+LE PIÈGE DU CANARD (p. 103-107) : ajouter voler() dans Canard la donne à TOUTES les filles -> le CanardEnPlastique vole.
+   Préférer la COMPOSITION : un canard A UN comportement de vol (qu'on peut changer).
+SUBSTITUTION (p. 112) : B hérite de A seulement si on peut utiliser un B partout où l'on attend un A.
+   Livre/Document : est un -> extends.   Voiture/Moteur : a un -> attribut.   Pile/ArrayList : une pile n'est pas une liste.
+   Document d = new Livre(...);   OK.     Livre l = new Document(...);   REFUSÉ (incompatible types).
+EXERCICE 3.3 : Carre extends Rect ; r.setLargeur(2); r.setHauteur(3); r.aire() donne 9.0 au lieu de 6.0 -> viole la substitution.
+
+Piège classique : hériter pour réutiliser du code alors que la phrase « est un » est fausse (Voiture extends Moteur).
+'''
+memo = [
+  "extends = « est un » ; on n'écrit dans la fille que ce qui lui est propre.",
+  "super(...) appelle le constructeur de la mère, en première ligne.",
+  "Mère m = new Fille() : OK ; Fille f = new Mère() : erreur de compilation.",
+  "Principe de substitution ; sinon composition (« a un » -> attribut).",
+  "Carré/rectangle : aire 9 au lieu de 6 -> mauvais héritage.",
+]
+pieges = ["Hériter pour récupérer du code sans relation « est un ».", "Ajouter une méthode dans la mère sans penser à toutes les filles."]
+
+[[quiz]]
+q = "Quelle ligne est REFUSÉE par le compilateur ?"
+choix = ["Document d = new Livre(\"Core Java\", \"Horstmann\");", "Livre l = new Livre(\"Core Java\", \"Horstmann\");", "Livre l = new Document(\"Core Java\");", "Object o = new Livre(\"Core Java\", \"Horstmann\");"]
+bonne = 3
+expl = "Un livre est un document, mais un document n'est pas forcément un livre : incompatible types (p. 112)."
+
+[[quiz]]
+q = "Que fait super(titre) dans le constructeur de Livre ?"
+choix = ["Il crée un deuxième objet Document", "Il appelle d'abord le constructeur de la classe mère, qui remplit titre", "Il copie le titre dans la classe Object", "Il rend titre public"]
+bonne = 2
+expl = "Page 101."
+
+[[quiz]]
+q = "Voiture et Moteur : quelle relation ?"
+choix = ["Voiture extends Moteur", "Moteur extends Voiture", "Une voiture A UN moteur : attribut (composition)", "Aucune relation"]
+bonne = 3
+expl = "« Une voiture est un moteur » est faux : c'est « a un » -> attribut (p. 112)."
+
+[[quiz]]
+q = "Carre extends Rect et garde ses côtés égaux. Qu'affiche ce code, et est-ce acceptable ?"
+code = '''Rect r = new Carre();
+r.setLargeur(2);
+r.setHauteur(3);
+System.out.println(r.aire());   // on attend 6.0'''
+choix = ["6.0 : tout va bien", "9.0 : le carré ne peut pas remplacer un rectangle, l'héritage est mal choisi", "4.0 : c'est normal", "Erreur de compilation"]
+bonne = 2
+expl = "setHauteur(3) met aussi la largeur à 3 -> 9.0. Le principe de substitution est violé (exercice 3.3)."
+
+[[quiz]]
+q = "Quel est le danger illustré par le « canard en plastique qui vole » ?"
+choix = ["Les canards ne peuvent pas hériter", "Ajouter une méthode dans la mère la donne à toutes les filles, même celles pour qui c'est faux", "Le polymorphisme est trop lent", "Il faut toujours utiliser protected"]
+bonne = 2
+expl = "Solution proposée : la composition, un canard a un comportement de vol (p. 103-107)."

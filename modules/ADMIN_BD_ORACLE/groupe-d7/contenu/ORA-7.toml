@@ -1,0 +1,113 @@
+a_retenir = "Les fichiers de journalisation sont organisés en GROUPES utilisés en boucle (2 minimum) ; chaque groupe contient des MEMBRES, copies identiques placées sur des disques différents. Groupe plein = log switch = point de reprise. On ne redimensionne pas un journal : on ajoute un nouveau groupe et on supprime l'ancien."
+fiche = '''
+L'IMAGE : un cahier de bord. Les groupes sont les cahiers (on écrit dans l'un, puis le suivant, puis on revient au premier).
+   Les membres sont les photocopies du même cahier, rangées dans des pièces différentes.
+
+GROUPE ET MEMBRE (p. 3, 8)
+   Groupe : ensemble de copies identiques. LGWR écrit EN MÊME TEMPS dans tous les membres du groupe en cours.
+   Minimum : 2 groupes, 1 membre par groupe. Multiplexer = avoir plusieurs membres, sur des disques différents.
+   Les membres d'un groupe ont le même numéro de séquence et la même taille.
+   Limites fixées par CREATE DATABASE : MAXLOGFILES (groupes), MAXLOGMEMBERS (membres par groupe) (p. 11).
+   À quoi ça sert : UNIQUEMENT à la récupération (p. 4).
+
+LE CYCLE (p. 12-16)
+   Groupe plein -> LGWR passe au suivant = CHANGEMENT DE FICHIER DE JOURNALISATION (log switch) -> point de reprise.
+   Forcer un log switch :          ALTER SYSTEM SWITCH LOGFILE;
+   Forcer un point de reprise :    ALTER SYSTEM CHECKPOINT;
+   Autres points de reprise : SHUTDOWN normal/transactional/immediate ; FAST_START_MTTR_TARGET ;
+                              ALTER TABLESPACE ... OFFLINE NORMAL / READ ONLY / BEGIN BACKUP.
+   Les tracer dans alert_SID.log : LOG_CHECKPOINTS_TO_ALERT = TRUE.
+
+LES 4 COMMANDES (p. 17-24) : à écrire de mémoire
+   Ajouter un GROUPE :      ALTER DATABASE ADD LOGFILE GROUP 3 ('/u01/log3a.rdo', '/u02/log3b.rdo') SIZE 1M;
+   Ajouter un MEMBRE :      ALTER DATABASE ADD LOGFILE MEMBER '/u04/log1c.rdo' TO GROUP 1;
+   Supprimer un GROUPE :    ALTER DATABASE DROP LOGFILE GROUP 3;
+   Supprimer un MEMBRE :    ALTER DATABASE DROP LOGFILE MEMBER '/u04/log3c.rdo';
+   Nouveau groupe -> SIZE. Nouveau membre -> PAS de SIZE (même taille que le groupe). Fichier déjà existant -> REUSE.
+
+CE QUI EST INTERDIT (p. 22, 24)
+   Supprimer un groupe CURRENT ou ACTIVE ; descendre sous 2 groupes ; supprimer le dernier membre valide d'un groupe ;
+   supprimer un membre du groupe en cours (faire d'abord un SWITCH LOGFILE) ;
+   en ARCHIVELOG, supprimer un membre d'un groupe non encore archivé.
+   Après un DROP, le fichier RESTE sur le disque (sauf OMF) : à effacer soi-même.
+
+LES VUES (p. 27-31)
+   SELECT group#, sequence#, bytes, members, status FROM v$log;      -- les GROUPES
+   SELECT group#, member, status FROM v$logfile;                     -- les MEMBRES (noms de fichiers)
+   STATUS dans V$LOG : UNUSED (jamais utilisé), CURRENT (en cours d'écriture), ACTIVE (encore utile à la récupération),
+                       INACTIVE (plus utile à la récupération d'instance -> supprimable).
+   STATUS dans V$LOGFILE : vide = utilisé normalement, INVALID = inaccessible, STALE = incomplet, DELETED = plus utilisé.
+
+ATELIER 2 / EXERCICE 7 CORRIGÉ (chemins à adapter)
+   Voir      SELECT * FROM v$log;   SELECT * FROM v$logfile;
+   Mode      SELECT log_mode FROM v$database;   SELECT archiver FROM v$instance;
+   Membres   ALTER DATABASE ADD LOGFILE MEMBER '.../log01b.rdo' TO GROUP 1, '.../log02b.rdo' TO GROUP 2, '.../log03b.rdo' TO GROUP 3;
+   Groupe    ALTER DATABASE ADD LOGFILE GROUP 4 ('C:/.../log04a.rdo', 'D:/.../log04b.rdo') SIZE 1M;
+   Suppr.    ALTER DATABASE DROP LOGFILE GROUP 4;   puis effacer les fichiers du disque.
+   Taille    ADD LOGFILE GROUP (nouvelle taille) -> SWITCH LOGFILE (plusieurs fois) + CHECKPOINT -> DROP des anciens INACTIVE.
+   Exemple sur un Oracle XE : 3 groupes, 1 seul membre chacun, 200 Mo.
+   Sur un Oracle récent, la taille minimale d'un journal est de 4 Mo : SIZE 1M ou 1024K est refusé, mets SIZE 10M.
+   Le cours dit 50 Ko (p. 26, Oracle 9i) : garde cette valeur pour l'examen.
+'''
+memo = [
+  "Minimum 2 groupes, 1 membre chacun.",
+  "Membres = copies identiques sur des disques différents (multiplexage).",
+  "Groupe plein -> log switch -> checkpoint.",
+  "ADD LOGFILE GROUP n (...) SIZE ; ADD LOGFILE MEMBER '...' TO GROUP n (sans SIZE).",
+  "On ne supprime ni CURRENT ni ACTIVE.",
+  "V$LOG = groupes ; V$LOGFILE = membres.",
+  "DROP n'efface pas le fichier du disque (sauf OMF).",
+]
+pieges = ["Mettre SIZE en ajoutant un membre.", "Vouloir redimensionner un journal existant.", "Confondre V$LOG et V$LOGFILE.", "Oublier d'effacer les fichiers du disque après un DROP."]
+
+[[quiz]]
+q = "Combien de groupes de journalisation faut-il au minimum ?"
+choix = ["1", "3", "2", "Autant que de fichiers de données"]
+bonne = 3
+expl = "Page 8 : au moins deux groupes, avec au moins un membre chacun (p. 3)."
+
+[[quiz]]
+q = "Quelle commande ajoute correctement une copie au groupe 1 ?"
+choix = ["ALTER DATABASE ADD LOGFILE MEMBER '/u04/log1c.rdo' TO GROUP 1;", "ALTER DATABASE ADD LOGFILE MEMBER '/u04/log1c.rdo' SIZE 1M TO GROUP 1;", "ALTER SYSTEM ADD MEMBER '/u04/log1c.rdo' GROUP 1;", "ALTER DATABASE ADD LOGFILE GROUP 1 '/u04/log1c.rdo';"]
+bonne = 1
+expl = "Page 19 : pas de SIZE, le membre prend la taille du groupe. Et c'est ALTER DATABASE, pas ALTER SYSTEM."
+
+[[quiz]]
+q = "Voici V$LOG. Quel groupe peux-tu supprimer tout de suite (base en NOARCHIVELOG) ?"
+code = '''GROUP#  SEQUENCE#  STATUS
+1       688        CURRENT
+2       687        ACTIVE
+3       686        INACTIVE'''
+choix = ["Le groupe 1", "Le groupe 2", "Aucun", "Le groupe 3"]
+bonne = 4
+expl = "Page 22 : impossible pour un groupe actif ou en cours. Il restera bien 2 groupes."
+
+[[quiz]]
+q = "Comment passer les journaux de 1 Mo à 10 Mo ?"
+choix = ["ALTER DATABASE RESIZE LOGFILE", "Créer de nouveaux groupes de 10 Mo puis supprimer les anciens", "Modifier LOG_BUFFER", "Agrandir les fichiers dans l'explorateur Windows"]
+bonne = 2
+expl = "Page 22 et exercice 7, question 6 : les fichiers journaux ne peuvent pas être redimensionnés."
+
+[[quiz]]
+q = "Quelle vue donne le NOM des fichiers membres ?"
+choix = ["V$LOG", "V$DATABASE", "V$LOGFILE", "V$INSTANCE"]
+bonne = 3
+expl = "Page 30. V$LOG donne les groupes : séquence, taille, nombre de membres, statut."
+
+[[quiz]]
+q = "Le groupe 2 est CURRENT et tu veux supprimer un de ses deux membres. Que fais-tu d'abord ?"
+choix = ["ALTER SYSTEM SWITCH LOGFILE;", "SHUTDOWN ABORT;", "ALTER DATABASE DROP LOGFILE GROUP 2;", "COMMIT;"]
+bonne = 1
+expl = "Page 24 : il faut imposer un changement de fichier de journalisation pour que le groupe ne soit plus en cours."
+
+[[quiz]]
+q = "Pourquoi placer les membres d'un même groupe sur des disques différents ?"
+choix = ["Pour doubler la taille du journal", "Pour que LGWR écrive chacun à son tour", "C'est obligatoire, sinon la base ne démarre pas", "Pour garder une copie si un disque tombe en panne"]
+bonne = 4
+expl = "Le multiplexage protège contre la perte d'un fichier (p. 8). LGWR écrit dans tous les membres simultanément."
+
+[[quiz]]
+q = "Tu exécutes DROP LOGFILE GROUP 4 (sans OMF). Que deviennent les fichiers log04a.rdo et log04b.rdo ?"
+choix = ["Ils sont effacés automatiquement", "Ils restent sur le disque, à effacer à la main", "Ils sont archivés", "Ils passent au groupe 1"]
+bonne = 2
+expl = "Page 22 : les fichiers du système d'exploitation sont conservés."

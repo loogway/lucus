@@ -1,0 +1,95 @@
+a_retenir = "Hiérarchie logique : base > tablespace > segment > extent > bloc. Traitement SQL : une requête passe par Parse, Bind, Execute, Fetch ; une instruction LMD par Parse, Bind, Execute (pas de Fetch), avec une image avant gardée pour pouvoir annuler."
+fiche = '''
+L'IMAGE : base = immeuble ; tablespace = appartement ; segment = armoire (une table) ; extent = étagère ; bloc = case.
+
+LA HIÉRARCHIE LOGIQUE (p. 74-80) ; exercice 1, Q11 : d, a, c, b, e
+   Base de données -> Tablespaces -> Segments -> Extents -> Blocs
+
+LES RÈGLES À CONNAÎTRE
+   Tablespace : appartient à UNE seule base ; composé d'un ou plusieurs fichiers de données ;
+                peut être en ligne / hors ligne, en lecture-écriture / lecture seule.
+                SYSTEM (et un tablespace avec segment d'annulation actif) ne peut PAS être mis hors ligne.
+   Fichier de données : structure PHYSIQUE ; appartient à UN seul tablespace.
+   Segment : espace d'un objet (table, index...) ; dans UN seul tablespace, mais peut s'étendre sur PLUSIEURS fichiers de celui-ci.
+   Extent  : suite de blocs CONTIGUS ; dans UN seul fichier de données. Un segment a au moins un extent et en gagne en grossissant.
+   Bloc    : plus petite unité lue ou écrite. Taille standard = DB_BLOCK_SIZE, fixée à la création de la base,
+             multiple de la taille de bloc du système d'exploitation.
+
+   Exemple : la table ETUDIANT (segment) grossit. Ses extents sont pleins -> Oracle lui ajoute un extent,
+             éventuellement dans un autre fichier du MÊME tablespace.
+
+TRAITER UNE INTERROGATION (SELECT) (p. 82)
+   1. PARSE   : instruction identique déjà en mémoire ? Vérifier syntaxe, noms d'objet, privilèges ;
+                verrouiller les objets pendant l'analyse ; créer et stocker le plan d'exécution.
+   2. BIND    : obtenir les valeurs des variables.
+   3. EXECUTE : traiter l'instruction.
+   4. FETCH   : renvoyer les lignes au processus utilisateur.
+
+TRAITER UNE INSTRUCTION LMD (UPDATE, INSERT, DELETE) (p. 84) : Parse, Bind, puis Execute :
+   1. Le processus serveur lit les blocs de données et d'annulation s'ils ne sont pas déjà dans le buffer cache.
+   2. Il VERROUILLE les lignes à modifier.
+   3. Il garde l'IMAGE AVANT dans le bloc d'annulation (undo) -> c'est elle qui permet le ROLLBACK.
+   4. Il écrit les nouvelles valeurs dans le bloc de données, EN MÉMOIRE.
+   5. Les blocs modifiés deviennent « dirty » (différents du disque).
+   Les modifications sont aussi consignées dans le redo log buffer (p. 36, 122-123).
+   COMMIT -> LGWR écrit le journal.   Plus tard -> DBWn écrit les blocs dirty.
+
+   Image avant : UPDATE = anciennes valeurs ;  DELETE = valeurs de la ligne supprimée ;  INSERT = emplacement de la ligne.
+
+LDD (CREATE, ALTER, DROP) (p. 85) : demande en plus un accès en ÉCRITURE au dictionnaire de données.
+
+Pour t'entraîner à rédiger : « Décrivez les étapes d'un UPDATE suivi d'un COMMIT. » Récite les 5 points, puis LGWR, puis DBWn.
+'''
+memo = [
+  "Base > tablespace > segment > extent > bloc.",
+  "Segment : 1 tablespace, plusieurs fichiers possibles.",
+  "Extent : blocs contigus, 1 seul fichier.",
+  "SELECT = Parse, Bind, Execute, Fetch ; LMD = pas de Fetch.",
+  "Undo = image avant (annuler) ; redo = modifications (refaire).",
+  "Bloc dirty = modifié en mémoire, pas encore sur disque.",
+]
+pieges = ["Confondre undo (annuler) et redo (refaire).", "Dire qu'un extent peut être sur plusieurs fichiers (c'est le segment).", "Inverser segment et extent dans la hiérarchie."]
+
+[[quiz]]
+q = "Quel est l'ordre correct, du plus grand au plus petit ?"
+choix = ["Base, segment, tablespace, extent, bloc", "Base, tablespace, extent, segment, bloc", "Base, tablespace, segment, extent, bloc", "Tablespace, base, segment, bloc, extent"]
+bonne = 3
+expl = "Exercice 1, question 11 : d, a, c, b, e."
+
+[[quiz]]
+q = "Quelle affirmation est vraie ?"
+choix = ["Un extent peut s'étendre sur plusieurs fichiers de données", "Un segment peut s'étendre sur plusieurs tablespaces", "Un fichier de données peut appartenir à deux tablespaces", "Un segment peut s'étendre sur plusieurs fichiers d'un même tablespace"]
+bonne = 4
+expl = "Page 78 : le segment est limité à un tablespace, l'extent à un fichier."
+
+[[quiz]]
+q = "Dans quelle étape Oracle vérifie-t-il la syntaxe et les privilèges ?"
+choix = ["Parse", "Bind", "Execute", "Fetch"]
+bonne = 1
+expl = "Page 82 : l'analyse vérifie syntaxe, noms d'objet et privilèges, puis crée le plan d'exécution."
+
+[[quiz]]
+q = "Quelle étape existe pour un SELECT mais pas pour un UPDATE ?"
+choix = ["Parse", "Fetch", "Execute", "Bind"]
+bonne = 2
+expl = "Fetch renvoie des lignes à l'utilisateur (p. 82) ; le traitement LMD s'arrête à Execute (p. 84)."
+
+[[quiz]]
+q = "Tu fais ce UPDATE puis ROLLBACK. Où Oracle retrouve-t-il l'ancien salaire ?"
+code = '''UPDATE emp SET salaire = 9000 WHERE id = 10;   -- avant : 7000
+ROLLBACK;'''
+choix = ["Dans le shared pool", "Dans le bloc d'annulation (image avant)", "Dans le fichier de contrôle", "Dans le journal archivé"]
+bonne = 2
+expl = "Page 84 : le bloc d'annulation stocke l'image avant, ce qui permet d'annuler les instructions LMD."
+
+[[quiz]]
+q = "Qu'est-ce qu'un tampon « dirty » ?"
+choix = ["Un bloc corrompu", "Un bloc verrouillé par un autre utilisateur", "Un bloc supprimé", "Un bloc modifié en mémoire, différent de celui du disque"]
+bonne = 4
+expl = "Page 84. DBWn finira par l'écrire dans les fichiers de données."
+
+[[quiz]]
+q = "Quel tablespace ne peut pas être mis hors ligne pendant que la base fonctionne ?"
+choix = ["SYSTEM", "USERS", "Un tablespace en lecture seule", "N'importe lequel contenant une table"]
+bonne = 1
+expl = "Page 77 : exception pour SYSTEM et les tablespaces contenant un segment d'annulation actif."

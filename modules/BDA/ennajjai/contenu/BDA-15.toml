@@ -1,0 +1,131 @@
+a_retenir = "Une erreur arrête le BEGIN et saute à la section EXCEPTION ; traitée par un WHEN, le bloc finit normalement ; non traitée, elle remonte au bloc englobant."
+memo = [
+  "Deux types : internes (levées par Oracle : NO_DATA_FOUND, TOO_MANY_ROWS, ZERO_DIVIDE, DUP_VAL_ON_INDEX, VALUE_ERROR, INVALID_NUMBER...) et définies par l'utilisateur.",
+  "Utilisateur : e_nom EXCEPTION; (déclaration)  puis  RAISE e_nom; (levée).",
+  "EXCEPTION WHEN e1 THEN ... WHEN e2 OR e3 THEN ... WHEN OTHERS THEN ... END;  (OTHERS toujours en dernier).",
+  "SQLCODE = numéro de l'erreur (NO_DATA_FOUND : +100 ; 1403 dans le tableau du support) ; SQLERRM = message.",
+  "RAISE_APPLICATION_ERROR(-20000 à -20999, 'message') : erreur applicative renvoyée à l'appelant.",
+  "PRAGMA EXCEPTION_INIT(e_nom, -2292); donne un nom à une erreur Oracle qui n'en a pas.",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN. La gestion des exceptions permet d'affecter un traitement approprié aux erreurs qui
+apparaissent pendant l'exécution d'un bloc (p. 136). Deux types : définies en interne par le système
+(division par zéro...) et définies par l'utilisateur.
+
+Exceptions internes à connaître (p. 137) :
+   NO_DATA_FOUND (+1403)   TOO_MANY_ROWS (-1422)   ZERO_DIVIDE (-1476)   DUP_VAL_ON_INDEX (-1)
+   VALUE_ERROR (-6502)     INVALID_NUMBER (-1722)  INVALID_CURSOR (-1001)   LOGIN_DENIED (-1017)
+
+Exceptions de l'utilisateur, dites « externes » (p. 138) :
+   DECLARE
+     e_solde_insuffisant EXCEPTION;          -- déclaration
+   BEGIN
+     IF ... THEN RAISE e_solde_insuffisant; END IF;      -- levée : arrête l'exécution normale du bloc
+
+Traitement (p. 139) :
+   EXCEPTION
+     WHEN nom1 THEN ...
+     WHEN nom2 OR nom3 THEN ...
+     WHEN OTHERS THEN ...          -- toutes les autres ; SQLCODE et SQLERRM disent laquelle
+   END;
+
+Exemple minimal :
+   BEGIN
+     SELECT NOM INTO v_nom FROM E_CLIENT WHERE NO = 99;
+   EXCEPTION
+     WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('Client inconnu');
+   END;
+
+Compléments utilisés par le support sans explication (p. 169, 188) :
+   RAISE_APPLICATION_ERROR(-20500, 'message');        PRAGMA EXCEPTION_INIT(e_nom, -2292);
+
+Règles de propagation : après le traitement, on NE REVIENT PAS dans le BEGIN ; le bloc se termine et
+l'exécution continue dans le bloc englobant. Une exception non traitée remonte de bloc en bloc.
+Piège : les modifications faites AVANT l'erreur ne sont pas annulées par le traitement (il faut ROLLBACK).
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  n NUMBER;
+BEGIN
+  BEGIN
+    n := 1 / 0;
+    DBMS_OUTPUT.PUT_LINE('A');
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      DBMS_OUTPUT.PUT_LINE('B');
+  END;
+  DBMS_OUTPUT.PUT_LINE('C');
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('D');
+END;
+'''
+choix = ["A puis C", "B puis C", "C puis D", "D seulement"]
+bonne = 4
+sortie = ["D"]
+expl = "ZERO_DIVIDE n'est pas traitée par le bloc interne : elle remonte au bloc externe, dont le reste du BEGIN (C) est sauté ; WHEN OTHERS affiche D."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  n NUMBER;
+BEGIN
+  BEGIN
+    n := 1 / 0;
+    DBMS_OUTPUT.PUT_LINE('A');
+  EXCEPTION
+    WHEN ZERO_DIVIDE THEN
+      DBMS_OUTPUT.PUT_LINE('B');
+  END;
+  DBMS_OUTPUT.PUT_LINE('C');
+END;
+'''
+choix = ["A, B, C", "B puis C", "B seulement", "B, A, C"]
+bonne = 2
+sortie = ["B", "C"]
+expl = "L'exception est traitée dans le bloc interne (B), qui se termine normalement ; le bloc externe continue (C). On ne revient jamais à la ligne A."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  e_stop EXCEPTION;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('1');
+  RAISE e_stop;
+  DBMS_OUTPUT.PUT_LINE('2');
+EXCEPTION
+  WHEN e_stop THEN
+    DBMS_OUTPUT.PUT_LINE('3');
+END;
+'''
+choix = ["1, 2, 3", "1 puis 3", "3 seulement", "1 puis une erreur ORA"]
+bonne = 2
+sortie = ["1", "3"]
+expl = "RAISE arrête l'exécution normale et transfère le contrôle au traitement de l'exception (p. 138)."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (le titre 'Directeur' existe déjà dans E_TITRE) ?"
+code = '''
+BEGIN
+  INSERT INTO E_TITRE VALUES ('Directeur');
+  DBMS_OUTPUT.PUT_LINE('ok');
+EXCEPTION
+  WHEN DUP_VAL_ON_INDEX THEN
+    DBMS_OUTPUT.PUT_LINE('doublon ' || SQLCODE);
+END;
+'''
+choix = ["ok", "doublon -1", "doublon 1", "doublon -1422"]
+bonne = 2
+sortie = ["doublon -1"]
+expl = "Violation de clé primaire : ORA-00001, exception DUP_VAL_ON_INDEX, SQLCODE = -1 (tableau p. 137)."
+
+[[quiz]]
+q = "Où doit se trouver WHEN OTHERS THEN dans la section EXCEPTION ?"
+choix = ["En premier", "En dernier", "N'importe où", "Il est interdit avec d'autres WHEN"]
+bonne = 2
+expl = "OTHERS capte tout ce qui n'a pas été traité avant ; placé ailleurs qu'en dernier, c'est une erreur de compilation."

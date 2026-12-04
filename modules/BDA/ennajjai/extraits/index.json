@@ -1,0 +1,132 @@
+{
+ "ressources/cachier de charge TP1 (1).docx": {
+  "source": "ressources/cachier de charge TP1 (1).docx",
+  "membre": null,
+  "md5": "7e26ce3c5561ef2b229cc08c3754276f",
+  "taille": 31419,
+  "genre": "texte",
+  "fichier": "ressources_cachier_de_charge_TP1_1_.docx.txt",
+  "pages": null,
+  "caracteres": 3696
+ },
+ "ressources/Cours_BD_Avancée (1).pdf": {
+  "source": "ressources/Cours_BD_Avancée (1).pdf",
+  "membre": null,
+  "md5": "fb85d0fa8ef875b82c59243a701d36b9",
+  "taille": 4435008,
+  "genre": "texte",
+  "fichier": "ressources_Cours_BD_Avancée_1_.pdf.txt",
+  "pages": 211,
+  "caracteres": 89175
+ },
+ "ressources/Gestion_Universite_D7 1.sql": {
+  "source": "ressources/Gestion_Universite_D7 1.sql",
+  "membre": null,
+  "md5": "13d9d4d9d7c85ff72a2892bf3df60048",
+  "taille": 27959,
+  "genre": "texte",
+  "fichier": "ressources_Gestion_Universite_D7_1.sql.txt",
+  "pages": null,
+  "caracteres": 27770
+ },
+ "ressources/Gestion_Universite_D7 2.sql": {
+  "source": "ressources/Gestion_Universite_D7 2.sql",
+  "membre": null,
+  "md5": "f1c21385132922eb41e7bee6d3f907a6",
+  "taille": 45218,
+  "genre": "texte",
+  "fichier": "ressources_Gestion_Universite_D7_2.sql.txt",
+  "pages": null,
+  "caracteres": 44759
+ },
+ "ressources/Gestion_Universite_D7.sql": {
+  "source": "ressources/Gestion_Universite_D7.sql",
+  "membre": null,
+  "md5": "efeabe1500f920d84daf19e418b929f8",
+  "taille": 6687,
+  "genre": "texte",
+  "fichier": "ressources_Gestion_Universite_D7.sql.txt",
+  "pages": null,
+  "caracteres": 6605
+ },
+ "ressources/Gestion_Universite_D8.sql": {
+  "source": "ressources/Gestion_Universite_D8.sql",
+  "membre": null,
+  "md5": "4bfbcbdb0921eb4ab2fc5c095d85a878",
+  "taille": 68251,
+  "genre": "texte",
+  "fichier": "ressources_Gestion_Universite_D8.sql.txt",
+  "pages": null,
+  "caracteres": 67719
+ },
+ "ressources/plsqlchapitres.zip::PLSQL-Chapitre 4.pdf": {
+  "source": "ressources/plsqlchapitres.zip",
+  "membre": "PLSQL-Chapitre 4.pdf",
+  "md5": "218c56769602408bcb0cdb6a9b5dc80a",
+  "taille": 6729074,
+  "genre": "texte",
+  "fichier": "ressources_plsqlchapitres.zip_PLSQL-Chapitre_4.pdf.txt",
+  "pages": 37,
+  "caracteres": 23506
+ },
+ "ressources/plsqlchapitres.zip::PLSQL-Chapitre 2.pdf": {
+  "source": "ressources/plsqlchapitres.zip",
+  "membre": "PLSQL-Chapitre 2.pdf",
+  "md5": "218c56769602408bcb0cdb6a9b5dc80a",
+  "taille": 6729074,
+  "genre": "texte",
+  "fichier": "ressources_plsqlchapitres.zip_PLSQL-Chapitre_2.pdf.txt",
+  "pages": 115,
+  "caracteres": 52022
+ },
+ "ressources/plsqlchapitres.zip::PLSQL-Chapitre 1.pdf": {
+  "source": "ressources/plsqlchapitres.zip",
+  "membre": "PLSQL-Chapitre 1.pdf",
+  "md5": "218c56769602408bcb0cdb6a9b5dc80a",
+  "taille": 6729074,
+  "genre": "texte",
+  "fichier": "ressources_plsqlchapitres.zip_PLSQL-Chapitre_1.pdf.txt",
+  "pages": 104,
+  "caracteres": 44472
+ },
+ "ressources/plsqlchapitres.zip::PLSQL-Chapitre 3.pdf": {
+  "source": "ressources/plsqlchapitres.zip",
+  "membre": "PLSQL-Chapitre 3.pdf",
+  "md5": "218c56769602408bcb0cdb6a9b5dc80a",
+  "taille": 6729074,
+  "genre": "texte",
+  "fichier": "ressources_plsqlchapitres.zip_PLSQL-Chapitre_3.pdf.txt",
+  "pages": 42,
+  "caracteres": 24731
+ },
+ "ressources/TP1_BD_AV (1).docx": {
+  "source": "ressources/TP1_BD_AV (1).docx",
+  "membre": null,
+  "md5": "2f5701b340468e29063b423699deb02c",
+  "taille": 32280,
+  "genre": "texte",
+  "fichier": "ressources_TP1_BD_AV_1_.docx.txt",
+  "pages": null,
+  "caracteres": 4040
+ },
+ "ressources/TP1_BD_AV.pdf": {
+  "source": "ressources/TP1_BD_AV.pdf",
+  "membre": null,
+  "md5": "ada22cad5426a47ea375ddeab48e0feb",
+  "taille": 325074,
+  "genre": "texte",
+  "fichier": "ressources_TP1_BD_AV.pdf.txt",
+  "pages": 3,
+  "caracteres": 4065
+ },
+ "ressources/TP_Base de données avancées _transactions.pdf": {
+  "source": "ressources/TP_Base de données avancées _transactions.pdf",
+  "membre": null,
+  "md5": "a46e979e72cf60da0a956b3e48895257",
+  "taille": 141256,
+  "genre": "texte",
+  "fichier": "ressources_TP_Base_de_données_avancées__transactions.pdf.txt",
+  "pages": 5,
+  "caracteres": 6658
+ }
+}

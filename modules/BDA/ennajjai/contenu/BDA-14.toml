@@ -1,0 +1,75 @@
+a_retenir = "Le DML s'écrit dans un bloc comme en SQL ; juste après, SQL%ROWCOUNT, SQL%FOUND et SQL%NOTFOUND disent ce qu'il a touché."
+memo = [
+  "INSERT / UPDATE / DELETE : même syntaxe qu'en SQL, avec les variables du bloc à la place des valeurs.",
+  "Séquence : CREATE SEQUENCE s START WITH 200 INCREMENT BY 1;  puis s.NEXTVAL (suivante), s.CURRVAL (courante).",
+  "SQL%ROWCOUNT : nombre de lignes touchées par le DERNIER ordre SQL ; SQL%FOUND / SQL%NOTFOUND : au moins une / aucune.",
+  "Un UPDATE ou un DELETE qui ne trouve aucune ligne ne lève PAS d'exception (contrairement à SELECT INTO).",
+  "COMMIT dans le bloc valide ; sans COMMIT, les modifications restent en attente dans la transaction.",
+  "Curseur implicite = celui qu'Oracle ouvre tout seul pour chaque ordre SQL ; il s'appelle SQL.",
+]
+fiche = '''
+Dans un bloc, le DML s'écrit comme en SQL (p. 101, 104, 106 : « même syntaxe que SQL ») :
+   INSERT INTO E_CLIENT (NO, NOM, PRENOM) VALUES (v_id, v_nom, v_prenom);
+   UPDATE E_CLIENT SET VILLE = v_ville WHERE NO = v_id;
+   DELETE E_CLIENT WHERE NO = v_id;                        -- FROM est facultatif en Oracle
+   COMMIT;
+
+Séquence (p. 102) : un compteur géré par Oracle, idéal pour les clés primaires.
+   CREATE SEQUENCE SEQ_NO_CL INCREMENT BY 1 START WITH 200 MAXVALUE 99999;
+   INSERT INTO E_CLIENT (NO, NOM) VALUES (SEQ_NO_CL.NEXTVAL, 'Filali');
+
+Curseur implicite (p. 110-114) : pour chaque ordre SQL, Oracle utilise une zone mémoire appelée curseur.
+Celui des ordres écrits directement dans le bloc s'appelle SQL et a quatre attributs :
+   SQL%ROWCOUNT   nombre de lignes traitées par le dernier ordre
+   SQL%FOUND      TRUE si au moins une ligne a été traitée
+   SQL%NOTFOUND   TRUE si aucune ligne n'a été traitée
+   SQL%ISOPEN     toujours FALSE (Oracle le ferme lui-même)
+
+Exemple minimal (p. 114) :
+   DELETE E_COMMANDE WHERE CLIENT_NO = 1;
+   DBMS_OUTPUT.PUT_LINE('Lignes détruites : ' || SQL%ROWCOUNT);
+
+Pièges : lire SQL%ROWCOUNT trop tard (un autre ordre SQL, ou un COMMIT, l'a déjà remplacé) ; attendre une
+exception d'un UPDATE qui ne trouve rien (il n'y en a pas : il faut tester SQL%NOTFOUND).
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (aucun client 999) ?"
+code = '''
+BEGIN
+  UPDATE E_CLIENT SET VILLE = 'Agadir' WHERE NO = 999;
+  DBMS_OUTPUT.PUT_LINE('lignes : ' || SQL%ROWCOUNT);
+END;
+'''
+choix = ["lignes : 0", "lignes :", "Une erreur ORA-01403", "lignes : 1"]
+bonne = 1
+sortie = ["lignes : 0"]
+expl = "Un UPDATE sans ligne concernée n'est pas une erreur : SQL%ROWCOUNT vaut 0 et SQL%NOTFOUND est vrai."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (5 clients à Rabat, 13 clients en tout) ?"
+code = '''
+DECLARE
+  v_nb NUMBER;
+BEGIN
+  UPDATE E_CLIENT SET PAYS = 'MA' WHERE VILLE = 'Rabat';
+  SELECT COUNT(*) INTO v_nb FROM E_CLIENT;
+  DBMS_OUTPUT.PUT_LINE(SQL%ROWCOUNT);
+END;
+'''
+choix = ["5", "13", "1", "0"]
+bonne = 3
+sortie = ["1"]
+expl = "SQL%ROWCOUNT concerne le DERNIER ordre SQL : le SELECT INTO, qui a ramené 1 ligne. Il fallait le lire juste après le UPDATE."
+
+[[quiz]]
+q = "Que rend SEQ_NO_CL.NEXTVAL ?"
+choix = ["La dernière valeur déjà donnée", "La prochaine valeur de la séquence, en la faisant avancer", "Le nombre de lignes de la table", "Toujours la valeur de départ"]
+bonne = 2
+expl = "NEXTVAL fait avancer la séquence et rend la nouvelle valeur ; CURRVAL rend la valeur courante sans avancer."
+
+[[quiz]]
+q = "Comment savoir, dans un bloc, qu'un DELETE n'a supprimé aucune ligne ?"
+choix = ["Intercepter NO_DATA_FOUND", "Tester SQL%NOTFOUND (ou SQL%ROWCOUNT = 0) juste après le DELETE", "Intercepter TOO_MANY_ROWS", "C'est impossible"]
+bonne = 2
+expl = "Seul SELECT ... INTO lève NO_DATA_FOUND. Pour le DML, on consulte les attributs du curseur implicite."

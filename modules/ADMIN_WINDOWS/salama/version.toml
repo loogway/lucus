@@ -1,0 +1,7 @@
+id = "ADMIN_WINDOWS"                      # identifiant unique ; tous les chapitres commencent par lui ou par son abrégé (voir CONTRIBUER.md)
+professeur = "Adib SALAMA"
+annee = "2026-2027"
+groupe = "D7"
+periode = "P1"
+etat = "fini"          # "fini", "en_cours" ou "pas_commence"
+remarques = "Support de 56 pages. L'énoncé officiel du TP final manque : le guide du dernier chapitre a été reconstruit."

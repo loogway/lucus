@@ -1,0 +1,116 @@
+a_retenir = "Une procédure exécute une action et peut renvoyer des valeurs par ses paramètres OUT ; une fonction RETOURNE une valeur et s'utilise dans une expression ou une requête."
+memo = [
+  "CREATE [OR REPLACE] PROCEDURE nom (p1 IN type, p2 OUT type, p3 IN OUT type) IS déclarations BEGIN ... END nom;",
+  "CREATE [OR REPLACE] FUNCTION nom (p IN type) RETURN type IS ... BEGIN ... RETURN valeur; END nom;",
+  "IN : valeur reçue, non modifiable (défaut). OUT : valeur renvoyée. IN OUT : reçue puis modifiée et renvoyée.",
+  "Types des paramètres SANS taille (NUMBER, VARCHAR2) ; pas de mot DECLARE : IS ou AS le remplace.",
+  "Appels : nom(a, b);  ou nommé nom(p2 => b, p1 => a);  EXECUTE nom(...) en SQL*Plus ;  v := f(x);  SELECT f(col) FROM t;",
+  "ALTER PROCEDURE nom COMPILE;  DROP PROCEDURE nom;  DROP FUNCTION nom;  droit : GRANT EXECUTE ON nom TO utilisateur;",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN.
+Définitions (p. 143) : une procédure est un ensemble de code PL/SQL nommé, défini par l'utilisateur et stocké
+dans la base ; une fonction est identique mais RETOURNE une valeur. Avantages : code centralisé, partagé
+entre applications, pré-compilé (performances).
+
+Procédure (p. 146) :                                   Fonction (p. 155) :
+   CREATE [OR REPLACE] PROCEDURE nom [(paramètres)]       CREATE [OR REPLACE] FUNCTION nom [(paramètres)]
+   IS | AS                                                  RETURN type_retour
+     -- déclarations locales, sans DECLARE               IS | AS
+   BEGIN                                                  BEGIN
+     ...                                                    ...
+   END nom;                                                 RETURN resultat;
+   /                                                      END nom;
+
+Paramètres (p. 147) :   nom [IN | OUT | IN OUT] type [:= | DEFAULT valeur]
+   IN       passage par VALEUR ; pas d'affectation dans la procédure (mode par défaut)
+   OUT      passage par ADRESSE ; la procédure renseigne la valeur
+   IN OUT   transmis par l'appelant ET renseigné par la procédure        (NOCOPY : sans copie, pour les gros objets)
+
+Exemple minimal (p. 156) :
+   CREATE OR REPLACE FUNCTION TOTALCLIENT (NCL IN NUMBER) RETURN NUMBER IS
+     TOT NUMBER := 0;
+   BEGIN
+     SELECT SUM(TOTAL) INTO TOT FROM E_COMMANDE WHERE CLIENT_NO = NCL;
+     RETURN TOT;
+   END TOTALCLIENT;
+
+Appels : dans un bloc ( TOTAL_CLIENT(1, n, t);  s := TOTALCLIENT(1); ), en SQL*Plus ( EXECUTE ... avec VARIABLE
+et PRINT, p. 152 ), par nom ( TOTAL_CLIENT(1, TOTALCL => :t, NOMBCOM => :n), p. 153 ), dans une requête pour
+une fonction ( SELECT TOTALCLIENT(CLIENT_NO) FROM ..., p. 159 ).
+Restrictions d'une fonction appelée en SQL (p. 159) : pas de DML, pas de paramètre OUT / IN OUT, types SQL.
+AUTHID (p. 146) : DEFINER (défaut, droits du créateur) ou CURRENT_USER (droits de l'appelant).
+
+Pièges : écrire NUMBER(7) pour un paramètre ; oublier RETURN dans un chemin d'une fonction (ORA-06503) ;
+« Procédure créée avec erreurs de compilation » : l'objet existe mais est INVALIDE (SHOW ERRORS).
+
+COMPLÉMENT (zip plsqlchapitres, chapitre 3, d'une autre enseignante) :
+   Voir les erreurs par une requête : SELECT LINE, POSITION, TEXT FROM USER_ERRORS WHERE NAME = 'MA_PROCEDURE';  (nom en MAJUSCULES)
+   Transaction AUTONOME : PRAGMA AUTONOMOUS_TRANSACTION; juste après IS. La procédure valide son propre travail (COMMIT obligatoire)
+   sans toucher à la transaction de l'appelant. Usage : un journal d'erreurs qui survit au ROLLBACK de l'appelant.
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  a NUMBER := 1;
+  b NUMBER := 1;
+  PROCEDURE ajouter (x IN NUMBER, y IN OUT NUMBER) IS
+  BEGIN
+    y := y + x;
+  END;
+BEGIN
+  ajouter(5, b);
+  ajouter(b, a);
+  DBMS_OUTPUT.PUT_LINE(a || ' ' || b);
+END;
+'''
+choix = ["1 1", "6 6", "7 6", "1 6"]
+bonne = 3
+sortie = ["7 6"]
+expl = "Premier appel : b = 1 + 5 = 6. Second appel : a = 1 + 6 = 7. Un paramètre IN OUT est lu puis modifié."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  n NUMBER := 100;
+  PROCEDURE init (p OUT NUMBER) IS
+  BEGIN
+    DBMS_OUTPUT.PUT_LINE('[' || p || ']');
+    p := 20;
+  END;
+BEGIN
+  init(n);
+  DBMS_OUTPUT.PUT_LINE(n);
+END;
+'''
+choix = ["[100] puis 20", "[] puis 20", "[100] puis 100", "[] puis 100"]
+bonne = 2
+sortie = ["[]", "20"]
+expl = "Un paramètre OUT ne transmet PAS la valeur de l'appelant : il vaut NULL à l'entrée, puis renvoie 20."
+
+[[quiz]]
+q = "Quelle différence essentielle entre une fonction et une procédure ?"
+choix = ["Une fonction ne peut pas avoir de paramètres", "Une fonction retourne une valeur (RETURN) et s'utilise dans une expression", "Une procédure n'est pas stockée dans la base", "Une fonction ne peut pas contenir de SELECT"]
+bonne = 2
+expl = "Page 143 : une fonction est identique à une procédure, à la différence qu'elle retourne une valeur."
+
+[[quiz]]
+q = "Dans une procédure, le paramètre p_taux est IN. Que provoque p_taux := 10; ?"
+choix = ["La valeur de l'appelant est modifiée", "Une erreur de compilation : pas d'affectation d'un paramètre IN", "Rien : l'instruction est ignorée", "Une erreur à l'exécution seulement"]
+bonne = 2
+expl = "Page 147-148 : IN = passage par valeur, « pas d'affectation dans la procédure »."
+
+[[quiz]]
+q = "Quel en-tête est correct ?"
+choix = ["CREATE PROCEDURE p (n IN NUMBER(7)) IS", "CREATE PROCEDURE p (n IN NUMBER) IS", "CREATE PROCEDURE p (n IN NUMBER) DECLARE", "CREATE PROCEDURE p (IN n NUMBER) IS"]
+bonne = 2
+expl = "Le type d'un paramètre s'écrit sans taille, le mode après le nom, et IS (ou AS) remplace DECLARE."
+
+[[quiz]]
+q = "TOTAL_CLIENT(NCL IN, NOMBCOM OUT, TOTALCL OUT). Quel appel est valide ?"
+choix = ["TOTAL_CLIENT(1, TOTALCL => t, NOMBCOM => n);", "TOTAL_CLIENT(TOTALCL = t, NOMBCOM = n, 1);", "n := TOTAL_CLIENT(1);", "SELECT TOTAL_CLIENT(1, n, t) FROM DUAL;"]
+bonne = 1
+expl = "Appel nommé avec => (p. 153) : l'ordre des arguments nommés n'a pas d'importance. Une procédure ne s'appelle ni dans une affectation ni dans un SELECT."

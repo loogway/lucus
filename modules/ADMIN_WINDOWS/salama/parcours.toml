@@ -1,0 +1,72 @@
+# Carte des chapitres (voir modules/POO/parcours.toml pour la signification des champs).
+
+[[chapitre]]
+id = "WIN-1"
+titre = "Windows Server 2019 : présentation, éditions, installation en VM"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "5-12"
+minutes = 20
+poids = "faible"
+notions = ["historique de Windows", "Windows Server 2019", "éditions", "prérequis d'installation"]
+
+[[chapitre]]
+id = "WIN-2"
+titre = "Administration de Windows : services, disques, NTFS, permissions, partages"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "13-20"
+minutes = 35
+poids = "fort"
+notions = ["service Windows", "disque et partition", "NTFS", "MFT", "ACL et permissions NTFS", "partage réseau", "règle : la plus restrictive s'applique"]
+
+[[chapitre]]
+id = "WIN-3"
+titre = "Réseau : adresse IPv4, masque, commandes, adresse MAC et ARP"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "21-25"
+minutes = 20
+poids = "moyen"
+notions = ["adresse IPv4", "masque / CIDR", "ipconfig, ping, tracert", "adresse MAC", "ARP"]
+
+[[chapitre]]
+id = "WIN-4"
+titre = "Le serveur DNS : résolution, zones, FQDN, redirecteurs"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "26-35"
+minutes = 40
+poids = "fort"
+notions = ["DNS", "ordre de résolution", "serveurs racine / TLD", "zone directe / inverse", "enregistrements A, PTR, CNAME, MX", "FQDN", "redirecteurs / root hints", "serveur primaire / secondaire"]
+
+[[chapitre]]
+id = "WIN-5"
+titre = "Le serveur DHCP et le pare-feu Windows"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "36-42"
+minutes = 35
+poids = "fort"
+notions = ["DHCP", "étendue (scope)", "bail", "DORA", "ipconfig /release /renew", "pare-feu", "profils domaine / privé / public", "ports AD (LDAP, Kerberos, DNS...)"]
+
+[[chapitre]]
+id = "WIN-6"
+titre = "Active Directory : domaine, arbre, forêt, contrôleur de domaine, catalogue global, SYSVOL"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "43-51"
+minutes = 45
+poids = "fort"
+notions = ["groupe de travail vs domaine", "domaine", "arbre", "forêt", "contrôleur de domaine", "AD DS", "catalogue global", "mode restauration (DSRM)", "SYSVOL", "unité d'organisation"]
+
+[[chapitre]]
+id = "WIN-7"
+titre = "GPO : stratégies de groupe et profils utilisateurs"
+doc = "Administration_Reseau_Sous_Windows"
+pages = "52-56"
+minutes = 30
+poids = "fort"
+notions = ["GPO", "GPO locale / de domaine", "ordre d'application (LSDOU)", "profil local", "profil itinérant", "profil obligatoire"]
+
+[[chapitre]]
+id = "WIN-8"
+titre = "TP final : monter un domaine AD complet (DNS, OU, utilisateurs, GPO, gpresult)"
+pages = ""
+minutes = 45
+poids = "fort"
+notions = ["promotion en contrôleur de domaine", "OU", "groupes et utilisateurs", "jonction d'un client au domaine", "gpresult"]

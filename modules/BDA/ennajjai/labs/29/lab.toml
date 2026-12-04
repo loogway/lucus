@@ -1,0 +1,134 @@
+id = 29
+titre = "Procédures stockées : paramètres IN, OUT, IN OUT, valeur par défaut"
+chapitre = "12 - Les procédures et les fonctions stockées"
+pages = "142-153"
+difficulte = 2
+duree_min = 30
+notions = ["CREATE OR REPLACE PROCEDURE", "paramètre IN", "paramètre OUT", "paramètre IN OUT", "DEFAULT", "appel positionnel et appel nommé (=>)"]
+style = "objets"
+base = "exemples"
+requiert = ["PROCEDURE:TOTAL_CLIENT", "PROCEDURE:APPLIQUER_REMISE"]
+relire = "p. 146 (syntaxe), p. 147 (modes des paramètres), p. 148-150 (exemples 1 et 3), p. 153 (appel nommé)"
+
+enonce = '''
+À partir d'ici, vous créez des objets STOCKÉS directement dans SQL Developer, dans le schéma du lab.
+Après chaque CREATE, vérifiez le message « compilé » ; en cas d'erreur : SHOW ERRORS ou l'onglet Erreurs.
+
+Créez DEUX procédures.
+
+1. TOTAL_CLIENT (p_client IN NUMBER, p_nb OUT NUMBER, p_total OUT NUMBER)
+   comme l'exemple 3 du support (p. 150) : rend dans p_nb le nombre de commandes du client et dans p_total
+   la somme de leurs TOTAL. Pour un client sans commande : p_nb = 0 et p_total = 0 (pas NULL).
+   Respectez les noms des paramètres : la correction fait aussi un appel nommé (p_total => ...).
+
+2. APPLIQUER_REMISE (p_montant IN OUT NUMBER, p_pct IN NUMBER DEFAULT 10)
+   remplace p_montant par p_montant diminué de p_pct pour cent. Sans second argument, la remise est de 10 %.
+   Exemple : 200 devient 180 ; avec p_pct = 25, 200 devient 150.
+
+Pour tester vous-même (bloc anonyme) :
+   DECLARE n NUMBER; t NUMBER; BEGIN TOTAL_CLIENT(1, n, t); DBMS_OUTPUT.PUT_LINE(n || ' / ' || t); END;
+'''
+
+indices = [
+  "CREATE OR REPLACE PROCEDURE nom (param1 IN type, param2 OUT type) IS  [déclarations locales, sans le mot DECLARE]  BEGIN ... END nom;  puis / . Les types des paramètres s'écrivent SANS taille : NUMBER, pas NUMBER(7).",
+  "Un paramètre OUT se remplit comme une variable : SELECT COUNT(*), NVL(SUM(TOTAL), 0) INTO p_nb, p_total FROM E_COMMANDE WHERE CLIENT_NO = p_client;",
+  "IN OUT : la procédure lit la valeur reçue PUIS la modifie : p_montant := p_montant * (1 - p_pct / 100);  La valeur par défaut : p_pct IN NUMBER DEFAULT 10.",
+]
+
+solution = '''
+CREATE OR REPLACE PROCEDURE TOTAL_CLIENT (
+  p_client IN  NUMBER,              -- IN : valeur reçue, non modifiable dans la procédure
+  p_nb     OUT NUMBER,              -- OUT : valeur renvoyée à l'appelant
+  p_total  OUT NUMBER
+) IS                                -- IS (ou AS) remplace DECLARE
+BEGIN
+  SELECT COUNT(*), NVL(SUM(TOTAL), 0)      -- NVL : 0 pour un client sans commande
+  INTO   p_nb, p_total                     -- on affecte directement les paramètres OUT
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = p_client;
+END TOTAL_CLIENT;
+/
+
+CREATE OR REPLACE PROCEDURE APPLIQUER_REMISE (
+  p_montant IN OUT NUMBER,                 -- IN OUT : lu puis modifié
+  p_pct     IN     NUMBER DEFAULT 10       -- valeur par défaut si l'argument est omis
+) IS
+BEGIN
+  p_montant := p_montant * (1 - p_pct / 100);
+END APPLIQUER_REMISE;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PROCEDURE TOTAL_CLIENT (p_client IN NUMBER, p_nb OUT NUMBER, p_total OUT NUMBER) IS
+BEGIN
+  IF p_client = 1 THEN p_nb := 3; p_total := 181000;
+  ELSIF p_client = 6 THEN p_nb := 2; p_total := 465000;
+  ELSE p_nb := 0; p_total := 0;
+  END IF;
+END;
+/
+CREATE OR REPLACE PROCEDURE APPLIQUER_REMISE (p_montant IN OUT NUMBER, p_pct IN NUMBER DEFAULT 10) IS
+BEGIN
+  p_montant := p_montant * (1 - p_pct / 100);
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "call"
+titre = "TOTAL_CLIENT(1) : 3 commandes, 181000"
+plsql = "DECLARE a NUMBER; b NUMBER; BEGIN TOTAL_CLIENT(1, a, b); :r := a || '|' || b; END;"
+attendu = "3|181000"
+msg = "TOTAL_CLIENT(1, nb, total) doit rendre nb = 3 et total = 181000."
+
+[[cas.verifs]]
+type = "call"
+titre = "TOTAL_CLIENT en appel nommé (client 6)"
+plsql = "DECLARE a NUMBER; b NUMBER; BEGIN TOTAL_CLIENT(p_total => b, p_nb => a, p_client => 6); :r := a || '|' || b; END;"
+attendu = "2|465000"
+msg = "L'appel nommé TOTAL_CLIENT(p_total => ..., p_nb => ..., p_client => 6) doit fonctionner : vérifiez les NOMS des paramètres."
+
+[[cas.verifs]]
+type = "call"
+titre = "TOTAL_CLIENT pour un client sans commande : 0 et 0"
+plsql = "DECLARE a NUMBER; b NUMBER; BEGIN TOTAL_CLIENT(5, a, b); :r := a || '|' || NVL(TO_CHAR(b), 'NULL'); END;"
+attendu = "0|0"
+msg = "Pour un client sans commande, p_total doit valoir 0 et non NULL (NVL)."
+
+[[cas.verifs]]
+type = "call"
+titre = "APPLIQUER_REMISE avec la remise par défaut"
+plsql = "DECLARE m NUMBER := 200; BEGIN APPLIQUER_REMISE(m); :r := TO_CHAR(m); END;"
+attendu = "180"
+msg = "APPLIQUER_REMISE(m) avec m = 200 doit donner 180 (10 % par défaut)."
+
+[[cas.verifs]]
+type = "call"
+titre = "APPLIQUER_REMISE avec 25 %"
+plsql = "DECLARE m NUMBER := 200; BEGIN APPLIQUER_REMISE(m, 25); :r := TO_CHAR(m); END;"
+attendu = "150"
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 1200);
+INSERT INTO E_COMMANDE VALUES (12, 1, DATE '2004-02-02', DATE '2004-02-06', 1, 9000);
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "TOTAL_CLIENT sur d'autres données (client 5)"
+plsql = "DECLARE a NUMBER; b NUMBER; BEGIN TOTAL_CLIENT(5, a, b); :r := a || '|' || b; END;"
+attendu = "1|1200"
+msg = "Les valeurs doivent être calculées à partir de la table E_COMMANDE."
+
+[[cas.verifs]]
+type = "call"
+titre = "TOTAL_CLIENT sur d'autres données (client 1)"
+plsql = "DECLARE a NUMBER; b NUMBER; BEGIN TOTAL_CLIENT(1, a, b); :r := a || '|' || b; END;"
+attendu = "4|190000"

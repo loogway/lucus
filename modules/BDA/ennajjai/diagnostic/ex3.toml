@@ -1,0 +1,75 @@
+id = 3
+titre = "Un bloc PL/SQL avec SELECT ... INTO"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_3.sql"
+domaine = "plsql"
+
+enonce = '''
+    Table E_CLIENT (NO, NOM, PRENOM, TELEPHONE, ADRESSE, VILLE, PAYS, CP_POSTAL, COMMENTAIRE).
+    Écrivez un bloc PL/SQL anonyme (terminé par END; puis une ligne contenant seulement /) qui reçoit
+    un numéro de client dans la variable de substitution &NO et affiche avec DBMS_OUTPUT.PUT_LINE :
+          Client <NO> : <NOM> (<VILLE>)
+    ou, si ce numéro n'existe pas :
+          Client inconnu
+    Exemple avec NO = 6 :   Client 6 : Doukkali (Rabat)
+    Si vous n'avez jamais écrit de PL/SQL, laissez le fichier vide : c'est une réponse valable ici.
+'''
+
+solution = '''
+DECLARE
+  v_no    E_CLIENT.NO%TYPE := &NO;        -- valeur fournie à l'exécution
+  v_nom   E_CLIENT.NOM%TYPE;              -- %TYPE : même type que la colonne
+  v_ville E_CLIENT.VILLE%TYPE;
+BEGIN
+  SELECT NOM, VILLE INTO v_nom, v_ville   -- SELECT ... INTO : exactement une ligne attendue
+  FROM   E_CLIENT
+  WHERE  NO = v_no;
+  DBMS_OUTPUT.PUT_LINE('Client ' || v_no || ' : ' || v_nom || ' (' || v_ville || ')');
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN                 -- aucune ligne : le client n'existe pas
+    DBMS_OUTPUT.PUT_LINE('Client inconnu');
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Client 6 : Doukkali (Rabat)');
+END;
+/
+'''
+
+[[cas]]
+nom = "NO = 6"
+entrees = { NO = "6" }
+
+[[cas.verifs]]
+type = "output"
+titre = "client existant"
+nb_lignes = 1
+attendu = ['^Client 6 : Doukkali \(Rabat\)\s*$']
+
+[[cas]]
+nom = "autre client"
+cache = true
+entrees = { NO = "12" }
+
+[[cas.verifs]]
+type = "output"
+titre = "un autre client existant"
+nb_lignes = 1
+attendu = ['^Client 12 : Chraibi \(Marrakech\)\s*$']
+msg = "Le nom et la ville doivent être lus dans la table avec le numéro reçu (&NO)."
+
+[[cas]]
+nom = "client inexistant"
+cache = true
+entrees = { NO = "99" }
+
+[[cas.verifs]]
+type = "output"
+titre = "numéro inconnu"
+nb_lignes = 1
+attendu = ['^Client inconnu\s*$']
+msg = "Quand SELECT ... INTO ne trouve aucune ligne, Oracle lève NO_DATA_FOUND : il faut l'intercepter."

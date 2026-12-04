@@ -1,0 +1,131 @@
+id = 31
+titre = "TP procédures, exercice 1 : SUP_EMP et l'erreur ORA-02292"
+chapitre = "12 - Procédures, fonctions et packages (TRAVAUX PRATIQUES)"
+pages = "177-178"
+difficulte = 2
+duree_min = 25
+notions = ["procédure avec paramètre IN", "DELETE + SQL%ROWCOUNT", "PRAGMA EXCEPTION_INIT(-2292)", "traitement d'exception dans une procédure"]
+style = "objets"
+base = "exemples"
+requiert = ["PROCEDURE:SUP_EMP"]
+relire = "p. 178 (énoncé), p. 146-147 (procédure), p. 169 (PRAGMA EXCEPTION_INIT)"
+
+enonce = '''
+Exercice 1 du TP (p. 178). Créez la procédure
+
+      SUP_EMP (p_no IN NUMBER)
+
+qui supprime de E_EMPLOYE l'employé numéro p_no et affiche (DBMS_OUTPUT) UNE ligne :
+
+      Employe <no> supprime                                  si la suppression a eu lieu
+      Employe <no> inexistant                                si aucun employé ne porte ce numéro
+      Suppression impossible : employe <no> reference        si l'employé a des enregistrements fils
+                                                             (des commandes) : erreur ORA-02292 à TRAITER
+
+La procédure ne doit jamais se terminer sur une erreur, et ne fait PAS de COMMIT
+(c'est le programme appelant qui décide de valider).
+
+Question 1.2 du TP : écrivez ensuite un bloc anonyme qui appelle SUP_EMP(8), SUP_EMP(1) et SUP_EMP(99),
+puis faites ROLLBACK avant de lancer la correction.
+'''
+
+indices = [
+  "ORA-02292 n'a pas de nom prédéfini : dans la partie déclarative de la procédure, e_fils EXCEPTION; PRAGMA EXCEPTION_INIT(e_fils, -2292);",
+  "DELETE FROM E_EMPLOYE WHERE NO = p_no;  puis  IF SQL%ROWCOUNT = 0 THEN ... inexistant ... ELSE ... supprime ... END IF;",
+  "EXCEPTION WHEN e_fils THEN DBMS_OUTPUT.PUT_LINE('Suppression impossible : employe ' || p_no || ' reference');",
+]
+
+solution = '''
+CREATE OR REPLACE PROCEDURE SUP_EMP (p_no IN NUMBER) IS
+  e_fils EXCEPTION;                              -- nom donné à l'erreur « enregistrement fils existant »
+  PRAGMA EXCEPTION_INIT(e_fils, -2292);          -- association avec ORA-02292
+BEGIN
+  DELETE FROM E_EMPLOYE WHERE NO = p_no;         -- lève ORA-02292 si des commandes référencent l'employé
+  IF SQL%ROWCOUNT = 0 THEN                       -- aucune ligne supprimée
+    DBMS_OUTPUT.PUT_LINE('Employe ' || p_no || ' inexistant');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Employe ' || p_no || ' supprime');
+  END IF;                                        -- pas de COMMIT : l'appelant décide
+EXCEPTION
+  WHEN e_fils THEN                               -- l'erreur est traitée : elle ne remonte pas à l'appelant
+    DBMS_OUTPUT.PUT_LINE('Suppression impossible : employe ' || p_no || ' reference');
+END SUP_EMP;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PROCEDURE SUP_EMP (p_no IN NUMBER) IS
+BEGIN
+  IF p_no <= 5 THEN
+    DBMS_OUTPUT.PUT_LINE('Suppression impossible : employe ' || p_no || ' reference');
+  ELSIF p_no > 10 THEN
+    DBMS_OUTPUT.PUT_LINE('Employe ' || p_no || ' inexistant');
+  ELSE
+    DELETE FROM E_EMPLOYE WHERE NO = p_no;
+    DBMS_OUTPUT.PUT_LINE('Employe ' || p_no || ' supprime');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "output"
+titre = "SUP_EMP(8) : message de suppression"
+plsql = "BEGIN SUP_EMP(8); END;"
+nb_lignes = 1
+attendu = ['^Employe 8 supprime\s*$']
+
+[[cas.verifs]]
+type = "dml"
+titre = "SUP_EMP(8) : l'employé est réellement supprimé"
+dml = ["BEGIN SUP_EMP(8); END;"]
+sql = "SELECT COUNT(*) FROM E_EMPLOYE WHERE NO = 8"
+attendu = [[0]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "SUP_EMP(1) : ORA-02292 traitée, message affiché"
+plsql = "BEGIN SUP_EMP(1); END;"
+ora = 0
+sortie = ['^Suppression impossible : employe 1 reference\s*$']
+msg = "L'employé 1 gère des commandes : ORA-02292 doit être interceptée dans la procédure et le message affiché."
+
+[[cas.verifs]]
+type = "output"
+titre = "SUP_EMP(99) : employé inexistant"
+plsql = "BEGIN SUP_EMP(99); END;"
+nb_lignes = 1
+attendu = ['^Employe 99 inexistant\s*$']
+msg = "Un DELETE qui ne trouve rien ne lève pas d'erreur : testez SQL%ROWCOUNT."
+
+[[cas.verifs]]
+type = "dml"
+titre = "pas de COMMIT dans la procédure"
+dml = ["BEGIN SUP_EMP(9); ROLLBACK; END;"]
+sql = "SELECT COUNT(*) FROM E_EMPLOYE WHERE NO = 9"
+attendu = [[1]]
+msg = "Après SUP_EMP(9) puis ROLLBACK, l'employé 9 doit être revenu : la procédure ne doit pas faire de COMMIT."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE E_COMMANDE SET EMPLOYE_NO = 6 WHERE NO = 9;
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "l'employé 5 n'a plus de commande : supprimé"
+plsql = "BEGIN SUP_EMP(5); END;"
+attendu = ['^Employe 5 supprime\s*$']
+msg = "Le comportement doit dépendre des commandes présentes dans la base, pas du numéro."
+
+[[cas.verifs]]
+type = "raises"
+titre = "l'employé 6 a maintenant une commande : suppression impossible"
+plsql = "BEGIN SUP_EMP(6); END;"
+ora = 0
+sortie = ['^Suppression impossible : employe 6 reference\s*$']

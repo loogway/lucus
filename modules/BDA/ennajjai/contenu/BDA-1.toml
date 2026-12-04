@@ -1,0 +1,57 @@
+a_retenir = "Une BD est un ensemble structuré de données ; le SGBD est le logiciel qui la gère (cohérence, sécurité, partage, sauvegarde)."
+memo = [
+  "BD = données structurées et liées ; SGBD = logiciel qui crée, interroge, protège la BD (Oracle, MySQL...).",
+  "Donnée (brute : 4500) -> information (donnée + sens : salaire de Alaoui = 4500) -> connaissance (information exploitée pour décider).",
+  "Architecture : utilisateur / application -> SGBD -> base physique (fichiers). L'utilisateur ne touche jamais les fichiers.",
+  "SGBD contre fichiers plats : moins de redondance, droits d'accès, contraintes d'intégrité, requêtes optimisées, multi-utilisateurs, sauvegarde.",
+  "Rôles : DBA (utilisateurs, droits, sauvegardes, performance), concepteur (modèle), développeur (PL/SQL, triggers), utilisateur final.",
+  "4 familles SQL : DDL (CREATE, ALTER, DROP), DML (SELECT, INSERT, UPDATE, DELETE), TCL (COMMIT, ROLLBACK, SAVEPOINT), DCL (GRANT, REVOKE).",
+]
+fiche = '''
+THÉORIE NON TESTABLE EN LAB : cette étape se valide par le quiz seulement. Elle revient dans les examens blancs.
+
+Base de données (BD)   : ensemble structuré de données liées entre elles, stockées de façon durable.
+SGBD                   : le LOGICIEL qui gère la BD (définition, manipulation, sécurité, concurrence, sauvegarde).
+                         Oracle Database est un SGBD relationnel ; votre base XEPDB1 est une BD.
+Donnée / information / connaissance :
+   donnée        valeur brute, sans contexte                       ->  6000,34
+   information   donnée interprétée                               ->  le salaire de Bahja est 6000,34
+   connaissance  information utilisée pour comprendre ou décider   ->  Bahja est l'employé le mieux payé
+Architecture d'un SGBD (p. 4) : UTILISATEUR (ou application)  <->  SGBD  <->  BASE PHYSIQUE (fichiers sur disque).
+Avantages sur les fichiers plats (p. 5) : redondance réduite, sécurité (droits), cohérence (contraintes),
+   accès rapide (index, SQL), partage multi-utilisateurs, maintenance et sauvegarde gérées par le SGBD.
+Rôles (p. 6) : administrateur (DBA), concepteur, développeur, utilisateur final.
+Langage SQL (p. 8) : DDL, DML, TCL, DCL.
+
+Piège classique : confondre BD et SGBD. « Oracle » est un SGBD, pas une base de données.
+'''
+
+[[quiz]]
+q = "Laquelle de ces propositions décrit un SGBD ?"
+choix = ["Un ensemble structuré de données stockées de façon durable", "Un logiciel qui permet de définir, manipuler et protéger des bases de données", "Un fichier texte contenant des lignes séparées par des virgules", "Le langage utilisé pour interroger une base"]
+bonne = 2
+expl = "Le SGBD est le logiciel ; la base de données est l'ensemble des données qu'il gère (p. 4)."
+
+[[quiz]]
+q = "« Le client 6 a commandé pour 465000 au total. » C'est :"
+choix = ["une donnée", "une information", "une connaissance", "une contrainte d'intégrité"]
+bonne = 2
+expl = "465000 seul est une donnée ; reliée à un sens (total des commandes du client 6), elle devient une information."
+
+[[quiz]]
+q = "Qui crée les utilisateurs, attribue les droits et planifie les sauvegardes ?"
+choix = ["Le concepteur", "Le développeur", "L'administrateur (DBA)", "L'utilisateur final"]
+bonne = 3
+expl = "Tableau des rôles p. 6 : le DBA est responsable de la gestion, de la sécurité et des performances du SGBD."
+
+[[quiz]]
+q = "Quel avantage d'un SGBD sur des fichiers plats correspond aux contraintes d'intégrité ?"
+choix = ["Le partage multi-utilisateurs", "La cohérence des données", "La sauvegarde", "La lecture séquentielle"]
+bonne = 2
+expl = "Tableau p. 5, ligne « Cohérence » : les contraintes d'intégrité évitent les incohérences."
+
+[[quiz]]
+q = "GRANT et REVOKE appartiennent à quelle famille d'ordres SQL ?"
+choix = ["DDL", "DML", "TCL", "DCL"]
+bonne = 4
+expl = "DCL = Data Control Language (p. 8). COMMIT / ROLLBACK / SAVEPOINT sont du TCL."

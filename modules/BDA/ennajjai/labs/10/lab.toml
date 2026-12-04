@@ -1,0 +1,108 @@
+id = 10
+titre = "Enregistrements : %ROWTYPE et TYPE ... IS RECORD (TP séance 1, question 5)"
+chapitre = "4 - Les enregistrements"
+pages = "22-24, 36-38, 62"
+difficulte = 2
+duree_min = 25
+notions = ["%ROWTYPE", "TYPE ... IS RECORD", "accès enregistrement.champ", "SELECT * INTO enregistrement"]
+style = "script"
+base = "exemples"
+relire = "p. 24 (TYPE ... IS RECORD), p. 36-37 (SELECT INTO un record), p. 38 (%ROWTYPE)"
+
+enonce = '''
+TP séance 1, question 5 : récupérer le numéro d'un client au clavier (&NUMERO) et afficher ses informations.
+
+Partie 1 - avec %ROWTYPE : déclarez UNE variable de type E_CLIENT%ROWTYPE, remplissez-la par
+SELECT * INTO, puis affichez :
+   NOM : <nom>
+   PRENOM : <prénom>
+   VILLE : <ville>
+   TELEPHONE : <téléphone>
+
+Partie 2 - avec un type RECORD à vous : déclarez un type t_resume IS RECORD avec trois champs
+(nom_client, nb_commandes, total_commandes), une variable de ce type, remplissez ses champs,
+puis affichez :
+   RESUME : <nom> - <nombre> commande(s) - <total>
+
+Exemple avec NUMERO = 1, dernière ligne :  RESUME : Idrissi - 3 commande(s) - 181000
+(un client sans commande donne « 0 commande(s) - 0 »).
+'''
+
+indices = [
+  "v_client E_CLIENT%ROWTYPE;  puis  SELECT * INTO v_client FROM E_CLIENT WHERE NO = ...;  et on lit v_client.NOM, v_client.VILLE ...",
+  "TYPE t_resume IS RECORD (nom_client E_CLIENT.NOM%TYPE, nb_commandes NUMBER, total_commandes NUMBER);  puis  v_resume t_resume;",
+  "On peut remplir les champs un par un : v_resume.nom_client := v_client.NOM;  et  SELECT COUNT(*), NVL(SUM(TOTAL),0) INTO v_resume.nb_commandes, v_resume.total_commandes FROM ...",
+]
+
+solution = '''
+DECLARE
+  v_numero E_CLIENT.NO%TYPE := &NUMERO;
+  v_client E_CLIENT%ROWTYPE;                       -- un champ par colonne de E_CLIENT, mêmes noms, mêmes types
+  TYPE t_resume IS RECORD (                        -- type enregistrement défini par le programmeur
+    nom_client      E_CLIENT.NOM%TYPE,
+    nb_commandes    NUMBER,
+    total_commandes NUMBER
+  );
+  v_resume t_resume;                               -- variable de ce type
+BEGIN
+  SELECT * INTO v_client                           -- toute la ligne dans l'enregistrement
+  FROM   E_CLIENT
+  WHERE  NO = v_numero;
+
+  DBMS_OUTPUT.PUT_LINE('NOM : ' || v_client.NOM);  -- accès : enregistrement.champ
+  DBMS_OUTPUT.PUT_LINE('PRENOM : ' || v_client.PRENOM);
+  DBMS_OUTPUT.PUT_LINE('VILLE : ' || v_client.VILLE);
+  DBMS_OUTPUT.PUT_LINE('TELEPHONE : ' || v_client.TELEPHONE);
+
+  v_resume.nom_client := v_client.NOM;             -- affectation champ par champ
+  SELECT COUNT(*), NVL(SUM(TOTAL), 0)
+  INTO   v_resume.nb_commandes, v_resume.total_commandes   -- INTO accepte des champs d'enregistrement
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = v_numero;
+
+  DBMS_OUTPUT.PUT_LINE('RESUME : ' || v_resume.nom_client || ' - ' || v_resume.nb_commandes
+                       || ' commande(s) - ' || v_resume.total_commandes);
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 1"
+entrees = { NUMERO = "1" }
+
+[[cas.verifs]]
+type = "output"
+titre = "fiche et résumé du client 1"
+ordre = true
+nb_lignes = 5
+attendu = ['^NOM : Idrissi\s*$', '^PRENOM : Mohammed\s*$', '^VILLE : Rabat\s*$', '^TELEPHONE : O60000000\s*$', '^RESUME : Idrissi - 3 commande\(s\) - 181000\s*$']
+msg = "Cinq lignes attendues : NOM, PRENOM, VILLE, TELEPHONE puis RESUME : Idrissi - 3 commande(s) - 181000."
+
+[[cas.verifs]]
+type = "source"
+titre = "%ROWTYPE et IS RECORD utilisés"
+exige = ['E_CLIENT\s*%ROWTYPE', 'TYPE\s+t_resume\s+IS\s+RECORD', 'SELECT\s+\*\s+INTO']
+msg = "L'énoncé demande une variable E_CLIENT%ROWTYPE remplie par SELECT * INTO, et un TYPE t_resume IS RECORD."
+
+[[cas]]
+nom = "autre client"
+cache = true
+entrees = { NUMERO = "6" }
+
+[[cas.verifs]]
+type = "output"
+titre = "fiche et résumé du client 6"
+ordre = true
+attendu = ['^NOM : Doukkali\s*$', '^PRENOM : Omar\s*$', '^VILLE : Rabat\s*$', '^TELEPHONE : 0655555555\s*$', '^RESUME : Doukkali - 2 commande\(s\) - 465000\s*$']
+msg = "Les informations doivent correspondre au numéro saisi."
+
+[[cas]]
+nom = "client sans commande"
+cache = true
+entrees = { NUMERO = "9" }
+
+[[cas.verifs]]
+type = "output"
+titre = "résumé d'un client sans commande"
+attendu = ['^NOM : Berrada\s*$', '^RESUME : Berrada - 0 commande\(s\) - 0\s*$']
+msg = "Sans commande, le résumé doit afficher 0 commande(s) - 0 (SUM rend NULL : NVL)."

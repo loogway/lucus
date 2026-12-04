@@ -1,0 +1,102 @@
+id = 15
+titre = "Collections : tableau PL/SQL, COUNT, FIRST..LAST, BULK COLLECT"
+chapitre = "7 - Les collections (au sommaire, mais sans page dans le support)"
+pages = "2 (sommaire seulement)"
+difficulte = 2
+duree_min = 25
+optionnel = true
+notions = ["TYPE ... IS TABLE OF ... INDEX BY PLS_INTEGER", "collection(i)", "COUNT", "FIRST / LAST", "BULK COLLECT INTO"]
+style = "script"
+base = "exemples"
+relire = "la fiche BDA-12 (le support ne contient aucune page sur les collections)"
+
+enonce = '''
+HORS SUPPORT : le chapitre « Les collections » est au sommaire (p. 2) mais n'a aucune page. Ce lab couvre
+le minimum utile si une question tombe à l'examen.
+
+Écrivez un bloc anonyme qui lit une ville ('&VILLE') et :
+  1. déclare un type tableau   t_noms IS TABLE OF E_CLIENT.NOM%TYPE INDEX BY PLS_INTEGER   et une variable de ce type ;
+  2. la remplit en UNE requête avec les noms des clients de cette ville, triés par ordre alphabétique
+     (SELECT ... BULK COLLECT INTO) ;
+  3. affiche   Nombre : <nombre d'éléments>   (méthode COUNT) ;
+  4. si la collection est vide, affiche   Aucun client   et rien d'autre ;
+  5. sinon affiche chaque élément   <indice> : <nom>   avec une boucle de FIRST à LAST,
+     puis   Dernier : <dernier élément>.
+
+Exemple avec VILLE = Fes :
+   Nombre : 2
+   1 : Alami
+   2 : Tazi
+   Dernier : Tazi
+'''
+
+indices = [
+  "TYPE t_noms IS TABLE OF E_CLIENT.NOM%TYPE INDEX BY PLS_INTEGER;  v_noms t_noms;",
+  "SELECT NOM BULK COLLECT INTO v_noms FROM E_CLIENT WHERE VILLE = ... ORDER BY NOM;  Avec BULK COLLECT, aucune ligne ne lève PAS NO_DATA_FOUND : la collection est simplement vide.",
+  "v_noms.COUNT donne le nombre d'éléments ; FOR i IN v_noms.FIRST..v_noms.LAST LOOP ... v_noms(i) ... ; sur une collection vide, FIRST et LAST valent NULL (d'où le test COUNT = 0 avant la boucle).",
+]
+
+solution = '''
+DECLARE
+  TYPE t_noms IS TABLE OF E_CLIENT.NOM%TYPE INDEX BY PLS_INTEGER;   -- tableau associatif indexé par entier
+  v_noms  t_noms;                                                   -- la collection (vide au départ)
+  v_ville E_CLIENT.VILLE%TYPE := '&VILLE';
+BEGIN
+  SELECT NOM BULK COLLECT INTO v_noms          -- toutes les lignes d'un coup dans la collection (indices 1, 2, 3...)
+  FROM   E_CLIENT
+  WHERE  VILLE = v_ville
+  ORDER  BY NOM;
+
+  DBMS_OUTPUT.PUT_LINE('Nombre : ' || v_noms.COUNT);     -- COUNT : nombre d'éléments
+  IF v_noms.COUNT = 0 THEN                               -- collection vide : FIRST et LAST sont NULL
+    DBMS_OUTPUT.PUT_LINE('Aucun client');
+  ELSE
+    FOR i IN v_noms.FIRST..v_noms.LAST LOOP              -- du premier au dernier indice
+      DBMS_OUTPUT.PUT_LINE(i || ' : ' || v_noms(i));     -- accès à un élément : collection(indice)
+    END LOOP;
+    DBMS_OUTPUT.PUT_LINE('Dernier : ' || v_noms(v_noms.LAST));
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "VILLE = Fes"
+entrees = { VILLE = "Fes" }
+
+[[cas.verifs]]
+type = "output"
+titre = "deux clients à Fes"
+ordre = true
+nb_lignes = 4
+attendu = ['^Nombre : 2\s*$', '^1 : Alami\s*$', '^2 : Tazi\s*$', '^Dernier : Tazi\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "collection, BULK COLLECT et COUNT utilisés"
+exige = ['TYPE\s+t_noms\s+IS\s+TABLE\s+OF', 'BULK\s+COLLECT\s+INTO', '\.\s*COUNT']
+msg = "L'énoncé demande un type t_noms IS TABLE OF ..., un remplissage par BULK COLLECT INTO et la méthode COUNT."
+
+[[cas]]
+nom = "VILLE = Rabat"
+cache = true
+entrees = { VILLE = "Rabat" }
+
+[[cas.verifs]]
+type = "output"
+titre = "cinq clients à Rabat"
+ordre = true
+nb_lignes = 7
+attendu = ['^Nombre : 5\s*$', '^1 : Doukkali\s*$', '^2 : Idrissi\s*$', '^5 : Zahraoui\s*$', '^Dernier : Zahraoui\s*$']
+
+[[cas]]
+nom = "ville sans client"
+cache = true
+entrees = { VILLE = "Oujda" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "collection vide gérée sans erreur"
+ora = 0
+sortie = ['^Nombre : 0\s*$', '^Aucun client\s*$']
+msg = "Pour une ville sans client : « Nombre : 0 » puis « Aucun client », sans erreur (FIRST..LAST sur une collection vide lève ORA-06502)."

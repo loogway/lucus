@@ -1,0 +1,58 @@
+a_retenir = "Approche systémique (Merise) : d'abord les DONNÉES stables, puis les traitements, sur 3 niveaux (conceptuel, logique, physique). Cardinalité Merise notée du côté de l'entité décrite ; multiplicité UML notée à l'autre bout."
+fiche = '''
+APPROCHE SYSTÉMIQUE (p. 49) : l'entreprise = 3 sous-systèmes (DÉCISION, INFORMATION, OPÉRANT).
+   On modélise le système d'information en SÉPARANT données et traitements. Idée : d'abord les données stables, puis les traitements.
+   Méthode phare : MERISE (française, bases de données de gestion, années 1980-90).
+
+MERISE - 3 niveaux (p. 51)          DONNÉES     TRAITEMENTS
+   Conceptuel                        MCD         MCT
+   Logique / organisationnel         MLD         MOT
+   Physique                          MPD         programmes
+   (du plus abstrait au plus concret)
+
+MCD (p. 55) : ENTITÉS (ADHÉRENT : numAdh, nom, email), ASSOCIATIONS (EMPRUNTER : dateEmprunt), CARDINALITÉS (min, max).
+   ADHÉRENT (0,3) -- EMPRUNTER -- (0,1) LIVRE : un adhérent emprunte de 0 à 3 livres ; un livre est emprunté par 0 ou 1 adhérent.
+   Cardinalité = nombre de fois qu'une occurrence de l'entité participe à l'association.
+
+MERISE -> UML (exercice 2.4) : Merise écrit la cardinalité côté entité DÉCRITE ; UML écrit la multiplicité à l'AUTRE extrémité.
+   ADHÉRENT (0,3) -- (0,1) LIVRE      devient   Adherent 0..1 ----- 0..3 Livre
+   CLIENT (0,n) -- PASSER -- (1,1) COMMANDE  devient   Client 1 ----- 0..* Commande
+
+FORCES (p. 63) : très bonne structuration des données ; passage direct vers une base relationnelle ; démarche rigoureuse, documentée.
+LIMITES : séparation données / traitements maintenue ; peu adaptée aux interfaces graphiques et systèmes interactifs ;
+   démarche lourde, plutôt en cascade ; pas d'héritage ni de polymorphisme.
+
+Piège classique : recopier les cardinalités Merise du même côté en UML. Il faut les CROISER.
+'''
+memo = [
+  "Systémique = données d'abord ; Merise : MCD/MCT, MLD/MOT, MPD.",
+  "3 sous-systèmes : décision, information, opérant.",
+  "Cardinalité Merise (min,max) côté entité décrite ; multiplicité UML de l'autre côté : il faut croiser.",
+  "CLIENT (0,n) PASSER (1,1) COMMANDE -> Client 1 --- 0..* Commande.",
+  "Limite : pas d'héritage, peu adaptée aux interfaces graphiques.",
+]
+pieges = ["Ne pas croiser les cardinalités en passant de Merise à UML."]
+
+[[quiz]]
+q = "Dans Merise, le modèle conceptuel des DONNÉES s'appelle :"
+choix = ["MCT", "MCD", "MOT", "MPD"]
+bonne = 2
+expl = "MCD = modèle conceptuel de données ; MCT = traitements ; MLD/MOT logique ; MPD physique (p. 51)."
+
+[[quiz]]
+q = "Traduire en UML : CLIENT (0,n) — PASSER — (1,1) COMMANDE."
+choix = ["Client 0..* --- 1 Commande", "Client 1 --- 0..* Commande", "Client 0..1 --- 1..* Commande", "Client 1 --- 1 Commande"]
+bonne = 2
+expl = "On croise : la cardinalité (1,1) de COMMANDE devient la multiplicité 1 du côté Client ; (0,n) de CLIENT devient 0..* du côté Commande (exercice 2.4)."
+
+[[quiz]]
+q = "Que lit-on dans ADHÉRENT (0,3) — EMPRUNTER — (0,1) LIVRE ?"
+choix = ["Un livre est emprunté par 0 à 3 adhérents", "Un adhérent emprunte de 0 à 3 livres ; un livre est emprunté par au plus 1 adhérent", "Un adhérent emprunte exactement 3 livres", "Un livre est toujours emprunté"]
+bonne = 2
+expl = "Lecture p. 55."
+
+[[quiz]]
+q = "Quelle est une limite de l'approche systémique ?"
+choix = ["Mauvaise structuration des données", "Pas d'héritage ni de polymorphisme, peu adaptée aux interfaces graphiques", "Impossible de passer à une base de données", "Elle n'a pas de documentation"]
+bonne = 2
+expl = "Forces : données et passage vers le relationnel. Limites : séparation données/traitements, lourdeur, pas d'héritage (p. 63)."

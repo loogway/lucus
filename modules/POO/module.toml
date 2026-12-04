@@ -1,0 +1,3 @@
+nom = "Conception + Programmation orientée objet"
+semestre = "S5"
+langage = "java"          # coloration du code : "sql", "java" ou rien

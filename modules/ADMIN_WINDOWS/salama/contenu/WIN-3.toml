@@ -1,0 +1,88 @@
+a_retenir = "L'adresse IP situe la machine dans le réseau, le masque dit quelle partie est le réseau, la passerelle permet d'en sortir. L'adresse MAC identifie la carte (48 bits). ARP trouve la MAC à partir de l'IP. 169.254.x.x = aucun DHCP n'a répondu."
+fiche = '''
+L'IMAGE : l'IP est ton ADRESSE POSTALE (elle change si tu déménages), la MAC est ton NUMÉRO DE CARTE D'IDENTITÉ (fixé par le fabricant).
+
+IPv4 ET IPv6 (p. 21)      IPv4 : 32 bits, 4 nombres, 192.168.10.5         IPv6 : 128 bits, 8 groupes hexadécimaux
+
+LES 4 RÉGLAGES D'UNE CARTE (p. 22)
+   IP           qui je suis                      192.168.10.5
+   Masque       taille du réseau                 255.255.255.0  =  /24
+   Passerelle   le routeur, pour SORTIR          192.168.10.1
+   DNS          qui traduit les noms             192.168.10.10
+
+LIRE /24 : les 24 premiers bits (3 nombres) sont le RÉSEAU, le reste est la MACHINE.
+   192.168.10.5/24  -> réseau 192.168.10.0, machines .1 à .254 (254 adresses), .255 = diffusion.
+   192.168.10.5 et 192.168.10.80 : même réseau, dialogue direct.      192.168.20.5 : autre réseau, passage par la passerelle.
+
+LES SORTES D'ADRESSES (p. 22)
+   Publique   8.8.8.8                             visible sur Internet
+   Privée     192.168.x.x   10.x.x.x   172.16.x.x réseaux internes      (complément : la plage va de 172.16 à 172.31)
+   Loopback   127.0.0.1                           moi-même, test local
+   APIPA      169.254.x.x                         AUCUN DHCP n'a répondu  -> le premier indice d'une panne DHCP
+
+ADRESSE MAC (p. 23-24)     48 bits = 6 octets : 00-1A-92-4F-2C-01. Couche 2 du modèle OSI (liaison de données).
+   3 premiers octets = constructeur ; 3 derniers = la carte.      Elle sert seulement À L'INTÉRIEUR du réseau local.
+
+ARP : DE L'IP VERS LA MAC (p. 24-25)
+   1. A veut parler à 192.168.10.5 ; il regarde sa table ARP.
+   2. Absent : il crie à TOUT LE MONDE (broadcast) « Qui a 192.168.10.5 ? »
+   3. B répond à A : « C'est moi, ma MAC est 00-0C-29-1A-4F-2C. »
+   4. A note l'association dans sa table (entrée DYNAMIQUE ; une entrée ajoutée à la main est STATIQUE).
+
+LES COMMANDES (p. 23, 25)
+   ipconfig /all       toute la configuration          ping IP        la machine répond-elle ?
+   tracert 8.8.8.8     les routeurs traversés          arp -a         voir la table ARP
+   arp -d *            la vider                        arp -s IP MAC  ajouter une entrée statique
+   PowerShell :  Get-NetAdapter   Get-NetIPConfiguration
+      New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.10.10 -PrefixLength 24 -DefaultGateway 192.168.10.1
+      Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.10.10
+
+DÉPANNAGE, TOUJOURS DU PLUS PROCHE AU PLUS LOIN (complément)
+   ping 127.0.0.1  ->  ma propre IP  ->  la passerelle  ->  8.8.8.8  ->  un nom (www...)
+   L'étape qui échoue montre la panne. 8.8.8.8 répond mais pas le nom = problème DNS.
+'''
+memo = [
+  "IPv4 32 bits ; IPv6 128 bits ; MAC 48 bits.",
+  "/24 = 255.255.255.0 = 254 machines.",
+  "Passerelle = sortir du réseau ; DNS = noms.",
+  "169.254.x.x (APIPA) = pas de DHCP.",
+  "ARP : IP -> MAC, question en broadcast.",
+  "arp -a voir ; arp -d * vider.",
+]
+pieges = ["Confondre ARP (IP -> MAC) et DNS (nom -> IP).", "Croire que 169.254.x.x est une adresse normale donnée par le serveur.", "Oublier la passerelle : le réseau local marche, Internet non."]
+
+[[quiz]]
+q = "Un poste affiche l'adresse 169.254.12.7. Que s'est-il passé ?"
+choix = ["Il a une adresse publique", "Aucun serveur DHCP ne lui a répondu", "Son DNS est en panne", "Il utilise IPv6"]
+bonne = 2
+expl = "Page 22 : APIPA, adresse automatique de secours."
+
+[[quiz]]
+q = "À quoi sert ARP ?"
+choix = ["À trouver l'adresse MAC correspondant à une IP", "À traduire un nom en IP", "À attribuer une IP", "À chiffrer les trames"]
+bonne = 1
+expl = "Page 24. Nom -> IP, c'est DNS ; attribuer une IP, c'est DHCP."
+
+[[quiz]]
+q = "Le masque /24 s'écrit aussi :"
+choix = ["255.0.0.0", "255.255.0.0", "255.255.255.255", "255.255.255.0"]
+bonne = 4
+expl = "Page 22 : 24 bits à 1 = trois fois 255."
+
+[[quiz]]
+q = "Ton PC joint les machines du bureau, mais rien à l'extérieur. Quel réglage vérifies-tu d'abord ?"
+choix = ["L'adresse MAC", "Le nom du PC", "La passerelle", "La table ARP d'un voisin"]
+bonne = 3
+expl = "Page 22 : c'est le routeur qui permet de sortir du réseau local."
+
+[[quiz]]
+q = "Comment est envoyée la question ARP « Qui a 192.168.10.5 ? »"
+choix = ["Au serveur DNS", "En broadcast, à toutes les machines du réseau local", "À la passerelle seulement", "À 127.0.0.1"]
+bonne = 2
+expl = "Page 25. La réponse, elle, revient au demandeur."
+
+[[quiz]]
+q = "« ping 8.8.8.8 » marche, « ping www.google.com » échoue avec « hôte introuvable ». Où est la panne ?"
+choix = ["La résolution DNS", "Le câble réseau", "La passerelle", "L'adresse MAC"]
+bonne = 1
+expl = "Internet est joignable par IP ; seule la traduction du nom échoue."

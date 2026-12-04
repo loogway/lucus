@@ -1,0 +1,85 @@
+a_retenir = "Windows 10 = poste de travail ; Windows Server 2019 = serveur qui rend des services (AD DS, DNS, DHCP, fichiers, IIS). Standard : 2 VM autorisées ; Datacenter : VM illimitées. Installation avec interface (Desktop Experience) ou sans (Server Core). 64 bits seulement."
+fiche = '''
+NUMÉROS DE PAGE : dans tout ce module, « p. » = page du PDF (celle du lecteur). Le numéro imprimé en bas de page = p. - 1.
+
+L'IMAGE : Windows 10 est le CLIENT du restaurant, Windows Server est la CUISINE qui sert tout le monde.
+
+LES DATES UTILES (p. 5-6)
+   1985 Windows 1.0      1993 Windows NT 3.1 (premier serveur 32 bits, noyau NT encore utilisé)      1996 NT 4.0 (IIS)
+   2000 Windows 2000 Server : arrivée d'ACTIVE DIRECTORY       2015 Windows 10       2018-2019 Server 2019       2021 Server 2022
+
+WINDOWS 10 CONTRE WINDOWS SERVER 2019 (p. 7)
+                     Windows 10                       Windows Server 2019
+   Rôle              poste de travail                 serveur réseau
+   Interface         graphique                        graphique OU Core (ligne de commande)
+   Connexions SMB    10 au maximum                    illimitées (selon licence)
+   Outils            Panneau de configuration         Server Manager, PowerShell, MMC
+   Services          basiques                         AD DS, DNS, DHCP, IIS, Hyper-V
+
+ÉDITIONS DE WINDOWS 10 (p. 8)
+   Home         particuliers ; PAS de domaine, PAS de BitLocker
+   Pro          BitLocker, Bureau à distance, Hyper-V, stratégies
+   Enterprise   AppLocker, Credential Guard, gestion centralisée (GPO / Intune)
+   Education    proche d'Enterprise, pour les écoles          LTSC   machines critiques : sécurité seulement, pas de Store
+
+ÉDITIONS DE SERVER 2019 (p. 9) : LE tableau à connaître
+   Essentials   25 utilisateurs et 50 périphériques au maximum
+   Standard     toutes les fonctions principales, 2 VM autorisées
+   Datacenter   VM ILLIMITÉES, Storage Replica, SDN, Shielded VMs
+   Server Core n'est pas une édition mais une OPTION D'INSTALLATION : sans interface, plus léger et plus sûr,
+   on l'administre par PowerShell ou Windows Admin Center.
+   Choisir (p. 10) : serveur physique -> Standard ; beaucoup de virtualisation ou haute disponibilité -> Datacenter.
+
+LES RÔLES (p. 10)
+   AD DS comptes et ordinateurs     DNS noms     DHCP adresses IP     Fichiers partages     IIS sites web     Remote Access VPN
+
+VIRTUALISATION (p. 10-11)
+   + plusieurs serveurs sur une machine, faciles à déplacer.
+   - si la machine physique tombe, TOUTES les VM tombent : on prévoit un serveur de secours.
+
+PRÉREQUIS DE SERVER 2019 (p. 11-12)
+                minimum                                 conseillé en VM
+   CPU          1,4 GHz 64 bits                         2 coeurs
+   RAM          512 Mo (Core) / 2 Go (interface)        4 Go
+   Disque       32 Go                                   40 à 60 Go
+   Installation pour un TP : Standard, Desktop Experience.
+'''
+memo = [
+  "Active Directory arrive avec Windows 2000 Server.",
+  "Standard = 2 VM ; Datacenter = VM illimitées ; Essentials = 25 utilisateurs.",
+  "Core = sans interface ; Desktop Experience = avec interface.",
+  "Server 2019 : uniquement 64 bits.",
+  "Windows 10 Home : pas de domaine, pas de BitLocker.",
+  "Minimum : 1,4 GHz, 2 Go avec interface (512 Mo Core), 32 Go.",
+]
+pieges = ["Prendre Server Core pour une édition : c'est une option d'installation.", "Vouloir joindre un Windows 10 Home à un domaine.", "Confondre AD DS (le rôle) et Windows Server (le système)."]
+
+[[quiz]]
+q = "Une entreprise veut faire tourner 20 VM Windows sur un même serveur physique. Quelle édition le cours conseille-t-il ?"
+choix = ["Essentials", "Standard", "Datacenter", "Windows 10 Enterprise"]
+bonne = 3
+expl = "Pages 9-10 : virtualisation illimitée. Standard en autorise 2."
+
+[[quiz]]
+q = "Avec quelle version Active Directory est-il apparu ?"
+choix = ["Windows 2000 Server", "Windows NT 3.1", "Windows Server 2012", "Windows 95"]
+bonne = 1
+expl = "Page 6."
+
+[[quiz]]
+q = "Qu'est-ce que Server Core ?"
+choix = ["L'édition la plus chère", "Le processeur du serveur", "Une version 32 bits", "Une installation sans interface graphique"]
+bonne = 4
+expl = "Pages 9-10 : administration par PowerShell ou Windows Admin Center."
+
+[[quiz]]
+q = "Quel Windows 10 ne peut PAS être géré dans un domaine ?"
+choix = ["Pro", "Home", "Enterprise", "Education"]
+bonne = 2
+expl = "Page 8."
+
+[[quiz]]
+q = "Quel est le principal inconvénient de la virtualisation cité par le cours ?"
+choix = ["Les VM ne vont pas sur Internet", "Les VM ne se déplacent pas", "Si le serveur physique s'arrête, toutes ses VM s'arrêtent", "Il faut un serveur 32 bits"]
+bonne = 3
+expl = "Page 11 : d'où le serveur physique de secours."

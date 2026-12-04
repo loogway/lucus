@@ -1,0 +1,109 @@
+a_retenir = "SGA_TARGET différent de 0 = Oracle répartit lui-même la mémoire entre 4 zones (buffer cache par défaut, shared pool, large pool, java pool), grâce au processus MMAN. Le reste (redo log buffer, KEEP, RECYCLE, nK, Streams) se règle à la main. Pour la PGA : PGA_AGGREGATE_TARGET."
+fiche = '''
+LE PROBLÈME (p. 125-127) : le jour, beaucoup de transactions -> il faut un gros buffer cache. La nuit, des traitements batch
+   en parallèle -> il faut un gros large pool. Réglage manuel : trop petit -> lenteur et erreur ORA-4031 ; trop gros -> gaspillage.
+LA SOLUTION : la gestion automatique de la mémoire partagée (ASMM). On donne un TOTAL, Oracle répartit.
+
+ACTIVER (p. 132-133)      SGA_TARGET = 8G      +      STATISTICS_LEVEL = TYPICAL (ou ALL)
+   SGA_TARGET = 0 (valeur par défaut du cours) -> gestion automatique désactivée.
+
+QUI EST RÉGLÉ COMMENT ? (p. 133, 138-139) : LE tableau à connaître
+   AUTOMATIQUE (4)                               MANUEL
+   DB_CACHE_SIZE (cache par défaut)              LOG_BUFFER
+   SHARED_POOL_SIZE                              DB_KEEP_CACHE_SIZE, DB_RECYCLE_CACHE_SIZE
+   LARGE_POOL_SIZE                               DB_nK_CACHE_SIZE (n = 2, 4, 8, 16, 32)
+   JAVA_POOL_SIZE                                STREAMS_POOL_SIZE
+
+MMAN (Memory Manager, p. 128-129) : observe la charge, utilise les conseils mémoire, déplace la mémoire là où il en faut.
+   SPFILE recommandé : les tailles trouvées sont conservées après un arrêt.
+
+LES RÈGLES DE CALCUL
+   a) Paramètre auto défini = taille MINIMALE. SGA_TARGET=8G, SHARED_POOL_SIZE=1G -> le shared pool ne descend pas sous 1 Go (p. 137).
+   b) Paramètre manuel = SOUSTRAIT. SGA_TARGET=8G, STREAMS_POOL_SIZE=1G -> il reste 7 Go
+      (SGA fixe et tampon de journalisation compris) (p. 139).
+   c) Augmenter SGA_TARGET de 8 à 9 Go : le Go va UNIQUEMENT aux zones automatiques ; DB_KEEP_CACHE_SIZE ne bouge pas (p. 143).
+   d) SGA_TARGET est dynamique, mais ne peut pas dépasser SGA_MAX_SIZE (p. 142).
+   e) SGA_TARGET = 0 : les zones restent figées à leur taille ACTUELLE, pas à celle que tu avais mise (p. 145).
+   f) Zone auto redimensionnée à la main : valeur plus GRANDE que la taille actuelle -> effet immédiat ;
+      plus PETITE -> seul le minimum change (p. 147).
+
+VOIR LES TAILLES RÉELLES (requête testée sur Oracle 21c XE)
+   SELECT component, current_size/1024/1024||'M' FROM v$sga_dynamic_components;
+   SELECT name, value, isdefault FROM v$parameter WHERE name LIKE '%size';
+   Dans V$PARAMETER, les zones automatiques affichent 0 : c'est NORMAL, la vraie taille est dans la première vue.
+   Exemple sur un Oracle XE : SGA_TARGET = 1536 Mo, shared_pool_size affiche 0 mais le shared pool occupe en réalité 832 Mo.
+
+LES 3 POOLS DE TAMPONS (p. 110-113) : KEEP (objets souvent relus), RECYCLE (rarement relus), DEFAULT (existe toujours).
+   ALTER TABLE oe.customers STORAGE (BUFFER_POOL RECYCLE);
+ÉTATS D'UN TAMPON (p. 108) : pinned (en cours d'accès), clean (identique au disque), free (vide), dirty (modifié, à écrire).
+
+UGA (p. 114-119) = informations de session + état des curseurs.
+   Serveur dédié -> dans la PGA.   Serveur partagé -> dans le LARGE POOL, ou le shared pool si le large pool n'est pas configuré.
+
+PGA AUTOMATIQUE (p. 153-156)
+   PGA_AGGREGATE_TARGET = total visé pour l'instance. Activée par défaut : 20 % de la SGA, minimum 10 Mo.
+   Les paramètres *_AREA_SIZE (SORT_AREA_SIZE...) sont alors IGNORÉS.   Valeur 0 -> désactivée.
+   Méthode : estimer, faire tourner une charge représentative, ajuster avec v$pga_target_advice.
+
+MEMORY ADVISOR (p. 158) : conseils pour shared pool, buffer cache et PGA.
+   Selon le cours, utilisable seulement si la gestion automatique de la mémoire partagée est désactivée.
+'''
+memo = [
+  "SGA_TARGET <> 0 -> gestion automatique ; 0 -> manuelle.",
+  "4 zones auto : buffer cache par défaut, shared, large, java.",
+  "Manuels : LOG_BUFFER, KEEP, RECYCLE, nK, STREAMS.",
+  "Valeur d'une zone auto = minimum ; valeur manuelle = soustraite du total.",
+  "SGA_TARGET <= SGA_MAX_SIZE ; STATISTICS_LEVEL = TYPICAL ou ALL.",
+  "MMAN = le processus qui déplace la mémoire.",
+  "PGA_AGGREGATE_TARGET : 20 % de la SGA par défaut, *_AREA_SIZE ignorés.",
+]
+pieges = ["Croire que LOG_BUFFER est réglé automatiquement par SGA_TARGET.", "Croire que shared_pool_size = 0 veut dire « pas de shared pool ».", "Oublier que SGA_TARGET est plafonné par SGA_MAX_SIZE."]
+
+[[quiz]]
+q = "Quel composant n'est PAS réglé automatiquement quand SGA_TARGET = 8G ?"
+choix = ["Le shared pool", "Le large pool", "Le tampon de journalisation (LOG_BUFFER)", "Le buffer cache par défaut"]
+bonne = 3
+expl = "Pages 133 et 138 : LOG_BUFFER, KEEP, RECYCLE, nK et Streams restent manuels."
+
+[[quiz]]
+q = "SGA_TARGET = 8G et SHARED_POOL_SIZE = 1G. Que signifie ce 1G ?"
+choix = ["La taille exacte et fixe du shared pool", "La taille minimale du shared pool", "La taille maximale du shared pool", "Rien, la valeur est ignorée"]
+bonne = 2
+expl = "Page 137 : la valeur sert de limite inférieure à l'algorithme."
+
+[[quiz]]
+q = "SGA_TARGET = 8G, STREAMS_POOL_SIZE = 1G. Combien reste-t-il, SGA fixe et tampon de journalisation compris ?"
+choix = ["8 Go", "9 Go", "1 Go", "7 Go"]
+bonne = 4
+expl = "Page 139 : le paramètre manuel est soustrait du total : 8 - 1 = 7 Go."
+
+[[quiz]]
+q = "SGA_MAX_SIZE = 10G, SGA_TARGET = 8G, DB_KEEP_CACHE_SIZE = 1G. Tu passes SGA_TARGET à 9G. Où va le Go supplémentaire ?"
+choix = ["Aux composants à réglage automatique uniquement", "Au pool KEEP uniquement", "Moitié KEEP, moitié shared pool", "Nulle part avant un redémarrage"]
+bonne = 1
+expl = "Page 143. Et SGA_TARGET est dynamique : pas besoin de redémarrer, tant qu'on reste sous SGA_MAX_SIZE."
+
+[[quiz]]
+q = "Quel processus redistribue la mémoire entre les composants de la SGA ?"
+choix = ["SMON", "PMON", "CKPT", "MMAN"]
+bonne = 4
+expl = "Memory Manager (p. 128-129)."
+
+[[quiz]]
+q = "Cette requête affiche 0 alors que SGA_TARGET = 8G. Pourquoi ?"
+code = '''SELECT value FROM v$parameter WHERE name = 'shared_pool_size';'''
+choix = ["Le shared pool est vide", "Aucune valeur n'a été imposée : Oracle choisit la taille lui-même", "L'instance est arrêtée", "Il faut d'abord faire un COMMIT"]
+bonne = 2
+expl = "Page 141. La taille réelle se lit dans V$SGA_DYNAMIC_COMPONENTS."
+
+[[quiz]]
+q = "En gestion automatique de la PGA, que devient SORT_AREA_SIZE ?"
+choix = ["Il est ignoré", "Il fixe le minimum de la PGA", "Il est ajouté à PGA_AGGREGATE_TARGET", "Il provoque une erreur au démarrage"]
+bonne = 1
+expl = "Page 154 : tous les paramètres *_AREA_SIZE sont ignorés."
+
+[[quiz]]
+q = "En serveur partagé, avec un LARGE POOL configuré, où se trouve l'UGA ?"
+choix = ["Dans la PGA", "Dans le redo log buffer", "Dans le LARGE POOL", "Dans le fichier de paramètres"]
+bonne = 3
+expl = "Pages 114-119 : sans large pool, elle irait dans le shared pool ; en serveur dédié, elle n'utilise pas la SGA."

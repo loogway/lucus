@@ -1,0 +1,137 @@
+id = 6
+titre = "GROUP BY, fonctions d'agrégation et HAVING"
+chapitre = "Rappels - regroupements"
+pages = "8"
+difficulte = 2
+duree_min = 25
+notions = ["COUNT", "SUM", "GROUP BY", "HAVING", "jointure + regroupement"]
+style = "script"
+base = "exemples"
+relire = "p. 8 (GROUP BY, HAVING, fonctions d'agrégation)"
+gabarit = '''
+-- Q1
+
+
+-- Q2
+
+
+-- Q3
+
+
+-- Q4
+
+'''
+
+enonce = '''
+Quatre requêtes de regroupement, chacune sous son repère.
+
+  Q1. Pour chaque VILLE : le nombre de clients. Tri par ville.
+  Q2. Pour chaque employé ayant géré des commandes : EMPLOYE_NO, nombre de commandes, somme des TOTAL.
+      Tri par numéro d'employé.
+  Q3. Les clients dont la somme des commandes dépasse 100000 : CLIENT_NO et cette somme.
+      Tri par numéro de client.
+  Q4. Pour chaque service : NOM du service et masse salariale (somme des salaires de ses employés).
+      Tri par nom de service.
+'''
+
+indices = [
+  "Règle d'or : toute colonne du SELECT qui n'est pas dans une fonction d'agrégation doit être dans le GROUP BY.",
+  "Q3 : WHERE filtre les LIGNES avant le regroupement ; HAVING filtre les GROUPES après. Une condition sur SUM(...) va donc dans HAVING.",
+  "Q4 : joignez E_EMPLOYE et E_SERVICE (SERVICE_NO = NO), puis GROUP BY sur le nom du service.",
+]
+
+solution = '''
+-- Q1
+SELECT VILLE, COUNT(*)            -- COUNT(*) : nombre de lignes du groupe
+FROM   E_CLIENT
+GROUP  BY VILLE                   -- un groupe par ville
+ORDER  BY VILLE;
+
+-- Q2
+SELECT EMPLOYE_NO, COUNT(*), SUM(TOTAL)
+FROM   E_COMMANDE
+GROUP  BY EMPLOYE_NO              -- un groupe par employé
+ORDER  BY EMPLOYE_NO;
+
+-- Q3
+SELECT CLIENT_NO, SUM(TOTAL)
+FROM   E_COMMANDE
+GROUP  BY CLIENT_NO
+HAVING SUM(TOTAL) > 100000        -- condition sur le groupe : HAVING, pas WHERE
+ORDER  BY CLIENT_NO;
+
+-- Q4
+SELECT s.NOM, SUM(e.SALAIRE)
+FROM   E_EMPLOYE e
+JOIN   E_SERVICE s ON s.NO = e.SERVICE_NO   -- jointure d'abord
+GROUP  BY s.NOM                             -- regroupement ensuite
+ORDER  BY s.NOM;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 clients par ville"
+q = 1
+ordonne = true
+attendu = [["Casa", 3], ["Fes", 2], ["Marrakech", 1], ["Rabat", 5], ["Tanger", 2]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 commandes par employé"
+q = 2
+ordonne = true
+attendu = [[1, 5, 346330], [2, 2, 131000], [3, 1, 80100], [4, 1, 410000], [5, 1, 69000]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 clients au-delà de 100000"
+q = 3
+ordonne = true
+attendu = [[1, 181000], [6, 465000], [13, 150800]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 masse salariale par service"
+q = 4
+ordonne = true
+attendu = [["Comptabilite", 9794.56], ["Direction", 4500.5], ["Logistique", 11566.74], ["Marketing", 4126.17], ["Ventes", 12373.92]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (14, 'Lahlou', 'Agadir');
+INSERT INTO E_COMMANDE VALUES (11, 2, DATE '2004-02-01', DATE '2004-02-05', 3, 70000);
+UPDATE E_EMPLOYE SET SALAIRE = 5000 WHERE NO = 1;
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 avec une ville de plus"
+q = 1
+ordonne = true
+attendu = [["Agadir", 1], ["Casa", 3], ["Fes", 2], ["Marrakech", 1], ["Rabat", 5], ["Tanger", 2]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 avec une commande de plus"
+q = 2
+ordonne = true
+attendu = [[1, 5, 346330], [2, 2, 131000], [3, 2, 150100], [4, 1, 410000], [5, 1, 69000]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 avec un client qui franchit le seuil"
+q = 3
+ordonne = true
+attendu = [[1, 181000], [2, 110500], [6, 465000], [13, 150800]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 avec un salaire modifié"
+q = 4
+ordonne = true
+attendu = [["Comptabilite", 9794.56], ["Direction", 5000], ["Logistique", 11566.74], ["Marketing", 4126.17], ["Ventes", 12373.92]]

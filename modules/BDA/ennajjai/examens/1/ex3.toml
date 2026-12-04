@@ -1,0 +1,72 @@
+id = 3
+titre = "Trigger de ligne : donnée dérivée"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_3.sql"
+
+enonce = '''
+    Créez le trigger TRG_TOTAL_COMMANDE sur la table E_LIGNE qui tient à jour la colonne TOTAL de E_COMMANDE :
+      - après l'INSERTION d'une ligne, le TOTAL de la commande concernée AUGMENTE de PRIX x QUANTITE ;
+      - après la SUPPRESSION d'une ligne, il DIMINUE de PRIX x QUANTITE.
+    Exemple : INSERT INTO E_LIGNE VALUES (3, 1, 2, 120, 10); fait passer le total de la commande 1
+    de 50000 à 51200.
+    Mettez l'ordre CREATE OR REPLACE TRIGGER complet (terminé par /) dans le fichier réponse.
+'''
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_TOTAL_COMMANDE
+  AFTER INSERT OR DELETE ON E_LIGNE              -- deux événements
+  FOR EACH ROW                                   -- trigger de ligne : accès à :NEW et :OLD
+BEGIN
+  IF INSERTING THEN                              -- seules les valeurs :NEW existent
+    UPDATE E_COMMANDE
+    SET    TOTAL = TOTAL + :NEW.PRIX * :NEW.QUANTITE
+    WHERE  NO = :NEW.COMMANDE_NO;
+  ELSE                                           -- DELETING : seules les valeurs :OLD existent
+    UPDATE E_COMMANDE
+    SET    TOTAL = TOTAL - :OLD.PRIX * :OLD.QUANTITE
+    WHERE  NO = :OLD.COMMANDE_NO;
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_TOTAL_COMMANDE
+  AFTER INSERT ON E_LIGNE
+  FOR EACH ROW
+BEGIN
+  UPDATE E_COMMANDE SET TOTAL = TOTAL + :NEW.PRIX * :NEW.QUANTITE WHERE NO = :NEW.COMMANDE_NO;
+END;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "object"
+titre = "le trigger existe et compile"
+nom = "TRG_TOTAL_COMMANDE"
+objtype = "TRIGGER"
+
+[[cas.verifs]]
+type = "dml"
+titre = "insertion d'une ligne : total augmenté"
+dml = ["INSERT INTO E_LIGNE VALUES (3, 1, 2, 120, 10)"]
+sql = "SELECT NO, TOTAL FROM E_COMMANDE WHERE NO IN (1, 2) ORDER BY NO"
+attendu = [[1, 51200], [2, 60000]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "suppression d'une ligne : total diminué"
+dml = ["DELETE FROM E_LIGNE WHERE COMMANDE_NO = 1 AND NO = 1"]
+sql = "SELECT TOTAL FROM E_COMMANDE WHERE NO = 1"
+attendu = [[47500]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "suppression de plusieurs lignes en un ordre"
+dml = ["DELETE FROM E_LIGNE WHERE COMMANDE_NO = 7"]
+sql = "SELECT TOTAL FROM E_COMMANDE WHERE NO = 7"
+attendu = [[389000]]

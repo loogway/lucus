@@ -1,0 +1,52 @@
+{
+ "ressources/Atelier Gérer l'instance (3).doc": {
+  "source": "ressources/Atelier Gérer l'instance (3).doc",
+  "membre": null,
+  "md5": "c34b7e0a0f5d55c741b35f67632cefb5",
+  "taille": 41472,
+  "genre": "texte",
+  "fichier": "ressources_Atelier_Gérer_l_instance_3_.doc.txt",
+  "pages": null,
+  "caracteres": 1544
+ },
+ "ressources/atelier journalisation (1).docx": {
+  "source": "ressources/atelier journalisation (1).docx",
+  "membre": null,
+  "md5": "c947250320cb6938cc826618734cc35c",
+  "taille": 23360,
+  "genre": "texte",
+  "fichier": "ressources_atelier_journalisation_1_.docx.txt",
+  "pages": null,
+  "caracteres": 2693
+ },
+ "ressources/Partie_1.pdf": {
+  "source": "ressources/Partie_1.pdf",
+  "membre": null,
+  "md5": "83064ff385690cc0ab0f5b9137a9e0c6",
+  "taille": 2183616,
+  "genre": "texte",
+  "fichier": "ressources_Partie_1.pdf.txt",
+  "pages": 159,
+  "caracteres": 109215
+ },
+ "ressources/Partie_2.pdf": {
+  "source": "ressources/Partie_2.pdf",
+  "membre": null,
+  "md5": "7d066a6b57a2d440096f9d621aeb7006",
+  "taille": 110447,
+  "genre": "texte",
+  "fichier": "ressources_Partie_2.pdf.txt",
+  "pages": 31,
+  "caracteres": 15399
+ },
+ "ressources/Partie_3.pdf": {
+  "source": "ressources/Partie_3.pdf",
+  "membre": null,
+  "md5": "f66ae9d806e6218f9d1ddbe161589369",
+  "taille": 916686,
+  "genre": "texte",
+  "fichier": "ressources_Partie_3.pdf.txt",
+  "pages": 54,
+  "caracteres": 27312
+ }
+}

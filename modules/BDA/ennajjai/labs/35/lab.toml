@@ -1,0 +1,101 @@
+id = 35
+titre = "Trigger de ligne BEFORE UPDATE : :OLD, :NEW et règle de gestion"
+chapitre = "14 - Les triggers"
+pages = "183-193"
+difficulte = 2
+duree_min = 25
+notions = ["CREATE OR REPLACE TRIGGER", "BEFORE UPDATE", "FOR EACH ROW", ":OLD et :NEW", "RAISE_APPLICATION_ERROR annule l'ordre"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:CHECK_SAL"]
+relire = "p. 187 (syntaxe), p. 190-191 (FOR EACH ROW, :OLD, :NEW), p. 192-193 (exemple 1 : CHECK_SAL)"
+
+enonce = '''
+Règle de gestion du support (p. 192) : UN SALAIRE NE DOIT JAMAIS BAISSER.
+
+Créez le trigger CHECK_SAL sur la table E_EMPLOYE : avant la mise à jour de chaque ligne, si le nouveau
+salaire est strictement inférieur à l'ancien, l'ordre est refusé avec l'erreur
+      ORA-20200   et un message de votre choix (par exemple : Le salaire ne peut pas baisser).
+
+Tout le reste doit continuer à fonctionner : augmenter un salaire, garder le même salaire, modifier une
+autre colonne.
+
+Testez vous-même, puis annulez :
+      UPDATE E_EMPLOYE SET SALAIRE = 1000 WHERE NO = 1;     -- doit être refusé
+      UPDATE E_EMPLOYE SET SALAIRE = 5000 WHERE NO = 1;     -- doit passer
+      ROLLBACK;
+'''
+
+indices = [
+  "Squelette : CREATE OR REPLACE TRIGGER CHECK_SAL BEFORE UPDATE ON E_EMPLOYE FOR EACH ROW BEGIN ... END; puis /",
+  "FOR EACH ROW est indispensable : sans lui, :OLD et :NEW n'existent pas. :OLD.SALAIRE = valeur avant l'ordre, :NEW.SALAIRE = valeur demandée.",
+  "IF :NEW.SALAIRE < :OLD.SALAIRE THEN RAISE_APPLICATION_ERROR(-20200, 'Le salaire ne peut pas baisser'); END IF;",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER CHECK_SAL
+  BEFORE UPDATE ON E_EMPLOYE              -- moment (BEFORE) + événement (UPDATE) + table
+  FOR EACH ROW                            -- trigger de ligne : exécuté pour chaque ligne modifiée
+BEGIN
+  IF :NEW.SALAIRE < :OLD.SALAIRE THEN     -- :NEW = nouvelle valeur, :OLD = ancienne valeur
+    RAISE_APPLICATION_ERROR(-20200, 'Le salaire ne peut pas baisser');   -- annule tout l'ordre UPDATE
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER CHECK_SAL
+  BEFORE UPDATE ON E_EMPLOYE
+  FOR EACH ROW
+BEGIN
+  IF :NEW.SALAIRE < 4500.5 THEN
+    RAISE_APPLICATION_ERROR(-20200, 'Le salaire ne peut pas baisser');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "baisse de salaire refusée (ORA-20200)"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = 1000 WHERE NO = 1"]
+ora = 20200
+sql = "SELECT SALAIRE FROM E_EMPLOYE WHERE NO = 1"
+attendu = [[4500.5]]
+msg = "Baisser le salaire de l'employé 1 doit échouer avec ORA-20200, et le salaire doit rester 4500,50."
+
+[[cas.verifs]]
+type = "dml"
+titre = "augmentation acceptée"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = 5000 WHERE NO = 1"]
+sql = "SELECT SALAIRE FROM E_EMPLOYE WHERE NO = 1"
+attendu = [[5000]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "petite augmentation d'un petit salaire acceptée"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = 3000 WHERE NO = 8"]
+sql = "SELECT SALAIRE FROM E_EMPLOYE WHERE NO = 8"
+attendu = [[3000]]
+msg = "Passer l'employé 8 de 2845,78 à 3000 est une augmentation : elle doit être acceptée (comparez :NEW à :OLD, pas à une constante)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "salaire inchangé et autre colonne modifiée : accepté"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = SALAIRE, NOM = 'Test' WHERE NO = 2"]
+sql = "SELECT NOM, SALAIRE FROM E_EMPLOYE WHERE NO = 2"
+attendu = [["Test", 3794.22]]
+msg = "Un salaire égal à l'ancien n'est pas une baisse (strictement inférieur)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "ordre multi-lignes : une seule baisse annule tout l'ordre"
+dml = ["UPDATE E_EMPLOYE SET SALAIRE = 4000"]
+ora = 20200
+sql = "SELECT SUM(SALAIRE) FROM E_EMPLOYE"
+attendu = [[42361.89]]
+msg = "UPDATE ... SET SALAIRE = 4000 baisse certains salaires : tout l'ordre doit être refusé et aucune ligne modifiée."

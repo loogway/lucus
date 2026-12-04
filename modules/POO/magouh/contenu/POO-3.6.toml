@@ -1,0 +1,76 @@
+a_retenir = "Polymorphisme : le même message provoque des comportements différents ; c'est le TYPE RÉEL de l'objet qui choisit la méthode (liaison dynamique). Il repose sur la REDÉFINITION, pas sur la surcharge."
+fiche = '''
+LE PROBLÈME (p. 117) : if (d instanceof Livre) duree = 15; else if (d instanceof Revue) duree = 7; else if ... Dvd 3;
+   Ces if sont recopiés dans Pret, Amende, Rappel : ajouter les Ebook = retrouver et modifier chaque if.
+
+POLYMORPHISME (p. 122) : d.dureePret() -> Livre 15, Revue 7, DVD 3. Le même message, plusieurs comportements :
+   c'est le type RÉEL de l'objet qui reçoit le message qui choisit la méthode exécutée.
+
+LIAISON DYNAMIQUE (p. 127) : Document d = new Revue("Science & Vie", 1290);  d.dureePret();
+   Type DÉCLARÉ : Document  -> 1. compilation : Document a-t-il dureePret() ? oui -> accepté.
+   Type RÉEL    : Revue     -> 2. exécution : la JVM lit la table de Revue -> Revue.dureePret() -> 7.
+   d.rendre() : Revue ne la redéfinit pas -> version de Document.
+   À RETENIR : le compilateur regarde le type déclaré ; la JVM exécute la méthode du type réel.
+
+UNE SEULE BOUCLE (p. 128) : for (Document d : docs) println(d.getTitre() + " : " + d.dureePret() + " jours");
+   Ajouter Ebook = écrire « class Ebook extends Document » : la boucle NE CHANGE PAS.
+   Si Dvd oublie de redéfinir dureePret() -> c'est la version de Document qui s'exécute.
+
+REDÉFINITION vs SURCHARGE (p. 135)
+                    Redéfinition (overriding)          Surcharge (overloading)
+   Où ?             sous-classe                        même classe (ou sous-classe)
+   Signature        IDENTIQUE                          DIFFÉRENTE (paramètres)
+   Choix            à l'EXÉCUTION (type réel)          à la COMPILATION (types des arguments)
+   Exemple          Revue.dureePret()                  chercher(String titre) / chercher(int annee)
+   Polymorphisme ?  oui (d'héritage)                   non
+   @Override : annotation qui demande au compilateur de vérifier qu'on redéfinit bien.
+
+Piège classique : appeler « polymorphisme » deux méthodes de même nom avec des paramètres différents. C'est de la surcharge.
+'''
+memo = [
+  "Compilation : type déclaré ; exécution : type réel (liaison dynamique).",
+  "Redéfinition = même signature dans la fille, choisie à l'exécution.",
+  "Surcharge = autres paramètres, choisie à la compilation.",
+  "Ajouter un type = une nouvelle classe ; les boucles existantes ne changent pas.",
+  "Méthode non redéfinie -> version de la mère.",
+]
+pieges = ["Confondre surcharge et redéfinition.", "Croire que le type déclaré choisit la méthode exécutée."]
+
+[[quiz]]
+q = "Qu'affiche ce code ?"
+code = '''class Animal {
+  String parler() { return "..."; }
+  String presenter() { return "Je dis " + parler(); }
+}
+class Chien extends Animal { @Override String parler() { return "Wouf"; } }
+class Chat extends Animal { @Override String parler() { return "Miaou"; } }
+
+Animal[] zoo = { new Animal(), new Chien(), new Chat() };
+for (Animal a : zoo) System.out.println(a.presenter());'''
+choix = ["Je dis ... / Je dis ... / Je dis ...", "Je dis ... / Je dis Wouf / Je dis Miaou", "Wouf / Miaou", "Erreur : presenter() n'existe pas dans Chien"]
+bonne = 2
+expl = "presenter() est héritée, mais l'appel parler() à l'intérieur suit le type réel de l'objet (exercice 3.4)."
+
+[[quiz]]
+q = "Dans la classe Chat, « String parler(int fois) » à côté de « String parler() » est :"
+choix = ["une redéfinition", "une surcharge", "un constructeur", "une erreur de compilation"]
+bonne = 2
+expl = "Même nom, paramètres différents : surcharge, choisie à la compilation (p. 135)."
+
+[[quiz]]
+q = "Document d = new Revue(\"Science & Vie\", 1290); d.dureePret(); Quelle méthode s'exécute (Revue redéfinit dureePret) ?"
+choix = ["Document.dureePret(), car d est déclarée Document", "Revue.dureePret(), car l'objet réel est une Revue", "Les deux", "Aucune : erreur de compilation"]
+bonne = 2
+expl = "Le compilateur vérifie avec le type déclaré, la JVM exécute la méthode du type réel (p. 127)."
+
+[[quiz]]
+q = "Dvd oublie de redéfinir dureePret(). Que donne d.dureePret() pour un Dvd ?"
+choix = ["Une erreur de compilation", "Une exception à l'exécution", "La version héritée de Document", "0"]
+bonne = 3
+expl = "Pas de redéfinition -> la méthode de la mère (p. 127-129)."
+
+[[quiz]]
+q = "On ajoute les livres numériques (Ebook). Avec le polymorphisme, que faut-il modifier ?"
+choix = ["Tous les if instanceof du programme", "Seulement écrire class Ebook extends Document (avec sa dureePret())", "La boucle d'affichage", "La classe Document et toutes ses filles"]
+bonne = 2
+expl = "Le code appelant ne change pas : c'est l'extensibilité (p. 128)."

@@ -1,0 +1,180 @@
+SOURCE : ressources/TP_OpenLDAP_Ubuntu_24_04_LTS.pdf
+
+
+===== page 1 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+ADMINISTRATION UNIX · TRAVAUX PRATIQUES · Prof. SALAMA Adib
+Installer et configurer
+un serveur OpenLDAP
+Ubuntu Server 24.04 LTS
+Procédure illustrée pas à pas à partir des captures d’écran de la machine virtuelle Ubuntu.
+OBJECTIFS :
+À la fin du TP, vous saurez installer slapd et ldap-utils, définir un domaine LDAP, identifier le DN administrateur, 
+vérifier le service et interroger l’annuaire avec ldapsearch.
+Paramètres retenus pour les manipulations
+Élément Valeur utilisée dans ce guide
+Système Ubuntu Server 24.04 LTS
+Nom de domaine LDAP hightech.local
+Organisation HighTech
+DN de base (Base DN) dc=hightech,dc=local
+Compte administrateur LDAP cn=admin,dc=hightech,dc=local
+Service / port slapd / TCP 389 (LDAP)
+Avant de commencer
+• Machine virtuelle Ubuntu 24.04 LTS opérationnelle et accès à un compte disposant de sudo.
+• Connexion Internet ou dépôts Ubuntu accessibles pour installer les paquets.
+• Terminal disponible et un mot de passe administrateur LDAP fort à choisir, Ou vous connectez via le service ssh 
+comme la démo.
+===== page 2 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+1. Installation des composants
+OpenLDAP est une implémentation libre du protocole LDAP. Le paquet slapd fournit le serveur d’annuaire ; ldap-utils 
+fournit notamment ldapsearch, ldapadd et ldapwhoami.
+1.1 Mettre à jour la liste des paquets
+sudo apt update
+1.2 Installer le serveur et les utilitaires
+sudo apt install slapd ldap-utils
+Pendant l’installation, Ubuntu peut déjà demander un mot de passe pour l’administrateur LDAP. Cette procédure 
+utilise ensuite dpkg-reconfigure pour choisir explicitement le domaine et l’organisation.
+1.3 Vérifier que les paquets sont installés
+dpkg -l slapd ldap-utils
+Dans la colonne de gauche, le statut ii indique que le paquet est installé.
+1.4 Lancer la configuration interactive
+sudo dpkg-reconfigure slapd
+RAPPEL
+Cette commande permet de reconfigurer le paquet slapd déjà installé. Elle ne sert pas à créer simplement des 
+utilisateurs : elle peut réinitialiser la base et déplacer les anciens fichiers.
+2. Configuration de l’annuaire
+2.1 Omettre la configuration OpenLDAP ?
+Capture 1 — Sélectionner « Non » afin de créer la configuration et la base LDAP.
+Réponse à choisir : Non. Répondre Oui signifie qu’aucune configuration initiale ni base de données par défaut n’est 
+créée.
+===== page 3 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+2.2 Définir le nom de domaine LDAP
+Saisir hightech.local. Cette valeur détermine le suffixe (ou DN de base) de l’annuaire : dc=hightech,dc=local.
+Capture 2 — Nom de domaine DNS : hightech.local.
+COMPRENDRE LE DN
+dc = Domain Component. Chaque partie du nom de domaine devient un composant du DN : hightech.local 
+→ dc=hightech,dc=local.
+2.3 Définir le nom de l’organisation
+Remplacer la valeur proposée (nodomain) par HighTech. Ce nom est conservé comme attribut o de l’entrée de base ; 
+il ne change pas le DN de base.
+Capture 3 — Organisation : saisir HighTech.
+Attention : l’organisation (attribut o) n’est pas une unité organisationnelle (ou). Les OU servent ensuite à classer les 
+entrées, par exemple ou=IT ou ou=RH.
+===== page 4 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+2.4 Définir le mot de passe de l’administrateur LDAP
+L’assistant demande un mot de passe pour le compte administrateur de l’annuaire. Ce mot de passe est différent du 
+mot de passe sudo du système Linux.
+Capture 4 — Écran de saisie du mot de passe administrateur.
+1. Saisir un mot de passe robuste dans le champ « Mot de passe de l’administrateur ».
+2. Valider, puis saisir une seconde fois exactement le même mot de passe lorsque la confirmation est demandée.
+3. Conserver ce secret de façon sécurisée ; il sera demandé pour modifier les entrées LDAP.
+COMPTE D’ADMINISTRATION LDAP
+DN : cn=admin,dc=hightech,dc=local
+Ce compte administre les données de cet annuaire LDAP ; ce n’est ni le compte root Linux, ni le compte 
+utilisateur Ubuntu.
+2.5 Suppression de la base lors de la purge ?
+Capture 5 — Choisir « Non » pour ne pas supprimer les données LDAP lors d’une purge du paquet.
+Réponse retenue : Non. Cette option concerne une désinstallation avec purge et non le fonctionnement ordinaire du 
+serveur.
+===== page 5 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+2.6 Déplacer l’ancienne base de données ?
+L’assistant détecte des fichiers existants dans /var/lib/ldap. Dans ce TP, si l’ancienne base ne doit plus servir, choisir 
+« Oui » afin de la déplacer et d’initialiser une nouvelle base.
+Capture 5 — Choisir « Oui » pour déplacer les anciens fichiers avant l’initialisation.
+PRÉCAUTION
+Cette étape n’importe pas les anciens utilisateurs dans le nouvel annuaire. En environnement réel, sauvegarder 
+d’abord les données et prévoir une procédure de migration si nécessaire.
+2.7 Vérifier la fin de la reconfiguration
+Capture 6 — Messages de réussite : sauvegarde, déplacement, configuration et création de l’annuaire.
+Les messages « done » indiquent que les étapes de configuration ont été exécutées sans erreur apparente. Il faut 
+néanmoins vérifier que le service répond.
+===== page 6 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+3. Vérifier le serveur LDAP
+3.1 État du service
+sudo systemctl status slapd
+systemctl is-active slapd
+Résultat attendu : active (running) et active. Pour sortir de l’affichage de systemctl status, taper q.
+3.2 Vérifier le port d’écoute
+sudo ss -lntp | grep ':389'
+Le port LDAP standard est TCP 389. Une ligne LISTEN sur ce port signifie que le serveur accepte des connexions TCP 
+sur l’adresse indiquée.
+3.3 Rechercher la racine de l’annuaire
+ldapsearch -x -LLL -H ldap://localhost \
+ -b "dc=hightech,dc=local" -s base
+Exemple d’attributs attendus :
+dn: dc=hightech,dc=local
+objectClass: top
+objectClass: dcObject
+objectClass: organization
+o: HighTech
+dc: hightech
+3.4 Vérifier le compte administrateur
+ldapwhoami -x -H ldap://localhost \
+ -D "cn=admin,dc=hightech,dc=local" -W
+Après la saisie du mot de passe, réponse attendue :
+dn:cn=admin,dc=hightech,dc=local
+3.5 Interroger la configuration locale (facultatif)
+sudo ldapsearch -Q -LLL -Y EXTERNAL -H ldapi:/// \
+ -b cn=config -s base
+Cette commande utilise le socket local ldapi et l’authentification SASL EXTERNAL, sans exposer de mot de passe 
+administrateur.
+===== page 7 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+4. Mini-activité : créer des unités organisationnelles
+Une fois le serveur validé, il est possible de construire une arborescence simple avec deux départements. Cette 
+partie est facultative mais permet de manipuler les premières entrées LDAP.
+4.1 Préparer un fichier LDIF
+Créer le fichier unites.ldif dans le répertoire personnel :
+nano ~/unites.ldif
+Y copier ce contenu (respecter les lignes vides entre les entrées) :
+dn: ou=IT,dc=hightech,dc=local
+objectClass: organizationalUnit
+ou: IT
+dn: ou=RH,dc=hightech,dc=local
+objectClass: organizationalUnit
+ou: RH
+4.2 Ajouter les entrées dans l’annuaire
+ldapadd -x -H ldap://localhost \
+ -D "cn=admin,dc=hightech,dc=local" -W \
+ -f ~/unites.ldif
+La commande demande le mot de passe de l’administrateur LDAP et ajoute les deux OU.
+4.3 Vérifier les deux OU
+ldapsearch -x -LLL -H ldap://localhost \
+ -b "dc=hightech,dc=local" \
+ "(objectClass=organizationalUnit)" dn ou
+ARBORESCENCE ATTENDUE
+dc=hightech,dc=local
+ ├── ou=IT
+ └── ou=RH
+4.4 Comprendre les options utilisées
+Option Fonction
+-x Authentification simple
+-H Adresse du serveur LDAP
+-b Base de recherche
+-D DN du compte d’authentification
+-W Demande interactive du mot de passe
+-f Fichier LDIF contenant des entrées
+-LLL Affichage LDIF concis
+===== page 8 =====
+TP ADMINISTRATION UNIX / OPENLDAP
+Prof. Adib SALAMA
+5. Dépannage et vérifications finales
+Symptôme Vérification / action
+slapd ne démarre pas sudo journalctl -u slapd -n 50 --no-pager
+Commande ldapsearch absente sudo apt install ldap-utils
+Impossible de contacter le serveur systemctl status slapd ; ss -lntp | grep :389
+« Invalid credentials (49) » Vérifier le DN administrateur et le mot de passe saisi.
+« No such object (32) » Vérifier le Base DN utilisé et le suffixe réellement configuré.
+Une OU existe déjà Ne pas relancer ldapadd avec le même DN ; vérifier avec ldapsearch.

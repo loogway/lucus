@@ -1,0 +1,68 @@
+a_retenir = "Trois relations : utilise (dépendance, flèche pointillée, paramètre ou variable locale), contient (agrégation, losange, attribut liste), est un (héritage, triangle creux, extends). Modularité : forte cohésion dans un module, faible couplage entre modules."
+fiche = '''
+RELATIONS ENTRE CLASSES (p. 142)
+   Relation              Notation UML           Exemple                                          En Java
+   Dépendance (utilise)  flèche POINTILLÉE      Commande utilise Compte pour vérifier le crédit   paramètre ou variable locale
+   Agrégation (contient) LOSANGE                une Commande contient des Article (*)             attribut (une liste)
+   Héritage (est un)     TRIANGLE CREUX         CommandeUrgente est une Commande                  extends
+   Article ne dépend pas de Compte : il n'en a pas besoin pour faire son travail.
+
+MOINS DE DÉPENDANCES, MOINS DE CASSE (p. 146) : couplage fort -> on modifie B, 4 classes à revoir ; couplage faible -> 2 voisins.
+   Si A ne connaît pas B, un changement de B ne peut pas casser A.
+
+EXERCICE 3.5 : Voiture/Moteur contient ; Chien/Animal est un ; Commande/Compte (vérifier le crédit) utilise ;
+   Bibliothèque/Livre contient ; Cercle/Forme est un ; Fenêtre/Bouton contient.
+
+MODULARITÉ (p. 151) : découper en modules (classes, packages) aussi INDÉPENDANTS que possible :
+   forte cohésion DANS un module, faible couplage ENTRE modules. Java : packages ; UML : diagramme de paquetages (chapitre 4).
+   ui (FenetreEmprunt, BoutonValider) -> metier (Adherent, Livre, Emprunt) -> donnees (LivreDAO, Connexion)
+   INTERDIT : les données ne connaissent pas l'écran (donnees -> ui).
+
+CONCEPTS ET QUALITÉ (p. 154)
+   Abstraction -> compréhensibilité          Encapsulation -> intégrité, maintenabilité
+   Héritage    -> réutilisabilité            Polymorphisme -> extensibilité
+   Modularité  -> maintenabilité, réutilisabilité
+
+SYNTHÈSE CH. 3 (p. 160) : objet = état + comportement + identité ; classe = moule ; abstraction = l'essentiel selon le point de vue ;
+   encapsulation = attributs privés ; héritage = « est un » + substitution ; polymorphisme = type réel ; modularité = couplage faible.
+
+Piège classique : confondre les symboles UML (losange = agrégation, triangle creux = héritage, pointillés = dépendance).
+'''
+memo = [
+  "Dépendance = pointillés = paramètre / variable locale.",
+  "Agrégation = losange = attribut (souvent une liste).",
+  "Héritage = triangle creux = extends.",
+  "Modules : ui -> métier -> données ; jamais données -> ui.",
+  "Héritage -> réutilisabilité ; polymorphisme -> extensibilité ; encapsulation -> intégrité.",
+]
+pieges = ["Mélanger les symboles UML des relations."]
+
+[[quiz]]
+q = "Une Commande reçoit un Compte en paramètre pour vérifier le crédit, sans le garder. Relation ?"
+choix = ["Agrégation", "Dépendance (utilise)", "Héritage", "Aucune"]
+bonne = 2
+expl = "Utilisé ponctuellement (paramètre ou variable locale) : dépendance, flèche pointillée (p. 142)."
+
+[[quiz]]
+q = "En UML, l'héritage est dessiné avec :"
+choix = ["un losange", "une flèche pointillée", "un triangle creux qui pointe vers la classe mère", "un trait simple"]
+bonne = 3
+expl = "Triangle creux vers le plus général (p. 97, 142)."
+
+[[quiz]]
+q = "Fenêtre et Bouton :"
+choix = ["Bouton extends Fenêtre", "Une fenêtre contient des boutons (agrégation, attribut liste)", "Fenêtre utilise Bouton en paramètre seulement", "Fenêtre extends Bouton"]
+bonne = 2
+expl = "Exercice 3.5 (f)."
+
+[[quiz]]
+q = "Quelle dépendance entre packages faut-il INTERDIRE ?"
+choix = ["ui -> metier", "metier -> donnees", "donnees -> ui", "ui -> metier -> donnees"]
+bonne = 3
+expl = "Les données ne connaissent pas l'écran (p. 151)."
+
+[[quiz]]
+q = "Quel concept favorise surtout la RÉUTILISABILITÉ ?"
+choix = ["L'abstraction", "L'héritage", "Le polymorphisme", "La surcharge"]
+bonne = 2
+expl = "Tableau p. 154 : héritage -> réutilisabilité ; polymorphisme -> extensibilité."

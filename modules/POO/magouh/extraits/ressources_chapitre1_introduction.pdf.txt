@@ -1,0 +1,866 @@
+SOURCE : ressources/chapitre1_introduction.pdf
+
+
+===== page 1 =====
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Najat MAGOUH
+École Supérieure High Tech
+Génie informatique – 3ème année
+Année universitaire 2026/2027
+===== page 6 =====
+Plan
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+2 / 50
+===== page 7 =====
+01
+Partie
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Cycle de vie d’un logiciel
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+===== page 9 =====
+Qu’est-ce qu’un logiciel ?
+ʢ Logiciel
+Ensemble de programmes, de données et de documents (spécifications, manuels, tests…) permettant de
+faire fonctionner un système informatique et de répondre à un besoin.
+ʢ Génie logiciel
+Discipline d’ingénierie qui regroupe les méthodes, outils et bonnes pratiques pour produire un logiciel de
+qualité, dans les délais et les coûts prévus.
+¬ Exemple
+Une application bancaire comprend le code (Java, SQL), la base de données des comptes, le manuel
+utilisateur, le cahier des charges et les jeux de tests.
+3 / 50
+===== page 11 =====
+Pourquoi a-t-on besoin d’une démarche ?
+Les logiciels sont de plus en plus gros et
+complexes.
+Ils sont développés en équipe.
+Ils évoluent en permanence.
+Une erreur coûte d’autant plus cher
+qu’elle est détectée tard.
+coût de
+correction
+Spéc. Conc. Code Tests Prod.
+phase où l’erreur est détectée
+(schéma qualitatif)
+4 / 50
+===== page 13 =====
+Le cycle de vie d’un logiciel
+ʢ Cycle de vie
+Ensemble des étapes par lesquelles passe un logiciel, depuis l’expression du besoin jusqu’à son retrait (fin
+d’exploitation).
+Étude de
+faisabilité
+Spécification
+des besoins
+Analyse Conception Codage
+Retrait Maintenance Déploiement Tests
+® Remarque
+L’ordre et la répétition de ces étapes dépendent du modèle de cycle de vie choisi (cascade, V, itératif,
+agile…).
+5 / 50
+===== page 14 =====
+Les étapes en bref
+Étape Question / activité Livrable
+Faisabilité Le projet est-il réalisable ? (coût, délai) Étude d’opportunité
+Spécification Que doit faire le système ? Cahier des charges
+Analyse Comprendre et modéliser le domaine Modèles d’analyse (UML)
+Conception Comment le système sera-t-il construit ? Architecture, modèles
+Codage Traduire la conception dans un langage Code source
+Tests Le logiciel fait-il ce qui est attendu ? Rapports de tests
+Déploiement Installer chez l’utilisateur Version livrée, manuels
+Maintenance Corriger et faire évoluer Nouvelles versions
+6 / 50
+===== page 16 =====
+Les types de maintenance
+ʢ Maintenance corrective
+Corriger les erreurs (bugs) découvertes en
+exploitation.
+ʢ Maintenance adaptative
+Adapter le logiciel à un nouvel environnement (OS,
+SGBD, matériel).
+ʢ Maintenance évolutive
+Ajouter ou modifier des fonctionnalités à la
+demande des utilisateurs.
+ʢ Maintenance préventive
+Améliorer la structure du code pour faciliter les
+évolutions futures.
+¬ Causes de changement
+Les clients veulent une nouvelle fonctionnalité (évolutive); l’entreprise change de fournisseur de base de
+données (adaptative).
+7 / 50
+===== page 19 =====
+Modèle en cascade (Waterfall, Royce 1970)
+Spécification
+Analyse
+Conception
+Codage
+Tests
+Maintenance
+Ď Principe
+Les phases s’enchaînent séquentiellement;
+chacune produit un livrable validé avant de
+passer à la suivante.
+¬ Avantages
+Simple, facile à planifier et à documenter.
+Á Inconvénients
+Le client ne voit le produit qu’à la fin; les
+retours en arrière (flèches rouges) sont
+coûteux.
+8 / 50
+===== page 21 =====
+Cycle en V
+Spécification
+Conception
+générale
+Conception
+détaillée
+Codage
+Tests
+unitaires
+Tests
+d’intégration
+Recette /
+validation
+valide
+vérifie
+vérifie
+Ď Propriété
+Chaque phase de la branche descendante prépare
+les tests de la phase correspondante de la branche
+montante.
+® Remarque
+Très utilisé dans l’industrie (aéronautique,
+automobile); reste séquentiel et peu adapté aux
+besoins changeants.
+9 / 50
+===== page 22 =====
+Modèle en spirale (Boehm, 1988)
+1. Objectifs
+et alternatives
+2. Analyse
+des risques
+3. Développement
+et tests
+4. Planification
+du tour suivant
+Ď Principe
+Le développement progresse par tours successifs;
+chaque tour commence par une analyse des risques
+(souvent à l’aide de prototypes).
+® Remarque
+Adapté aux projets importants et risqués; plus difficile à
+piloter.
+10 / 50
+===== page 25 =====
+Modèle itératif et incrémental
+Itération 1
+Analyse Conception
+Tests Code
+Incrément 1 livré
+Itération 2
+Analyse Conception
+Tests Code
+Incrément 2 livré
+Itération 3
+Analyse Conception
+Tests Code
+Incrément 3 livré
+ʢ Itératif / incrémental
+Le projet est découpé en itérations courtes;
+chacune produit une version exécutable enrichie
+(incrément).
+¬ Avantages
+Retours rapides du client, risques traités tôt, besoins
+qui peuvent évoluer.
+11 / 50
+===== page 27 =====
+Exemple : découper un projet en itérations
+¬ Gestion des demandes de formation
+Une entreprise veut informatiser le traitement des demandes de formation de ses employés. Les cas
+d’utilisation sont répartis en itérations :
+It. 1
+Consulter et mettre à
+jour le catalogue
+It. 2
+Demander une
+formation
+It. 3
+Traiter les
+demandes
+It. 4
+Gérer ses
+demandes
+® Critère de choix
+On commence par ce dont les autres parties dépendent (le catalogue), puis par le cas d’utilisation le plus
+important pour l’utilisateur.
+12 / 50
+===== page 29 =====
+Le Processus Unifié (UP / RUP)
+Lancement Élaboration Construction Transition
+It. 1 It. 2 It. 3 It. 4 It. 5 It. 6 It. 7
+temps
+Ď Les trois caractéristiques d’UP
+itératif et incrémental;
+piloté par les cas d’utilisation (les besoins des utilisateurs);
+centré sur l’architecture.
+® Remarque
+UP utilise UML comme langage de modélisation.
+13 / 50
+===== page 32 =====
+Les méthodes agiles (Scrum, XP…)
+ʢ Manifeste agile (2001) : 4 valeurs
+1 Les individus et leurs interactions plutôt que les processus et les outils;
+2 Un logiciel qui fonctionne plutôt qu’une documentation exhaustive;
+3 La collaboration avec le client plutôt que la négociation contractuelle;
+4 L’adaptation au changement plutôt que le suivi d’un plan.
+¬ Scrum
+Itérations courtes (sprints de 2 à 4 semaines),
+backlog de user stories, réunion quotidienne.
+® UML et agilité
+L’agilité n’interdit pas UML : on modélise juste ce
+qu’il faut pour réfléchir et communiquer.
+14 / 50
+===== page 34 =====
+Comparaison des modèles
+Modèle Quand l’utiliser ? Limite principale
+Cascade Besoins stables et bien connus Pas de retour client avant la fin
+Cycle en V Systèmes critiques, fortement
+testés
+Peu de flexibilité
+Spirale Grands projets risqués Complexe à gérer
+Itératif / UP Projets moyens à grands Demande de la discipline
+Agile Besoins évolutifs, client
+disponible
+Moins adapté aux très grands projets
+Ï À retenir
+Il n’y a pas de « meilleur » modèle : le choix dépend de la stabilité des besoins, de la taille et de la criticité
+du projet.
+15 / 50
+===== page 35 =====
+Exercice 1.1 : choisir un cycle de vie E 5 min
+ș En séance
+Pour chacun des projets suivants, proposez un modèle de cycle de vie (cascade, V, itératif, agile…) et
+justifiez en deux lignes.
+(a) Le logiciel de contrôle d’un pacemaker.
+(b) L’application mobile d’une start-up de livraison, dont les besoins sont encore incertains.
+(c) La migration de la paie d’une entreprise vers un nouveau système de gestion de bases de données,
+avec des besoins stables et bien connus.
+® Remarque
+Pensez aux critères : stabilité des besoins, criticité, taille du projet, disponibilité du client.
+16 / 50
+===== page 36 =====
+02
+Partie
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Identification des besoins
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+===== page 38 =====
+Besoin et exigence
+ʢ Besoin / exigence
+Une exigence est une propriété ou un service que le système doit fournir pour satisfaire un besoin d’un
+utilisateur ou d’un client.
+Ď Le QUOI, pas le COMMENT
+L’expression des besoins décrit ce que le système doit faire, sans dire comment il le fera.
+Á Attention
+« Le système utilise une base MySQL » n’est pas un besoin de l’utilisateur, mais un choix de conception
+(ou une contrainte imposée).
+17 / 50
+===== page 41 =====
+Besoins fonctionnels et non fonctionnels
+ʢ Besoin fonctionnel
+Service rendu par le système : ce qu’il doit faire.
+¬ Guichet automatique (GAB)
+Retirer de l’argent
+Consulter le solde d’un compte
+Déposer des chèques
+ʢ Besoin non fonctionnel
+Contrainte sur la manière dont le service est rendu :
+performance, sécurité, ergonomie…
+¬ Guichet automatique (GAB)
+Toutes les transactions sont sécurisées
+Réponse en moins de 3 s
+Disponible 24 h/24
+® Remarque
+Les besoins non fonctionnels sont directement liés aux critères de qualité (section 5).
+18 / 50
+===== page 43 =====
+Techniques de recueil des besoins
+Entretiens avec les utilisateurs et le client
+Questionnaires
+Observation du travail réel
+Étude des documents existants
+(formulaires, factures…)
+Ateliers / brainstorming
+Prototypage (maquettes d’écrans)
+Scénarios, cas d’utilisation, user stories
+¬ User story (méthodes agiles)
+En tant qu’employé, je veux consulter le catalogue des formations afin de choisir une session qui me
+convient.
+Á Attention
+Le client ne sait pas toujours exprimer son besoin; les besoins changent au cours du projet.
+19 / 50
+===== page 46 =====
+Le cahier des charges
+ʢ Cahier des charges
+Document contractuel qui décrit le besoin du client et les exigences que le logiciel doit satisfaire.
+Plan type
+1 Contexte et objectifs
+2 Périmètre du système
+3 Acteurs (utilisateurs, systèmes externes)
+4 Besoins fonctionnels
+5 Besoins non fonctionnels
+6 Contraintes (techniques, légales, budget)
+7 Livrables et planning
+8 Critères d’acceptation
+¬ Exemple : la bibliothèque universitaire
+Contexte et périmètre : informatiser les prêts, les retours et le catalogue.
+Exigence fonctionnelle : un étudiant peut emprunter jusqu’à 3 livres pour 15 jours.
+Exigence non fonctionnelle : la recherche d’un livre répond en moins de 2 secondes.
+Critère d’acceptation : lors de la recette, un emprunt est enregistré en moins de 30 secondes.
+20 / 50
+===== page 48 =====
+Qualités d’une bonne exigence
+Ď Une exigence doit être…
+correcte, non ambiguë, complète, cohérente (pas de contradiction), vérifiable (testable) et traçable.
+Á À éviter
+« Le système doit être rapide et facile à utiliser. »
+¬ Mieux
+« Le solde s’affiche en moins de 3 secondes après
+la saisie du code. »
+® Remarque
+Une exigence vérifiable permet d’écrire directement le test de recette correspondant.
+21 / 50
+===== page 50 =====
+Étude de cas : le guichet automatique de banque (GAB)
+¬ Énoncé simplifié
+1 Le GAB permet à tout porteur de carte bancaire de retirer
+de l’argent (lecteur de carte, distributeur de billets).
+2 Les clients de la banque peuvent aussi consulter leur solde
+et déposer de l’argent ou des chèques.
+3 Toutes les transactions sont sécurisées.
+4 Le distributeur doit parfois être rechargé.
+ș Questions
+Quels sont les acteurs ? Quels sont les cas d’utilisation?
+22 / 50
+===== page 53 =====
+Acteurs et cas d’utilisation
+ʢ Acteur
+Rôle joué par une entité externe (personne, matériel ou autre système) qui interagit directement avec le
+système étudié.
+ʢ Cas d’utilisation
+Ensemble de séquences d’actions réalisées par le système, qui produisent un résultat observable intéressant
+pour un acteur.
+Ď Nommage
+Verbe à l’infinitif + complément, du point de vue de
+l’acteur : Retirer de l’argent.
+Á Attention
+Ne pas oublier les acteurs « cachés » :
+administrateur, opérateur de maintenance, systèmes
+externes.
+23 / 50
+===== page 55 =====
+Diagramme de cas d’utilisation du GAB
+GAB
+Retirer de l’argent
+Consulter le solde
+Déposer de l’argent
+Déposer des chèques
+Recharger le distributeur
+Porteur
+de carte
+Client
+banque
+Opérateur de
+maintenance
+«actor»
+Système
+d’autorisation
+«actor»
+SI banque
+ˌ Lecture
+Rectangle : frontière du
+système
+Ovale : cas d’utilisation
+Trait : « participe à »
+Un client banque est un porteur
+de carte particulier
+(généralisation)
+24 / 50
+===== page 58 =====
+Description textuelle d’un cas d’utilisation
+¬ Retirer de l’argent (extrait)
+Acteurs : Porteur de carte (principal), Système d’autorisation (secondaire)
+Précondition : le GAB contient des billets.
+Scénario nominal :
+1 Le porteur insère sa carte; le GAB vérifie la carte.
+2 Le porteur saisit son code; le GAB le vérifie.
+3 Le porteur choisit un montant; le GAB demande l’autorisation.
+4 Le GAB rend la carte, puis délivre les billets et un ticket.
+Alternatives / erreurs : code erroné (3 essais), retrait refusé, billets insuffisants…
+Postcondition : le compte est débité du montant retiré.
+® Remarque
+Un cas d’utilisation = un scénario nominal + des scénarios alternatifs et d’erreur.
+25 / 50
+===== page 59 =====
+Exercice 1.2 : besoins fonctionnels ou non fonctionnels ? E 10 min
+ș GAB : classez chaque exigence en fonctionnel (F) ou non fonctionnel (NF)
+Pour les exigences non fonctionnelles, indiquez aussi la qualité concernée.
+N° Exigence F / NF ?
+1 Retirer de l’argent avec une carte bancaire
+2 Répondre à toute demande en moins de 3 secondes
+3 Consulter le solde d’un compte
+4 Rester disponible 24 h sur 24
+5 Chiffrer le code secret saisi par le client
+6 Déposer un chèque
+7 Proposer l’interface en français et en arabe
+8 Permettre à un opérateur de recharger le distributeur en billets
+26 / 50
+===== page 60 =====
+03
+Partie
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Analyse
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+===== page 62 =====
+Qu’est-ce que l’analyse ?
+ʢ Analyse
+Étape qui consiste à comprendre et à modéliser le domaine du problème et le comportement attendu du
+système, indépendamment de toute solution technique.
+Ď Trois points de vue complémentaires
+Point de vue Question Diagrammes UML
+Fonctionnel Que fait le système ? Cas d’utilisation
+Statique De quoi est-il composé ? Classes, objets, packages
+Dynamique Comment se comporte-t-il ? Séquence, activités, états
+27 / 50
+===== page 64 =====
+Trouver les classes : l’analyse linguistique
+On part du texte de l’énoncé et on étudie chaque mot.
+Dans le texte… …devient souvent
+Nom, groupe nominal une classe (ou un attribut)
+Possessif (« son », « sa ») une association ou un attribut
+Pluriel (« les formations ») une multiplicité 0..*
+« ou » exclusif une généralisation (si comportements différents)
+Adjectif un attribut
+Verbe une opération ou un message (pas une association !)
+Á Pièges
+Synonymes (stage = formation), faux synonymes (session ̸= formation), rôles (participant = rôle d’un
+employé), le mot « liste » n’est pas une classe.
+28 / 50
+===== page 67 =====
+Exemple d’analyse : une phrase, un diagramme
+¬ Phrase de l’énoncé
+« Le responsable formation reçoit une demande de formation de la part d’un employé. »
+Employé
+nom
+matricule
+DemandeFormation
+date
+objet
+ResponsableFormation
+nom
+émet
+1 0..1
+traite
+0..* 1
+® Remarque
+« un employé » : une demande vient d’un seul
+employé ⇒ multiplicité 1.
+Á Attention
+« reçoit » est une action : on choisit un nom
+d’association neutre et stable (traite).
+29 / 50
+===== page 69 =====
+Faux synonymes : formation et session
+Catalogue
+version
+Formation
+intitulé
+durée
+Session
+dateDébut
+lieu
+0..*
+1
+0..*
+¬ Exemple
+On parle de la « formation UML de 4 jours », mais
+on s’inscrit à la « session du 9 au 12 janvier à Rabat
+».
+Ď Propriété
+Une session ajoute une date et un lieu; on peut la
+reporter ou l’annuler sans modifier la formation ⇒
+deux classes.
+30 / 50
+===== page 72 =====
+Livrables de l’analyse
+Ï À la fin de l’analyse, on dispose de…
+du modèle des cas d’utilisation;
+du modèle du domaine (classes d’analyse);
+de diagrammes de séquence système et
+d’activités;
+d’un glossaire du domaine.
+Á En analyse, on ne parle pas encore de…
+langage de programmation;
+base de données, interface graphique;
+types de collections (ArrayList…).
+¬ Exemple : la bibliothèque, cas « Emprunter un livre »
+Cas, classes, glossaire : Emprunter un livre ; Étudiant, Livre, Emprunt; « emprunt = prêt d’un livre à un
+étudiant pour 15 jours ».
+Séquence système (dialogue) : l’étudiant s’identifie, scanne le livre; le système donne la date de retour.
+Activités (étapes et décisions) : identifier l’étudiant, déjà 3 emprunts ?, livre disponible ?, enregistrer l’emprunt.
+31 / 50
+===== page 73 =====
+Exercice 1.3 : analyse linguistique E 10 min
+¬ Énoncé : la bibliothèque (fil rouge)
+« Un étudiant peut emprunter au plus 3 livres en même temps, pour une durée de 15 jours. Le
+bibliothécaire gère le catalogue des livres et signale les retards. »
+ș Questions
+1 Relevez les noms (classes candidates).
+2 Lesquels retenez-vous comme classes ? Lesquels écartez-vous, et pourquoi ?
+3 Proposez deux attributs par classe retenue.
+4 Donnez les multiplicités entre Étudiant, Emprunt et Livre (emprunts en cours seulement).
+5 Relevez les verbes et proposez des méthodes.
+32 / 50
+===== page 74 =====
+04
+Partie
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Conception
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+===== page 76 =====
+Analyse vs conception
+ʢ Conception
+Étape qui consiste à définir comment le système sera construit : son architecture, ses composants et la
+répartition des responsabilités entre objets.
+Analyse Conception
+Question Quoi ? Comment ?
+Domaine Le problème La solution
+Technologie Indépendante Prise en compte (Java, SGBD…)
+Exemple Classe Formation Classe ControleurFormations,
+FormationDAO
+33 / 50
+===== page 79 =====
+Conception générale et conception détaillée
+ʢ Conception générale (architecturale)
+Découper le système en sous-systèmes (couches,
+packages, composants) et définir leurs interfaces.
+ˌ UML
+Diagrammes de packages, de composants, de
+déploiement.
+ʢ Conception détaillée
+Préciser chaque classe : attributs typés, signatures
+des méthodes, navigabilité, algorithmes.
+ˌ UML
+Diagrammes de classes de conception, de séquence,
+d’états.
+¬ Exemple : le GAB
+Générale : quatre couches (écran, contrôleur, métier, accès aux données).
+Détaillée : la classe ControleurRetrait avec la méthode retirer(montant : double) : boolean,
+qui appelle Compte.debiter(montant).
+34 / 50
+===== page 82 =====
+Architecture en couches
+«layer» Présentation (IHM)
+«layer» Logique applicative (contrôleurs)
+«layer» Métier
+Catalogue Demandes Comptabilité
+«layer» Services techniques (BD, authentification)
+Bibliothèques Java (JDK)
+Ď Objectif
+Pouvoir modifier l’interface sans
+toucher aux règles métier, et changer le
+stockage sans toucher au reste.
+® Remarque
+Une couche ne dépend que de la couche
+en dessous.
+35 / 50
+===== page 85 =====
+Principes de conception (1) : couplage et cohésion
+ʢ Couplage
+Mesure du nombre d’autres classes qu’une classe
+connaît ou dont elle dépend. Objectif : couplage
+faible.
+ʢ Cohésion
+Mesure de l’unité des responsabilités d’une classe
+(elle fait une seule chose). Objectif : cohésion
+forte.
+Couplage fort Couplage faible
+Ï À retenir
+Couplage faible + cohésion forte ⇒ logiciel plus facile à maintenir et à faire évoluer.
+36 / 50
+===== page 88 =====
+Exemple : réduire le couplage par délégation
+Avant
+ControleurFormations
+Formation Contenu Session
+Après
+ControleurFormations
+Formation
+Contenu Session
+crée crée
+¬ Exemple
+Le contrôleur créait lui-même le contenu et les sessions. En déléguant cette responsabilité à Formation
+(qui les possède déjà), on supprime deux dépendances.
+37 / 50
+===== page 92 =====
+Principes de conception (2) : isoler ce qui varie
+ľ Principe
+Identifier ce qui varie (une valeur, une règle) et le séparer de ce qui reste stable : l’écrire à un seul endroit.
+Avant : la durée est recopiée 3 fois
+Emprunt
+15 jours
+Retards
+15 jours
+Rappel
+15 jours
+Après : une seule règle, utilisée partout
+Regles
+DUREE_PRET = 15
+Emprunt Retards Rappel
+¬ Exemple
+La durée du prêt passe de 15 à 21 jours. Avant : on modifie 3 classes et on risque d’en oublier une. Après :
+on modifie une seule ligne (DUREE_PRET = 21).
+® Remarque
+Si c’est un comportement qui varie (pas une valeur) : interfaces et polymorphisme, chapitre 3.
+38 / 50
+===== page 94 =====
+De la conception au code
+Formation
+- intitule : String
+- duree : int
++ getDuree() : int
++ creerSession(d : Date)
+public class Formation {
+private String intitule;
+private int duree;
+private List<Session> sessions = new ArrayList<>();
+public int getDuree() { return duree; }
+public void creerSession(LocalDate d) {
+sessions.add(new Session(d));
+}
+}
+® Remarque
+En conception détaillée, les choix techniques apparaissent : types Java, collection ArrayList, visibilités (-
+= private, + = public).
+39 / 50
+===== page 95 =====
+05
+Partie
+Conception et Programmation Orientées Objet
+Chapitre 1 : Introduction
+Facteurs et critères de qua￾lité
+1 Cycle de vie d’un logiciel
+2 Identification des besoins
+3 Analyse
+4 Conception
+5 Facteurs et critères de qualité
+===== page 97 =====
+Qu’est-ce que la qualité d’un logiciel ?
+ʢ Qualité logicielle
+Aptitude d’un logiciel à satisfaire les besoins exprimés et implicites de ses utilisateurs.
+ʢ Facteur de qualité
+Propriété externe, perçue par l’utilisateur ou le
+client (ex. : fiabilité).
+ʢ Critère de qualité
+Propriété interne, perçue par le développeur, qui
+contribue à un facteur (ex. : modularité).
+® Remarque
+Un critère se mesure par des métriques (nombre de dépendances, complexité, couverture de tests…).
+40 / 50
+===== page 99 =====
+De la caractéristique à la métrique (norme ISO 25010)
+Maintenabilité
+(caractéristique)
+Modularité Nombre de dépendances
+Réutilisabilité Code réutilisé (%)
+Analysabilité Taux de commentaires
+Modifiabilité Complexité des méthodes
+Testabilité Couverture des tests
+Caractéristique (facteur) Sous-caractéristiques (critères) Métriques
+Ď Propriété
+Une caractéristique dépend de plusieurs sous-caractéristiques; chacune est évaluée par des métriques.
+(Vocabulaire : la norme dit « caractéristique », ce cours dit « facteur » ; sous-caractéristique = critère.)
+41 / 50
+===== page 101 =====
+Mesurer la qualité aujourd’hui
+ʢ Principe
+Les métriques ne se calculent plus à la main : des outils les mesurent automatiquement, à chaque
+modification du code.
+Code
+modifié
+Tests
+automatiques
+Mesures
+sur le code
+Rapport
+de qualité
+JUnit JaCoCo, SonarQube
+¬ Exemple : le GAB
+On change le plafond de retrait. Les tests se relancent
+seuls : si l’un échoue, on le voit avant la livraison.
+® Remarque
+JUnit lance les tests; JaCoCo mesure la couverture des
+tests; SonarQube analyse le code (complexité,
+duplication). Un outil mesure : il ne remplace pas la
+relecture par un collègue.
+42 / 50
+===== page 102 =====
+Principaux facteurs de qualité
+Facteur Définition Exemple (GAB)
+Correction (validité) Fait exactement ce que prévoit la
+spécification
+Le solde affiché est exact
+Robustesse Réagit correctement aux situations
+anormales
+Carte illisible : message clair, pas de
+plantage
+Fiabilité Fonctionne sans défaillance dans le temps Disponible 24 h/24
+Efficacité Utilise bien les ressources (temps,
+mémoire)
+Réponse en moins de 3 s
+Utilisabilité Facile à apprendre et à utiliser Écrans simples, plusieurs langues
+Intégrité / sécurité Protège les données contre les accès non
+autorisés
+Code secret, chiffrement
+Maintenabilité Facile à corriger et à modifier Changer le plafond de retrait
+Extensibilité Facile à étendre par de nouvelles fonctions Ajouter le paiement de factures
+Réutilisabilité Des parties réutilisables ailleurs Module d’authentification
+Portabilité Fonctionne sur d’autres plateformes Changer de système d’exploitation
+43 / 50
+===== page 103 =====
+La norme ISO/IEC 25010
+Qualité du produit logiciel
+Adéquation
+fonctionnelle
+Efficacité de
+performance Compatibilité Utilisabilité
+Fiabilité Sécurité Maintenabilité Portabilité
+® Remarque
+Version 2011 : 8 caractéristiques, chacune découpée en sous-caractéristiques (ex. : maintenabilité =
+modularité, réutilisabilité, analysabilité, modifiabilité, testabilité). Les facteurs du tableau précédent s’y
+rattachent (robustesse → fiabilité; extensibilité, réutilisabilité → maintenabilité). Une révision publiée en
+2023 a réorganisé et renommé certaines caractéristiques.
+44 / 50
+===== page 105 =====
+Exemple : les qualités visées par Java
+Prog.java
+javac
+Prog.class
+(bytecode)
+JVM
+Windows
+JVM
+Linux
+JVM
+macOS
+¬ Livre blanc de Java
+Portable : le même bytecode s’exécute sur toute
+machine virtuelle.
+Robuste : vérifications à la compilation et à
+l’exécution, pas de pointeurs, gestion automatique de la
+mémoire.
+Orienté objet : favorise la modularité et la
+réutilisation.
+45 / 50
+===== page 107 =====
+Qualité et approche objet
+Concept objet Facteur favorisé Pourquoi ?
+Encapsulation Intégrité, maintenabilité Les données ne sont modifiables que
+par les méthodes
+Modularité (classes,
+packages)
+Maintenabilité Une modification reste locale
+Héritage Réutilisabilité On réutilise le code d’une classe
+existante
+Polymorphisme,
+interfaces
+Extensibilité On ajoute une classe sans modifier le
+reste
+Á Réutiliser n’est pas tout
+L’héritage seul ne garantit pas un bon logiciel : la maintenabilité et l’extensibilité sont souvent plus
+importantes que la réutilisation.
+46 / 50
+===== page 110 =====
+Les facteurs de qualité peuvent s’opposer
+¬ Compromis fréquents
+Efficacité vs portabilité (code optimisé pour
+une machine précise)
+Sécurité vs utilisabilité (authentification plus
+contraignante)
+Extensibilité vs simplicité (plus
+d’abstractions)
+Ď En pratique
+On priorise les facteurs selon le contexte : la
+sécurité pour une banque, l’efficacité pour un jeu
+vidéo, la fiabilité pour un système médical.
+Ï À retenir
+Les priorités de qualité sont fixées dès les besoins non fonctionnels et guident les choix de conception.
+47 / 50
+===== page 111 =====
+Exercice 1.4 : facteurs de qualité E 10 min
+ș En séance
+Choisissez les trois facteurs de qualité prioritaires pour chaque logiciel, justifiez, puis citez un conflit
+possible entre deux de vos choix.
+(a) Une application bancaire en ligne.
+(b) Un jeu vidéo multijoueur.
+(c) Le système de contrôle d’un avion.
+® Facteurs au choix
+correction, robustesse, fiabilité, efficacité, utilisabilité, sécurité, maintenabilité, extensibilité, réutilisabilité,
+portabilité.
+48 / 50
+===== page 114 =====
+Synthèse du chapitre
+Besoins
+Quoi ? pour qui ?
+Analyse
+Modèle du domaine
+Conception
+Comment ?
+Code
+Java
+Tests
+Validation
+itérations
+Qualité : facteurs et critères suivis tout au long du cycle
+Ï À retenir
+Le cycle de vie organise le développement; les approches itératives sont aujourd’hui dominantes.
+Les besoins disent quoi, l’analyse modélise le problème, la conception construit la solution.
+Couplage faible et cohésion forte favorisent la qualité, en particulier la maintenabilité.
+49 / 50
+===== page 115 =====
+Travaux dirigés : TD 1
+N° Exercice Durée Quand ?
+1.1 Choisir un cycle de vie 5 min en séance
+1.2 Besoins fonctionnels et non fonctionnels (GAB) 10 min en séance
+1.3 Analyse linguistique (bibliothèque) 10 min en séance
+1.4 Facteurs de qualité 10 min en séance
+1.5 Question de cours (bonus) 5 min à la maison
+ș Exercice 1.5 (bonus) : question de cours
+Pourquoi une erreur de spécification coûte-t-elle plus cher à corriger en production qu’au moment de la
+spécification ?
+50 / 50

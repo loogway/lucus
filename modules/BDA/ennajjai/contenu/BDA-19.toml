@@ -1,0 +1,73 @@
+a_retenir = "Un package regroupe variables, procédures et fonctions : la SPÉCIFICATION déclare ce qui est public, le CORPS contient le code et ce qui est privé."
+memo = [
+  "CREATE [OR REPLACE] PACKAGE nom AS ... en-têtes, variables, exceptions ... END nom;   (spécification = interface publique).",
+  "CREATE [OR REPLACE] PACKAGE BODY nom AS ... code complet ... END nom;   (corps).",
+  "Appel : nom_package.element   (GEST_EMP.MASSE_SALAIRE, PAIE.NBR_AUG).",
+  "Déclaré seulement dans le corps = PRIVÉ : invisible de l'extérieur.",
+  "Les variables d'un package persistent pendant toute la SESSION, après le premier appel.",
+  "Surcharge : plusieurs sous-programmes de même nom, distingués par leurs paramètres. Avantages : maintenance, partage, modularité, extensibilité, réutilisabilité.",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN.
+Définition (p. 162) : un package est un ensemble de VARIABLES, PROCÉDURES et FONCTIONS regroupées dans un objet.
+Avantages (p. 162) : maintenance, partage, modularité, extensibilité, réutilisabilité.
+
+Deux parties, deux ordres CREATE (p. 164) :
+
+   CREATE [OR REPLACE] PACKAGE nom_package AS             -- SPÉCIFICATION : ce que l'extérieur peut utiliser
+     PROCEDURE p1 (...);
+     FUNCTION f1 (...) RETURN type;
+     variables, exceptions
+   END nom_package;
+   /
+   CREATE [OR REPLACE] PACKAGE BODY nom_package AS        -- CORPS : le code
+     PROCEDURE p1 (...) IS BEGIN ... END p1;
+     FUNCTION f1 (...) RETURN type IS BEGIN ... RETURN ...; END f1;
+   END nom_package;
+   /
+
+Exemple minimal d'appel (p. 168) :
+   GEST_EMP.EMP_LE_PLUS_PAYE(v_nom, v_sal);      v_masse := GEST_EMP.MASSE_SALAIRE();
+
+Remarques (p. 173) :
+   - les objets déclarés dans la spécification ou le corps PERSISTENT pendant toute la session, après le
+     premier appel au package (exemple : le compteur NBR_AUG, p. 169-172) ;
+   - on peut initialiser les variables dans un bloc BEGIN ... END placé à la fin du corps ;
+   - SURCHARGE : plusieurs procédures ou fonctions peuvent porter le même nom (exemple CA, p. 174-175).
+
+Gestion (p. 165) : ALTER PACKAGE nom COMPILE [BODY];   DROP PACKAGE BODY nom;   DROP PACKAGE nom;
+
+Pièges : l'en-tête dans le corps doit être IDENTIQUE à celui de la spécification ; un sous-programme déclaré
+dans la spécification mais absent du corps empêche le corps de compiler (PLS-00323) ; dans le corps, un
+sous-programme privé doit être écrit avant ceux qui l'appellent.
+'''
+
+[[quiz]]
+q = "Une fonction est écrite dans le corps d'un package mais n'apparaît pas dans la spécification. Elle est :"
+choix = ["Publique", "Privée : utilisable seulement à l'intérieur du package", "Invalide : le package ne compile pas", "Supprimée à la compilation"]
+bonne = 2
+expl = "La spécification est l'interface publique ; ce qui n'existe que dans le corps est privé."
+
+[[quiz]]
+q = "PAIE.NBR_AUG vaut 5 après un premier appel de PAIE.AUGMENTER. Dans la MÊME session, un second appel augmente 2 employés. NBR_AUG vaut :"
+choix = ["2", "5", "7", "0"]
+bonne = 3
+expl = "Les variables d'un package persistent le long de la session (p. 173) : le compteur se cumule (5 + 2)."
+
+[[quiz]]
+q = "Et dans une AUTRE session qui n'a encore jamais appelé le package, PAIE.NBR_AUG vaut :"
+choix = ["7", "5", "0 (sa valeur initiale)", "NULL"]
+bonne = 3
+expl = "Chaque session a sa propre copie des variables de package, initialisée à son premier appel."
+
+[[quiz]]
+q = "Qu'appelle-t-on surcharge dans un package ?"
+choix = ["Un package trop volumineux", "Plusieurs procédures ou fonctions de même nom, distinguées par leurs paramètres", "Le remplacement d'un package par OR REPLACE", "L'appel d'un package par un autre"]
+bonne = 2
+expl = "Page 173-175 : CA(NO_EMP) et CA(NO_EMP, NO_CLI) portent le même nom."
+
+[[quiz]]
+q = "Comment appelle-t-on la fonction MASSE_SALAIRE du package GEST_EMP ?"
+choix = ["MASSE_SALAIRE.GEST_EMP", "GEST_EMP.MASSE_SALAIRE", "EXECUTE PACKAGE GEST_EMP", "GEST_EMP->MASSE_SALAIRE"]
+bonne = 2
+expl = "Notation pointée : nom_package.nom_element (p. 168)."

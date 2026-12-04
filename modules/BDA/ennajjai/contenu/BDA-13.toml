@@ -1,0 +1,68 @@
+a_retenir = "Une transaction est un tout ou rien : COMMIT valide tout, ROLLBACK annule tout, ROLLBACK TO revient à un SAVEPOINT ; un ordre DDL valide implicitement."
+memo = [
+  "Transaction = suite d'opérations formant une seule unité logique (ex. : débit + crédit d'un virement).",
+  "ACID : Atomicité (tout ou rien), Cohérence (état cohérent -> état cohérent), Isolation (invisible aux autres avant validation), Durabilité (validé = permanent).",
+  "Oracle : début IMPLICITE (connexion ou fin de la transaction précédente) ; fin par COMMIT ou ROLLBACK.",
+  "SAVEPOINT p; ... ROLLBACK TO p; annule ce qui suit p, la transaction continue ; COMMIT efface tous les savepoints.",
+  "Un ordre DDL (CREATE, ALTER, DROP) fait un COMMIT implicite et ne peut pas être annulé.",
+  "Sortie normale (EXIT) = COMMIT ; fermeture brutale de la session = ROLLBACK ; SET TRANSACTION READ ONLY interdit le DML (ORA-01456).",
+]
+fiche = '''
+Définition (p. 9, 69) : une transaction est un ensemble d'opérations exécutées comme UNE SEULE unité logique.
+Exemple (p. 68) : un virement = UPDATE compte 1 (-100) + UPDATE compte 2 (+100). Les deux, ou aucun.
+
+Propriétés ACID (p. 70-74) :
+   Atomicité    toutes les opérations sont validées, ou toutes annulées (tout ou rien)
+   Cohérence    (« consistance ») la base passe d'un état cohérent à un autre état cohérent
+   Isolation    les résultats ne sont visibles des autres transactions qu'une fois la transaction validée
+   Durabilité   les effets d'une transaction validée sont permanents, même après une panne
+
+Sous Oracle (p. 78) : le début est IMPLICITE (connexion, ou fin de la transaction précédente).
+   COMMIT;             valide entièrement la transaction
+   ROLLBACK;           annule entièrement la transaction
+   SAVEPOINT p1;       pose un point de contrôle
+   ROLLBACK TO p1;     annule ce qui a été fait APRÈS p1 (annulation partielle), la transaction continue
+   SET TRANSACTION READ ONLY;   transaction en lecture seule (p. 82 : ORA-01456 sur tout INSERT/UPDATE/DELETE)
+
+Exemple minimal (p. 84-88) :
+   INSERT INTO trans VALUES (1, 'Rachid');  SAVEPOINT P1;
+   INSERT INTO trans VALUES (2, 'Said');
+   ROLLBACK TO P1;      -- Said annulé, Rachid toujours là (pas encore validé)
+   COMMIT;              -- Rachid validé
+
+Conclusions du TP (p. 94-96) : CREATE, ALTER, DROP ne sont pas transactionnels : ils valident (COMMIT
+implicite) tout ce qui précède et ne peuvent pas être annulés. EXIT valide ; une fermeture brutale annule.
+
+Piège : après un COMMIT, ROLLBACK ne peut plus rien annuler. Et un ROLLBACK (sans TO) annule TOUT, même s'il
+y a des savepoints (exemple 3, p. 89).
+'''
+
+[[quiz]]
+q = "Quelle propriété ACID garantit qu'un virement n'est jamais fait à moitié ?"
+choix = ["Atomicité", "Cohérence", "Isolation", "Durabilité"]
+bonne = 1
+expl = "Atomicité : soit toutes les opérations sont validées, soit toutes sont annulées (p. 71)."
+
+[[quiz]]
+q = "La session A insère une ligne sans COMMIT. La session B fait un SELECT sur la même table. B voit-elle la ligne ?"
+choix = ["Oui, immédiatement", "Non, pas avant que A valide : c'est l'isolation", "Oui, mais avec un avertissement", "Non, même après le COMMIT de A"]
+bonne = 2
+expl = "Isolation (p. 73) : les résultats d'une transaction ne sont visibles aux autres qu'une fois validée."
+
+[[quiz]]
+q = "INSERT a ; SAVEPOINT P1 ; INSERT b ; SAVEPOINT P2 ; INSERT c ; ROLLBACK TO P1 ; COMMIT ;  Que contient la table ?"
+choix = ["a, b, c", "a et b", "a seulement", "Rien"]
+bonne = 3
+expl = "ROLLBACK TO P1 annule tout ce qui suit P1 (b et c) ; le COMMIT valide a."
+
+[[quiz]]
+q = "INSERT a ; SAVEPOINT P1 ; INSERT b ; ROLLBACK ;  Que contient la table ?"
+choix = ["a et b", "a seulement", "b seulement", "Rien"]
+bonne = 4
+expl = "ROLLBACK sans TO annule toute la transaction, savepoints compris (exemple 3, p. 89)."
+
+[[quiz]]
+q = "INSERT a ; INSERT b ; ALTER TABLE t ADD (c NUMBER) ; ROLLBACK ;  Que contient la table ?"
+choix = ["Rien, et la colonne c n'existe pas", "a et b, et la colonne c existe", "a et b, mais la colonne c n'existe pas", "Rien, mais la colonne c existe"]
+bonne = 2
+expl = "Le DDL fait un COMMIT implicite : a et b sont validés, la colonne est créée, le ROLLBACK n'a plus rien à annuler."

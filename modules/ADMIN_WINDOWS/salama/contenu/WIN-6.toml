@@ -1,0 +1,117 @@
+a_retenir = "Groupe de travail : chaque PC gère ses comptes. Domaine : une base commune, gérée par un contrôleur de domaine (DC) dans NTDS.dit. Domaine < arbre (même nom DNS) < forêt (même schéma et catalogue global). SYSVOL contient les GPO et les scripts."
+fiche = '''
+WORKGROUP CONTRE DOMAINE (p. 43)
+                       Groupe de travail                Domaine
+   Comptes             sur chaque PC                    une base commune, sur le DC
+   Serveur central     non                              oui
+   Administration      PC par PC                        centralisée, avec des GPO
+   Image               chacun a la clé de sa maison     un immeuble avec un gardien et un badge unique
+
+DOMAINE, AD, DC : NE PAS LES CONFONDRE (p. 43-44)
+   Domaine                 l'ESPACE LOGIQUE qui regroupe utilisateurs, PC et ressources      hightech.local
+   Active Directory (AD DS)  le SERVICE qui crée et gère le domaine
+   Contrôleur de domaine   le SERVEUR qui héberge la base NTDS.dit et authentifie            srv-ad.lab.local
+
+LA STRUCTURE (p. 44-46), du plus petit au plus grand
+   OU       un dossier DANS un domaine, pour classer et appliquer des GPO        OU=Comptabilité
+   DOMAINE  base commune, politique de sécurité commune, nom DNS commun
+   ARBRE    domaines avec le MÊME espace de noms, parent-enfant                  hightech.local -> agdal.hightech.local
+   FORÊT    tout en haut : un ou plusieurs arbres, MÊME SCHÉMA, MÊME CATALOGUE GLOBAL, confiances automatiques
+            lab.local et entreprise.com peuvent être dans la même forêt malgré des noms différents
+   Schéma = la définition des objets possibles (un utilisateur a un nom, un téléphone...).
+
+LE CONTRÔLEUR DE DOMAINE (p. 47) : héberge NTDS.dit, authentifie, réplique vers les autres DC, fournit LDAP, Kerberos et DNS.
+   Au moins 1 par domaine, 2 conseillés (tolérance de panne).
+
+LES SERVICES DE LA FAMILLE AD (p. 48)
+   AD DS  les comptes, le principal       AD LDS  annuaire allégé, sans domaine      AD CS  CERTIFICATS
+   AD FS  FÉDÉRATION, authentification unique (SSO)                                  AD RMS protection des DOCUMENTS
+
+LES MOTS À DÉFINIR (p. 49-51)
+   CATALOGUE GLOBAL  TOUS les objets de la forêt, mais une PARTIE de leurs attributs. Recherche rapide + groupes universels
+                     à la connexion. Par défaut : le premier DC de la forêt.
+   RODC              DC en LECTURE SEULE, pour une agence peu protégée. Peu de mots de passe en cache (liste PRP).
+   DSRM              mode de démarrage pour RÉPARER la base AD. Son mot de passe est choisi à l'installation d'AD DS.
+   NetBIOS           ancien nom court, 15 caractères maximum : ENTREPRISE au lieu de entreprise.local.
+   NTDS.dit          LE fichier de la base : C:\Windows\NTDS\NTDS.dit
+   SYSVOL            dossier partagé sur chaque DC : GPO + SCRIPTS de connexion. C:\Windows\SYSVOL\sysvol\<domaine>\
+                     Répliqué par FRS (ancien) ou DFS-R. Sans SYSVOL : plus de GPO ni de scripts.
+
+QUI EST RÉPLIQUÉ OÙ ? (p. 51)
+   Objets du domaine            entre les DC du MÊME DOMAINE
+   Configuration + schéma       dans TOUTE LA FORÊT
+   Catalogue global (partiel)   entre les serveurs de catalogue global
+
+EXERCICE CORRIGÉ : « lab.local, paris.lab.local, lyon.lab.local, entreprise.com, dans une même organisation AD »
+   4 domaines.   2 arbres : celui de lab.local (3 domaines) et celui d'entreprise.com (1 domaine).   1 forêt.
+   Il faut donc au moins 4 DC (un par domaine), 8 conseillés.   Un seul schéma.
+'''
+memo = [
+  "Domaine = espace ; AD DS = service ; DC = serveur.",
+  "OU < domaine < arbre < forêt.",
+  "Arbre = même nom DNS ; forêt = même schéma et même catalogue global.",
+  "NTDS.dit = base AD ; SYSVOL = GPO et scripts.",
+  "Catalogue global = tous les objets, une partie des attributs.",
+  "RODC = lecture seule, agences ; DSRM = réparation.",
+  "AD CS certificats ; AD FS SSO ; AD RMS documents.",
+  "NetBIOS : 15 caractères maximum.",
+]
+pieges = ["Confondre domaine et contrôleur de domaine.", "Croire que le catalogue global contient TOUS les attributs.", "Confondre NTDS.dit (comptes) et SYSVOL (GPO, scripts).", "Croire que tous les domaines d'une forêt ont le même nom DNS : ça, c'est l'arbre."]
+
+[[quiz]]
+q = "Quelle est la principale différence entre un groupe de travail et un domaine ?"
+choix = ["Le groupe de travail est plus sûr", "Dans un domaine, les comptes sont centralisés", "Le domaine n'a pas besoin de serveur", "Le groupe de travail utilise des GPO de domaine"]
+bonne = 2
+expl = "Page 43."
+
+[[quiz]]
+q = "Que contient NTDS.dit ?"
+choix = ["Les GPO et les scripts", "Les journaux DHCP", "Les zones DNS publiques", "La base de données d'Active Directory"]
+bonne = 4
+expl = "Page 50 : utilisateurs, groupes, ordinateurs..."
+
+[[quiz]]
+q = "lab.local et entreprise.com partagent le même schéma et le même catalogue global. Ils sont :"
+choix = ["Dans la même forêt", "Dans le même arbre", "Dans la même OU", "Dans le même domaine"]
+bonne = 1
+expl = "Page 46. Un arbre exigerait le même espace de noms DNS."
+
+[[quiz]]
+q = "Le dossier SYSVOL n'est plus disponible. Quelle conséquence ?"
+choix = ["Les comptes sont effacés", "Le DHCP s'arrête", "Les GPO et les scripts de connexion ne fonctionnent plus", "Le schéma change"]
+bonne = 3
+expl = "Page 51."
+
+[[quiz]]
+q = "Une petite agence a un local mal protégé. Quel contrôleur y installer ?"
+choix = ["Un catalogue global modifiable", "Un RODC", "Un serveur AD CS", "Un Windows 10 Pro"]
+bonne = 2
+expl = "Page 49 : lecture seule, aucune modification malveillante répliquée en cas de vol."
+
+[[quiz]]
+q = "Que contient le catalogue global ?"
+choix = ["Tous les objets de la forêt avec tous leurs attributs", "Seulement les objets du domaine local", "Seulement les GPO", "Tous les objets de la forêt, avec une partie de leurs attributs"]
+bonne = 4
+expl = "Page 49."
+
+[[quiz]]
+q = "La base AD est corrompue et le DC ne démarre plus normalement. Quel mode utiliser ?"
+choix = ["DSRM", "RODC", "NetBIOS", "AD FS"]
+bonne = 1
+expl = "Pages 49-50. Il faut le mot de passe choisi à l'installation d'AD DS."
+
+[[quiz]]
+q = "Quel service de la famille AD gère les certificats ?"
+choix = ["AD FS", "AD LDS", "AD CS", "AD RMS"]
+bonne = 3
+expl = "Page 48 : Certificate Services."
+
+[[quiz]]
+q = "Combien d'ARBRES y a-t-il ici, dans une seule forêt ?"
+code = '''lab.local
+paris.lab.local
+lyon.lab.local
+entreprise.com'''
+choix = ["1", "2", "3", "4"]
+bonne = 2
+expl = "Pages 45-46 : un arbre par espace de noms, lab.local et entreprise.com. Cela fait 4 domaines."

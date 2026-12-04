@@ -1,0 +1,60 @@
+a_retenir = "GROUP BY fabrique des groupes, les fonctions d'agrégation les résument, WHERE filtre les lignes avant et HAVING filtre les groupes après."
+memo = [
+  "Fonctions d'agrégation : COUNT(*), SUM(col), AVG(col), MIN(col), MAX(col).",
+  "Toute colonne du SELECT hors agrégat doit figurer dans le GROUP BY (sinon ORA-00979).",
+  "WHERE = condition sur les lignes (avant regroupement) ; HAVING = condition sur les groupes (après).",
+  "Ordre : SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ...",
+  "Sans GROUP BY, un agrégat rend toujours UNE ligne ; SUM d'aucune ligne = NULL, COUNT d'aucune ligne = 0.",
+  "NVL(SUM(TOTAL), 0) remplace le NULL par 0 : réflexe à avoir en PL/SQL.",
+]
+fiche = '''
+Fonctions d'agrégation (p. 8) : COUNT, SUM, AVG, MIN, MAX. Elles résument plusieurs lignes en UNE valeur.
+
+Squelette complet, dans l'ordre obligatoire :
+   SELECT   colonne_de_groupe, FONCTION(colonne)
+   FROM     table
+   [WHERE   condition sur les lignes]
+   GROUP BY colonne_de_groupe
+   [HAVING  condition sur les groupes]
+   [ORDER BY ...];
+
+Exemple minimal :
+   SELECT CLIENT_NO, SUM(TOTAL)
+   FROM   E_COMMANDE
+   GROUP  BY CLIENT_NO
+   HAVING SUM(TOTAL) > 100000;
+
+Sans GROUP BY, la table entière forme un seul groupe :
+   SELECT COUNT(*), SUM(TOTAL) FROM E_COMMANDE WHERE CLIENT_NO = 5;     -- rend 1 ligne : 0 et NULL
+
+Cette dernière forme est essentielle en PL/SQL : comme elle rend toujours exactement une ligne, elle
+s'utilise sans risque avec SELECT ... INTO.
+
+Pièges :
+   - WHERE SUM(TOTAL) > 100000 est interdit (ORA-00934) : une condition sur un agrégat va dans HAVING ;
+   - SUM, AVG, MIN, MAX rendent NULL s'il n'y a aucune ligne ; COUNT rend 0.
+'''
+
+[[quiz]]
+q = "Où placer la condition « somme des commandes supérieure à 100000 » ?"
+choix = ["Dans WHERE", "Dans HAVING", "Dans ORDER BY", "Dans GROUP BY"]
+bonne = 2
+expl = "Une condition portant sur une fonction d'agrégation se met dans HAVING (WHERE donnerait ORA-00934)."
+
+[[quiz]]
+q = "SELECT VILLE, NOM, COUNT(*) FROM E_CLIENT GROUP BY VILLE; donne :"
+choix = ["Le nombre de clients par ville", "Erreur : NOM n'est ni agrégé ni dans le GROUP BY", "Une ligne par client", "Le nombre de noms différents"]
+bonne = 2
+expl = "ORA-00979 : toute colonne du SELECT doit être dans le GROUP BY ou dans une fonction d'agrégation."
+
+[[quiz]]
+q = "Le client 5 n'a aucune commande. Que rend : SELECT COUNT(*), SUM(TOTAL) FROM E_COMMANDE WHERE CLIENT_NO = 5 ?"
+choix = ["Aucune ligne", "Une ligne : 0 et 0", "Une ligne : 0 et NULL", "Une erreur"]
+bonne = 3
+expl = "Sans GROUP BY un agrégat rend toujours une ligne. COUNT donne 0, SUM donne NULL (d'où NVL)."
+
+[[quiz]]
+q = "Quelle est la différence entre WHERE et HAVING ?"
+choix = ["Aucune, ce sont des synonymes", "WHERE filtre les lignes avant le regroupement, HAVING filtre les groupes après", "HAVING filtre les lignes, WHERE les groupes", "HAVING ne s'utilise qu'avec ORDER BY"]
+bonne = 2
+expl = "WHERE s'applique ligne par ligne, avant GROUP BY ; HAVING s'applique aux groupes déjà formés."

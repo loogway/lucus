@@ -1,0 +1,111 @@
+id = 9
+titre = "Affectation depuis la base : SELECT ... INTO (TP séance 1, question 1)"
+chapitre = "5 - Assignation des variables et affectation"
+pages = "25-35, 62"
+difficulte = 1
+duree_min = 20
+notions = [":=", "&variable (saisie clavier)", "SELECT ... INTO", "%TYPE", "NVL sur un agrégat"]
+style = "script"
+base = "exemples"
+relire = "p. 27-30 (saisie avec &), p. 34-35 (SELECT ... INTO, exemples 1 à 3)"
+
+enonce = '''
+TP séance 1, question 1, généralisée. Écrivez un bloc anonyme qui lit un numéro de client dans la
+variable de substitution &NUMERO et affiche DEUX lignes :
+
+   Client <numéro> : <nom> (<ville>)
+   Commandes : <nombre de commandes> pour un total de <somme des TOTAL>
+
+Exemple avec NUMERO = 3 :
+   Client 3 : Miliani (Casa)
+   Commandes : 1 pour un total de 50030
+
+Contraintes :
+  - le nom et la ville sont lus par UN SEUL SELECT ... INTO (deux colonnes, deux variables) ;
+  - les variables qui reçoivent des colonnes sont déclarées avec %TYPE ;
+  - pour un client sans commande, la deuxième ligne doit être « Commandes : 0 pour un total de 0 »
+    (attention : SUM sur aucune ligne rend NULL, pas 0).
+'''
+
+indices = [
+  "SELECT NOM, VILLE INTO v_nom, v_ville FROM E_CLIENT WHERE NO = v_numero;  (autant de variables que de colonnes, dans le même ordre)",
+  "Un SELECT avec COUNT(*) ou SUM(...) sans GROUP BY rend toujours exactement une ligne : parfait pour INTO.",
+  "NVL(SUM(TOTAL), 0) remplace le NULL par 0 quand le client n'a aucune commande.",
+]
+
+solution = '''
+DECLARE
+  v_numero E_CLIENT.NO%TYPE := &NUMERO;          -- valeur saisie au clavier (substitution)
+  v_nom    E_CLIENT.NOM%TYPE;                    -- %TYPE : suit le type de la colonne
+  v_ville  E_CLIENT.VILLE%TYPE;
+  v_nb     NUMBER;
+  v_total  E_COMMANDE.TOTAL%TYPE;
+BEGIN
+  SELECT NOM, VILLE INTO v_nom, v_ville          -- une ligne, deux colonnes, deux variables
+  FROM   E_CLIENT
+  WHERE  NO = v_numero;
+
+  SELECT COUNT(*), NVL(SUM(TOTAL), 0)            -- agrégats sans GROUP BY : toujours une ligne
+  INTO   v_nb, v_total                           -- NVL : SUM rend NULL s'il n'y a aucune commande
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = v_numero;
+
+  DBMS_OUTPUT.PUT_LINE('Client ' || v_numero || ' : ' || v_nom || ' (' || v_ville || ')');
+  DBMS_OUTPUT.PUT_LINE('Commandes : ' || v_nb || ' pour un total de ' || v_total);
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Client 3 : Miliani (Casa)');
+  DBMS_OUTPUT.PUT_LINE('Commandes : 1 pour un total de 50030');
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 3"
+entrees = { NUMERO = "3" }
+
+[[cas.verifs]]
+type = "output"
+titre = "client 3"
+ordre = true
+nb_lignes = 2
+attendu = ['^Client 3 : Miliani \(Casa\)\s*$', '^Commandes : 1 pour un total de 50030\s*$']
+msg = "Attendu : « Client 3 : Miliani (Casa) » puis « Commandes : 1 pour un total de 50030 »."
+
+[[cas.verifs]]
+type = "source"
+titre = "SELECT ... INTO et %TYPE utilisés"
+exige = ['SELECT\s+\w+\s*,\s*\w+\s+INTO\s+\w+\s*,\s*\w+', '%TYPE']
+msg = "L'énoncé demande un seul SELECT de deux colonnes INTO deux variables, déclarées avec %TYPE."
+
+[[cas]]
+nom = "client aux données modifiées"
+cache = true
+entrees = { NUMERO = "1" }
+avant = '''
+UPDATE E_CLIENT SET VILLE = 'Sale' WHERE NO = 1;
+INSERT INTO E_COMMANDE VALUES (11, 1, DATE '2004-02-01', DATE '2004-02-05', 1, 1000);
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "client 1 avec d'autres données"
+ordre = true
+attendu = ['^Client 1 : Idrissi \(Sale\)\s*$', '^Commandes : 4 pour un total de 182000\s*$']
+msg = "Les valeurs doivent être lues dans la base pour le numéro saisi."
+
+[[cas]]
+nom = "client sans commande"
+cache = true
+entrees = { NUMERO = "12" }
+
+[[cas.verifs]]
+type = "output"
+titre = "client 12, aucune commande"
+ordre = true
+attendu = ['^Client 12 : Chraibi \(Marrakech\)\s*$', '^Commandes : 0 pour un total de 0\s*$']
+msg = "Pour un client sans commande, SUM rend NULL : il faut afficher 0 (pensez à NVL)."

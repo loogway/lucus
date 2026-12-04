@@ -1,0 +1,121 @@
+a_retenir = "3 fichiers : /etc/passwd (les comptes, 7 champs), /etc/shadow (mots de passe hachés + expiration), /etc/group (groupes). useradd -m -s crée, usermod -aG ajoute à un groupe SANS retirer les autres. sudoers s'édite toujours avec visudo."
+fiche = '''
+/etc/passwd : 7 CHAMPS (p. 34), à savoir dans l'ordre
+   ahmed : x : 1000 : 1000 : Ahmed : /home/ahmed : /bin/bash
+   nom     |   UID    GID    nom     dossier       shell
+           |          principal  complet  personnel
+           x = le mot de passe est dans /etc/shadow
+   UID 0 = root. Les utilisateurs normaux commencent à 1000 (UID_MIN dans /etc/login.defs).
+
+/etc/shadow : MOTS DE PASSE (p. 35), lisible seulement par root
+   ahmed:$6$HT6Ax...:19500:0:99999:7:::            nom:hash:lastchg:min:max:warn:inactive:expire
+   $6$ = SHA-512       19500 = dernière modification, en JOURS depuis le 1er janvier 1970 (ici le 23 mai 2023)
+   0 = min (jours avant de pouvoir rechanger)      99999 = max (durée de validité)      7 = warn (alerte 7 jours avant)
+   Le tableau du cours dit « 7 = délai avant expiration » : comprends « délai d'AVERTISSEMENT avant expiration ».
+
+/etc/group (p. 35)      sudo:x:27:ahmed,admin      = nom : mot de passe (rare) : GID : membres
+
+UTILISATEURS (p. 35-36)
+   sudo useradd -m -s /bin/bash ahmed     -m crée /home/ahmed   -s shell   -d autre dossier   -u UID   -g groupe PRINCIPAL
+   sudo passwd ahmed                      définir ou changer le mot de passe
+   sudo usermod -l nouveau ahmed          changer le nom de connexion
+   sudo usermod -d /home/nouveau -m ahmed déplacer le dossier personnel
+   sudo usermod -s /bin/zsh ahmed         changer le shell
+   sudo userdel ahmed                     supprime le compte, GARDE /home         userdel -r : supprime AUSSI /home
+   adduser = version interactive de Debian/Ubuntu (crée le /home, demande le mot de passe).
+
+GROUPES (p. 36-37)
+   sudo groupadd devs        sudo groupdel devs        groups ahmed        id ahmed
+   sudo usermod -aG devs ahmed        -G = groupes SECONDAIRES, -a = AJOUTER
+   LE piège : usermod -G devs ahmed (sans -a) retire ahmed de TOUS ses autres groupes secondaires, dont sudo.
+   Complément : ahmed doit se reconnecter pour que le nouveau groupe soit actif.
+
+SUDO (p. 37)
+   Format :    qui   machines=(en_tant_que)   commandes
+   root    ALL=(ALL:ALL) ALL
+   %ops    ALL=(root) /usr/bin/systemctl restart ssh          % = un GROUPE ; ici une seule commande autorisée
+   backup  ALL=(root) NOPASSWD: /usr/local/bin/sauvegarde.sh  sans mot de passe : seulement pour un script maîtrisé
+   sudo visudo -f /etc/sudoers.d/ops   TOUJOURS visudo : il vérifie la syntaxe (une erreur peut bloquer sudo).
+   sudo -l   ce que j'ai le droit de faire.        Groupe administrateur : sudo (Debian/Ubuntu), wheel (RHEL).
+   Chaque appel à sudo est journalisé.
+
+EXPIRATION ET VERROUILLAGE (p. 38)
+   chage -l ahmed                  voir la politique
+   chage -M 90 -W 7 ahmed          mot de passe valable 90 jours, alerte 7 jours avant
+   chage -E 2027-06-30 stagiaire   le COMPTE expire à cette date
+   passwd -l ahmed / -u ahmed      verrouiller / déverrouiller le mot de passe
+   usermod -s /usr/sbin/nologin svc   compte de service sans shell
+   /etc/login.defs = valeurs par défaut.     /etc/skel/ = modèle copié dans chaque nouveau /home.
+
+EXERCICE CORRIGÉ : « Sara, shell bash, groupe devs, mot de passe à changer tous les 60 jours, stage fini le 30/06/2027 »
+   sudo groupadd devs          sudo useradd -m -s /bin/bash -G devs sara          sudo passwd sara
+   sudo chage -M 60 -E 2027-06-30 sara          id sara ; sudo chage -l sara      (vérifier)
+'''
+memo = [
+  "passwd : nom, x, UID, GID, commentaire, home, shell.",
+  "shadow : nom, hash, lastchg, min, max, warn, inactive, expire.",
+  "useradd -m -s /bin/bash ahmed puis passwd ahmed.",
+  "usermod -aG groupe user : ne jamais oublier -a.",
+  "userdel -r supprime aussi /home.",
+  "visudo pour sudoers ; %groupe ; sudo -l.",
+  "chage -M (mot de passe), -E (compte), -W (alerte), -l (voir).",
+  "passwd -l verrouille, -u déverrouille.",
+]
+pieges = ["usermod -G sans -a.", "Chercher les mots de passe dans /etc/passwd.", "Confondre chage -M (durée du mot de passe) et chage -E (date de fin du compte).", "Modifier /etc/sudoers avec nano.", "Confondre -g (principal) et -G (secondaires)."]
+
+[[quiz]]
+q = "Dans cette ligne, que signifie le deuxième 1000 ?"
+code = '''ahmed:x:1000:1000:Ahmed:/home/ahmed:/bin/bash'''
+choix = ["L'UID", "Le GID du groupe principal", "Le nombre de jours de validité", "Le PID du shell"]
+bonne = 2
+expl = "Page 34 : nom, x, UID, GID, commentaire, dossier personnel, shell."
+
+[[quiz]]
+q = "ahmed est dans sudo et docker. Tu tapes la commande ci-dessous. Résultat ?"
+code = '''sudo usermod -G devs ahmed'''
+choix = ["Il est dans sudo, docker et devs", "devs devient son groupe principal", "Erreur de syntaxe", "Il est dans devs, mais plus dans sudo ni docker"]
+bonne = 4
+expl = "Sans -a, la liste des groupes secondaires est REMPLACÉE (p. 36)."
+
+[[quiz]]
+q = "Où sont stockés les mots de passe hachés ?"
+choix = ["/etc/shadow", "/etc/passwd", "/etc/group", "/etc/login.defs"]
+bonne = 1
+expl = "Pages 34-35. Dans passwd, il n'y a qu'un x."
+
+[[quiz]]
+q = "Le compte « stagiaire » doit cesser de fonctionner le 30 juin 2027. Quelle commande ?"
+choix = ["chage -M 2027-06-30 stagiaire", "passwd -l stagiaire", "chage -E 2027-06-30 stagiaire", "userdel -r stagiaire"]
+bonne = 3
+expl = "Page 38 : -E = date d'expiration du compte. -M attend un nombre de jours."
+
+[[quiz]]
+q = "Pourquoi utiliser visudo ?"
+choix = ["Il chiffre le fichier", "Il vérifie la syntaxe avant d'enregistrer", "Il ajoute l'utilisateur au groupe sudo", "Il affiche l'historique de sudo"]
+bonne = 2
+expl = "Page 37. Une faute dans sudoers peut rendre sudo inutilisable."
+
+[[quiz]]
+q = "Que permet cette règle ?"
+code = '''%ops ALL=(root) /usr/bin/systemctl restart ssh'''
+choix = ["L'utilisateur ops peut tout faire en root", "Le groupe ops peut lancer toute commande systemctl", "Le groupe ops se connecte en ssh sans mot de passe", "Les membres du groupe ops peuvent seulement redémarrer ssh en root"]
+bonne = 4
+expl = "Page 37 : % désigne un groupe, et une seule commande précise est autorisée."
+
+[[quiz]]
+q = "Tu tapes « sudo userdel ahmed ». Que devient /home/ahmed ?"
+choix = ["Il reste sur le disque", "Il est supprimé", "Il est copié dans /etc/skel", "Il est donné au groupe sudo"]
+bonne = 1
+expl = "Page 36 : il faut -r pour le supprimer aussi."
+
+[[quiz]]
+q = "Quels fichiers trouve-t-on automatiquement dans un nouveau dossier personnel ?"
+choix = ["Ceux de /etc/login.defs", "Ceux de /root", "Ceux de /etc/skel", "Aucun, jamais"]
+bonne = 3
+expl = "Page 38 : /etc/skel est le modèle copié (avec useradd -m ou adduser)."
+
+[[quiz]]
+q = "Quelle commande crée l'utilisateur AVEC son dossier personnel et le shell bash ?"
+choix = ["useradd -m -s /bin/bash ahmed", "useradd -d -s /bin/bash ahmed", "usermod -m -s /bin/bash ahmed", "groupadd -m ahmed"]
+bonne = 1
+expl = "Page 35 : -m crée le dossier, -s fixe le shell."

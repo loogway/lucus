@@ -1,0 +1,103 @@
+id = 27
+titre = "TP curseurs, question 3 : total des commandes par employé"
+chapitre = "11 - Les curseurs (TRAVAUX PRATIQUES)"
+pages = "128"
+difficulte = 2
+duree_min = 25
+notions = ["curseur avec jointure et GROUP BY", "boucle FOR de curseur", "INSERT dans la boucle", "alias de colonne dans un curseur"]
+style = "script"
+base = "exemples"
+relire = "p. 128 (énoncé), p. 121 (boucle FOR de curseur)"
+
+setup = '''
+CREATE TABLE E_RESULTAT (
+  NO          NUMBER(2),
+  LB_RESULTAT VARCHAR2(60),
+  VL_RESULTAT NUMBER(11,2)
+);
+'''
+
+enonce = '''
+Question 3 du TP (p. 128). La table E_RESULTAT (NO, LB_RESULTAT, VL_RESULTAT) est déjà créée.
+
+Écrivez un bloc anonyme qui fait le total des commandes gérées par chaque employé, avec un curseur déclaré
+(CURSOR ... IS) parcouru par une boucle FOR ... LOOP.
+Pour chaque employé qui a géré au moins une commande, insérez dans E_RESULTAT :
+      NO            3
+      LB_RESULTAT   <nom de l'employé> totalise
+      VL_RESULTAT   le total de ses commandes
+puis validez.
+
+Exemple de ligne :   3 | Alaoui totalise | 346330
+Les employés sans commande ne produisent AUCUNE ligne.
+'''
+
+indices = [
+  "La requête du curseur fait tout le calcul : jointure E_EMPLOYE / E_COMMANDE, GROUP BY, SUM(TOTAL).",
+  "Une colonne calculée doit porter un ALIAS pour être lue dans la boucle : SUM(c.TOTAL) AS TOTAL_GERE, puis r.TOTAL_GERE.",
+  "Regroupez par numéro ET nom (GROUP BY e.NO, e.NOM) : deux employés peuvent porter le même nom.",
+]
+
+solution = '''
+DECLARE
+  CURSOR c_totaux IS
+    SELECT e.NOM, SUM(c.TOTAL) AS TOTAL_GERE          -- alias obligatoire pour lire la colonne calculée
+    FROM   E_EMPLOYE e
+    JOIN   E_COMMANDE c ON c.EMPLOYE_NO = e.NO        -- jointure interne : seulement les employés ayant des commandes
+    GROUP  BY e.NO, e.NOM;                            -- par numéro : deux homonymes restent séparés
+BEGIN
+  FOR r IN c_totaux LOOP                              -- ouverture, lecture et fermeture implicites
+    INSERT INTO E_RESULTAT (NO, LB_RESULTAT, VL_RESULTAT)
+    VALUES (3, r.NOM || ' totalise', r.TOTAL_GERE);
+  END LOOP;
+  COMMIT;
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  CURSOR c_totaux IS SELECT NO FROM E_EMPLOYE WHERE NO = 1;
+BEGIN
+  FOR r IN c_totaux LOOP
+    INSERT INTO E_RESULTAT VALUES (3, 'Alaoui totalise', 346330);
+    INSERT INTO E_RESULTAT VALUES (3, 'Filali totalise', 131000);
+    INSERT INTO E_RESULTAT VALUES (3, 'Hayani totalise', 80100);
+    INSERT INTO E_RESULTAT VALUES (3, 'Ansari totalise', 410000);
+    INSERT INTO E_RESULTAT VALUES (3, 'Naciri totalise', 69000);
+  END LOOP;
+  COMMIT;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "session2"
+titre = "une ligne par employé ayant géré des commandes"
+sql = "SELECT NO, LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT ORDER BY LB_RESULTAT"
+attendu = [[3, "Alaoui totalise", 346330], [3, "Ansari totalise", 410000], [3, "Filali totalise", 131000], [3, "Hayani totalise", 80100], [3, "Naciri totalise", 69000]]
+msg = "Cinq lignes attendues (employés 1 à 5), validées par COMMIT, avec NO = 3 et le libellé « <nom> totalise »."
+
+[[cas.verifs]]
+type = "source"
+titre = "curseur déclaré et boucle FOR"
+exige = ['CURSOR\s+\w+\s+IS\s+SELECT', 'FOR\s+\w+\s+IN\s+\w+\s+LOOP']
+msg = "La question 3 impose un curseur déclaré (CURSOR ... IS) parcouru par FOR ... IN curseur LOOP."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 2, DATE '2004-02-01', DATE '2004-02-05', 9, 1000);
+INSERT INTO E_COMMANDE VALUES (12, 2, DATE '2004-02-02', DATE '2004-02-06', 10, 2500);
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "nouveaux employés avec commandes, homonymes séparés"
+sql = "SELECT LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT ORDER BY VL_RESULTAT"
+attendu = [["Bahja totalise", 1000], ["Bahja totalise", 2500], ["Naciri totalise", 69000], ["Hayani totalise", 80100], ["Filali totalise", 131000], ["Alaoui totalise", 346330], ["Ansari totalise", 410000]]
+msg = "Les totaux doivent être calculés par la requête. Les deux employés nommés Bahja doivent donner DEUX lignes (GROUP BY sur le numéro, pas seulement sur le nom)."

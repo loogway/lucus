@@ -1,0 +1,73 @@
+a_retenir = "Un objet a un ÉTAT (valeurs de ses attributs), un COMPORTEMENT (ses méthodes) et une IDENTITÉ (il est distinct des autres, même à état égal). La classe est le moule ; new fabrique un objet ; la variable n'est qu'une RÉFÉRENCE vers lui."
+fiche = '''
+OBJET (p. 26) : entité qui possède une IDENTITÉ et qui encapsule un ÉTAT et un COMPORTEMENT. C'est une INSTANCE d'une classe.
+   État          ce qu'il est maintenant      titre = "Core Java", disponible = true
+   Comportement  ce qu'on peut lui demander   emprunter(), rendre()
+   Identité      ce qui le distingue          l'exemplaire n° 0042
+MÊME ÉTAT, DEUX IDENTITÉS (p. 28) : l1 et l2 ont le même titre mais l1 == l2 -> false. l1.emprunter() ne change que l1.
+   L'état ne change QUE par un appel de méthode (sinon l'encapsulation est cassée).
+
+CLASSE (p. 34) : description abstraite d'un ensemble d'objets qui partagent attributs, opérations et sémantique.
+   Créer un objet = INSTANCIER la classe. Image : classe = emporte-pièce, objets = biscuits.
+
+UML -> JAVA (p. 36-38)
+   public class Livre {
+       private String titre;  private String auteur;  private boolean disponible;   // attributs UML (-) -> champs private
+       public Livre(String titre, String auteur) {     // CONSTRUCTEUR : même nom que la classe, remplit l'état de départ
+           this.titre = titre;  this.auteur = auteur;  this.disponible = true;
+       }
+       public void emprunter() { disponible = false; } // opérations UML (+) -> méthodes public
+   }
+NEW (p. 39-42) : Livre l1 = new Livre("Core Java", "Horstmann");  -> fabrique un objet neuf ; les valeurs vont dans les paramètres du constructeur.
+   l1 NE CONTIENT PAS l'objet : elle le DÉSIGNE. C'est une RÉFÉRENCE.
+
+IDENTIFIER LES CLASSES (p. 47) : noms -> classes (Adherent, Livre, Emprunt) ; verbes -> méthodes (emprunter, rendre).
+   Une méthode va dans l'objet qui CONNAÎT les données : estEnRetard() va dans Emprunt (il connaît la date de retour).
+
+EXERCICE 3.1 :  Compte c1 = new Compte(100); Compte c2 = new Compte(100); Compte c3 = c1; c3.deposer(50);
+   -> 2 objets seulement ; c1 = c3 = 150, c2 = 100 ; c1 == c2 false, c1 == c3 true.
+
+Piège classique : croire que « Compte c3 = c1; » copie l'objet. Elle copie la RÉFÉRENCE : c1 et c3 désignent le même objet.
+'''
+memo = [
+  "Objet = état + comportement + identité ; instance d'une classe.",
+  "Classe = moule ; new = fabrique ; constructeur = même nom que la classe, pas de type de retour.",
+  "Une variable objet est une référence : c3 = c1 ne copie pas l'objet.",
+  "== compare les identités (références), pas les états.",
+  "Une méthode va dans la classe qui connaît les données.",
+]
+pieges = ["Croire qu'une affectation entre variables objets copie l'objet.", "Croire que deux objets de même état sont ==."]
+
+[[quiz]]
+q = "Que valent les soldes et les comparaisons après ce code ?"
+code = '''Compte c1 = new Compte(100);
+Compte c2 = new Compte(100);
+Compte c3 = c1;
+c3.deposer(50);'''
+choix = ["c1=100, c2=100, c3=150 ; c1==c3 false", "c1=150, c2=100, c3=150 ; c1==c2 false, c1==c3 true", "c1=150, c2=150, c3=150 ; tout est true", "c1=100, c2=100, c3=150 ; c1==c2 true"]
+bonne = 2
+expl = "Il n'y a que 2 objets : c3 désigne le même objet que c1. == compare les identités (exercice 3.1)."
+
+[[quiz]]
+q = "Deux livres l1 et l2 ont exactement le même titre et la même disponibilité. l1 == l2 vaut :"
+choix = ["true, car ils ont le même état", "false, car ce sont deux objets distincts (deux identités)", "une erreur de compilation", "true seulement si le titre est identique"]
+bonne = 2
+expl = "Même état, deux identités (p. 28)."
+
+[[quiz]]
+q = "Le constructeur d'une classe Java :"
+choix = ["a le même nom que la classe et remplit l'état de départ de l'objet", "est une méthode static qui renvoie void", "est obligatoirement privé", "s'appelle toujours init()"]
+bonne = 1
+expl = "Page 38 : il porte le nom de la classe et remplit l'état initial."
+
+[[quiz]]
+q = "Dans « Livre l1 = new Livre(\"Core Java\", \"Horstmann\"); », la variable l1 :"
+choix = ["contient l'objet entier", "est une référence qui désigne l'objet", "est une copie de la classe", "est un type primitif"]
+bonne = 2
+expl = "À retenir p. 42 : l1 désigne l'objet, c'est une référence."
+
+[[quiz]]
+q = "Dans quelle classe placer la méthode estEnRetard() ?"
+choix = ["Adherent", "Livre", "Emprunt", "Bibliotheque"]
+bonne = 3
+expl = "La méthode va dans l'objet qui connaît les données : Emprunt connaît la date de retour (p. 47)."

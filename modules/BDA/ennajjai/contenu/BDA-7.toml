@@ -1,0 +1,93 @@
+a_retenir = "Un bloc = DECLARE (optionnel), BEGIN (obligatoire), EXCEPTION (optionnel), END; (obligatoire). Une variable n'existe que dans le bloc où elle est déclarée."
+memo = [
+  "DECLARE : variables, constantes, types, curseurs. Optionnel.",
+  "BEGIN ... END; : le code. Obligatoire, avec au moins une instruction (NULL; si rien à faire).",
+  "EXCEPTION : traitement des erreurs. Optionnel, juste avant END;",
+  "Chaque instruction finit par ; et le bloc par END; puis / seul sur une ligne pour l'exécuter.",
+  "Affichage : DBMS_OUTPUT.PUT_LINE('texte ' || variable); avec SET SERVEROUTPUT ON (ou Sortie SGBD dans SQL Developer).",
+  "Bloc imbriqué : voit les variables du bloc englobant ; une variable interne de même nom masque l'externe.",
+]
+fiche = '''
+Un programme PL/SQL est un BLOC (p. 17) :
+
+   DECLARE          -- section optionnelle : variables, constantes, types, curseurs
+     ...
+   BEGIN            -- section obligatoire : le code
+     ...
+   EXCEPTION        -- section optionnelle : traitement des erreurs
+     ...
+   END;             -- obligatoire
+   /                -- seul sur sa ligne : demande l'exécution (commande du client, pas du PL/SQL)
+
+Exemple minimal :
+   BEGIN
+     DBMS_OUTPUT.PUT_LINE('Bonjour');
+   END;
+   /
+
+Affichage : DBMS_OUTPUT.PUT_LINE(chaîne). La concaténation se fait avec ||.
+   SQL*Plus : SET SERVEROUTPUT ON.   SQL Developer : Affichage > Sortie SGBD, puis le + vert.
+
+Blocs imbriqués et portée (remarque p. 17 : « la portée des variables est la même que dans les langages de
+programmation ») : un bloc placé dans le BEGIN d'un autre voit les variables du bloc englobant ; ses propres
+variables disparaissent à son END;.
+
+Piège : oublier le / final (rien ne s'exécute) ou le SET SERVEROUTPUT ON (le bloc s'exécute mais rien ne
+s'affiche). Et un BEGIN vide est interdit : écrire NULL; s'il n'y a rien à faire.
+'''
+
+[[quiz]]
+q = "Quelles sections d'un bloc PL/SQL sont obligatoires ?"
+choix = ["DECLARE et BEGIN", "BEGIN ... END; seulement", "DECLARE, BEGIN et EXCEPTION", "EXCEPTION et END"]
+bonne = 2
+expl = "DECLARE et EXCEPTION sont optionnelles (p. 17)."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  x NUMBER := 1;
+BEGIN
+  DECLARE
+    x NUMBER := 2;
+  BEGIN
+    x := x + 10;
+  END;
+  DBMS_OUTPUT.PUT_LINE(x);
+END;
+'''
+choix = ["1", "2", "11", "12"]
+bonne = 1
+sortie = ["1"]
+expl = "Le bloc interne modifie SA variable x (2 devient 12), qui disparaît à son END;. Le x externe vaut toujours 1."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  a NUMBER := 5;
+BEGIN
+  DECLARE
+    b NUMBER := 3;
+  BEGIN
+    a := a + b;
+  END;
+  DBMS_OUTPUT.PUT_LINE(a);
+END;
+'''
+choix = ["5", "3", "8", "Une erreur : a n'est pas visible dans le bloc interne"]
+bonne = 3
+sortie = ["8"]
+expl = "Le bloc interne voit la variable a du bloc englobant et la modifie."
+
+[[quiz]]
+q = "Le bloc s'exécute sans erreur mais rien ne s'affiche. Cause la plus probable ?"
+choix = ["Il manque un COMMIT", "La sortie DBMS_OUTPUT n'est pas activée (SET SERVEROUTPUT ON)", "PUT_LINE n'accepte que des nombres", "Le bloc n'a pas de section EXCEPTION"]
+bonne = 2
+expl = "DBMS_OUTPUT écrit dans un tampon ; c'est le client qui l'affiche, s'il a été activé (p. 30)."
+
+[[quiz]]
+q = "À quoi sert la ligne contenant seulement / après END; ?"
+choix = ["C'est un commentaire", "Elle demande au client d'envoyer le bloc au serveur pour exécution", "Elle valide la transaction", "Elle ferme la session"]
+bonne = 2
+expl = "Le / est une commande du client (SQL*Plus, SQL Developer), pas une instruction PL/SQL."

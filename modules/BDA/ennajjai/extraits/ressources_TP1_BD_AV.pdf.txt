@@ -1,0 +1,129 @@
+SOURCE : ressources/TP1_BD_AV.pdf
+
+
+===== page 1 =====
+TP – Rappel complet sur les bases de données relationnelles
+🎯 Objectif du TP
+Réviser et appliquer l’ensemble des notions vues sur les bases de données :
+ Création de base et de tables
+ Contraintes d’intégrité
+ Clés primaires / étrangères
+ Requêtes SQL (SELECT, INSERT, UPDATE, DELETE)
+ Fonctions d’agrégation
+ Jointures
+ Vues et sous-requêtes
+ Gestion des utilisateurs et privilèges
+🔹 1. Création de la base de données
+Objectif :
+Créer une base de données appelée Gestion_Universite.
+CREATE DATABASE Gestion_Universite;
+USE Gestion_Universite; -- (pour MySQL)
+🔹 2. Création des tables
+Tables à créer :
+ Etudiant
+ Departement
+ Cours
+ Inscription
+Structure :
+Table Departement
+CREATE TABLE Departement (
+ id_dept INT PRIMARY KEY,
+ nom_dept VARCHAR(100) NOT NULL
+);
+Table Etudiant
+CREATE TABLE Etudiant (
+ id_etudiant INT PRIMARY KEY,
+ nom VARCHAR(50),
+ prenom VARCHAR(50),
+ date_naissance DATE,
+ id_dept INT,
+ CONSTRAINT fk_etud_dept FOREIGN KEY (id_dept)
+ REFERENCES Departement(id_dept)
+);
+Table Cours
+CREATE TABLE Cours (
+ id_cours INT PRIMARY KEY,
+ nom_cours VARCHAR(100) NOT NULL,
+ credit INT CHECK (credit > 0)
+);
+Table Inscription
+CREATE TABLE Inscription (
+ id_etudiant INT,
+===== page 2 =====
+ id_cours INT,
+ note DECIMAL(4,2),
+ PRIMARY KEY (id_etudiant, id_cours),
+ FOREIGN KEY (id_etudiant) REFERENCES Etudiant(id_etudiant),
+ FOREIGN KEY (id_cours) REFERENCES Cours(id_cours)
+);
+🔹 3. Insertion des données
+INSERT INTO Departement VALUES (1, 'Informatique'), (2, 'Mathématiques');
+INSERT INTO Etudiant VALUES
+(1001, 'Ali', 'Amine', '2000-05-14', 1),
+(1002, 'Sara', 'El Idrissi', '1999-09-21', 2),
+(1003, 'Yassine', 'Haddad', '2001-02-11', 1);
+INSERT INTO Cours VALUES
+(10, 'Bases de Données', 5),
+(11, 'Algèbre', 4),
+(12, 'Programmation', 6);
+INSERT INTO Inscription VALUES
+(1001, 10, 14.5),
+(1001, 12, 16.0),
+(1002, 11, 13.0),
+(1003, 10, 15.0);
+🔹 4. Requêtes de sélection (SELECT)
+a) Afficher tous les étudiants
+SELECT * FROM Etudiant;
+b) Afficher le nom et prénom des étudiants du département Informatique
+SELECT e.nom, e.prenom
+FROM Etudiant e
+JOIN Departement d ON e.id_dept = d.id_dept
+WHERE d.nom_dept = 'Informatique';
+c) Afficher les étudiants ayant obtenu une note supérieure à 15
+SELECT e.nom, e.prenom, i.note
+FROM Etudiant e
+JOIN Inscription i ON e.id_etudiant = i.id_etudiant
+WHERE i.note > 15;
+🔹 5. Fonctions d’agrégation
+a) Moyenne des notes par cours
+SELECT c.nom_cours, AVG(i.note) AS moyenne
+FROM Cours c
+JOIN Inscription i ON c.id_cours = i.id_cours
+GROUP BY c.nom_cours;
+b) Nombre d’étudiants par département
+SELECT d.nom_dept, COUNT(e.id_etudiant) AS nb_etudiants
+FROM Departement d
+LEFT JOIN Etudiant e ON d.id_dept = e.id_dept
+===== page 3 =====
+GROUP BY d.nom_dept;
+🔹 6. Sous-requêtes
+a) Étudiants ayant une note supérieure à la moyenne générale
+SELECT e.nom, e.prenom
+FROM Etudiant e
+JOIN Inscription i ON e.id_etudiant = i.id_etudiant
+WHERE i.note > (SELECT AVG(note) FROM Inscription);
+🔹 7. Vues
+Créer une vue affichant les moyennes de chaque étudiant
+CREATE VIEW Vue_Moyenne_Etudiant AS
+SELECT e.id_etudiant, e.nom, e.prenom, AVG(i.note) AS moyenne
+FROM Etudiant e
+JOIN Inscription i ON e.id_etudiant = i.id_etudiant
+GROUP BY e.id_etudiant, e.nom, e.prenom;
+🔹 8. Mise à jour et suppression
+a) Modifier la note de l’étudiant Ali Amine pour le cours 10
+UPDATE Inscription
+SET note = 17
+WHERE id_etudiant = 1001 AND id_cours = 10;
+b) Supprimer les étudiants du département Mathématiques
+DELETE FROM Etudiant
+WHERE id_dept = (SELECT id_dept FROM Departement WHERE nom_dept = 
+'Mathématiques');
+🔹 9. Gestion des privilèges (optionnel – si tu utilises Oracle ou PostgreSQL)
+CREATE USER enseignant IDENTIFIED BY '1234';
+GRANT SELECT, INSERT ON Etudiant TO enseignant;
+🔹 10. Questions de réflexion
+1. Quelle est la différence entre une clé primaire et une clé étrangère ?
+2. Pourquoi utiliser des contraintes dans une base de données ?
+3. Quelle est la différence entre une vue et une table ?
+4. Quelle est la fonction de la clause GROUP BY ?
+5. Donnez un exemple d’utilisation d’une sous-requête corrélée.

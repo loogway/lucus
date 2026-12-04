@@ -1,0 +1,37 @@
+# Réglages communs : calendrier de l'école et valeurs de départ. Les choix de chaque étudiant sont dans ses données privées.
+
+# Minutes d'étude par jour proposées au départ.
+min_semaine = 90
+min_samedi = 120
+min_dimanche = 180
+min_ferie = 180
+marge = 1.2             # +20 % sur les durées estimées (imprévus)
+part_revision = 0.25    # part de chaque journée réservée à la révision des points fragiles
+
+# Sessions d'examens (calendrier officiel 2026-2027).
+session_fevrier = [2027-02-01, 2027-02-07]     # P1, P2, P3
+session_juin = [2027-05-31, 2027-06-06]        # P4, P5, P6
+rattrapage = [2027-06-21, 2027-06-27]          # toute l'année
+part_priorite = 0.5      # part de chaque journée pour les modules qu'un étudiant met en priorité
+revision_finale_jours = 5                      # avant une session : révision seulement, plus de nouveautés
+
+feries = [2026-12-25, 2027-01-01, 2027-01-11, 2027-01-14, 2027-03-10, 2027-03-11, 2027-05-01, 2027-05-17, 2027-05-18]
+
+# Charge de travail réservée pour ce qui n'est pas encore publié.
+cours_a_venir_min_par_semaine = 150   # module en cours : cours encore à publier, par semaine restante
+
+# Fin de chaque période (le cours d'un module « en_cours » continue d'arriver jusque-là).
+[periodes]
+P1 = 2026-11-14
+P2 = 2026-12-19
+P3 = 2027-01-23
+P4 = 2027-03-13
+P5 = 2027-04-17
+P6 = 2027-05-22
+
+[[reserve]]
+nom = "P3 : modules pas encore commencés"
+debut = 2026-12-21
+fin = 2027-01-23
+session = "fevrier"
+minutes = 2400      # environ 2 modules x 20 h de travail personnel

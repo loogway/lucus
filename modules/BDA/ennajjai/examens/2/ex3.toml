@@ -1,0 +1,112 @@
+id = 3
+titre = "Package : spécification et corps"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_3.sql"
+
+enonce = '''
+    Créez le package PKG_CLIENT (spécification PUIS corps, chacun terminé par /) contenant :
+      - FUNCTION NB_COMMANDES (p_client IN NUMBER) RETURN NUMBER
+            nombre de commandes du client (0 s'il n'en a pas) ;
+      - FUNCTION MEILLEUR_CLIENT RETURN VARCHAR2
+            NOM du client dont la somme des commandes est la plus élevée ;
+      - PROCEDURE CHANGER_VILLE (p_client IN NUMBER, p_ville IN VARCHAR2)
+            met à jour la ville du client ; si le client n'existe pas : erreur ORA-20050. Pas de COMMIT.
+'''
+
+solution = '''
+CREATE OR REPLACE PACKAGE PKG_CLIENT AS                          -- spécification : en-têtes publics
+  FUNCTION NB_COMMANDES (p_client IN NUMBER) RETURN NUMBER;
+  FUNCTION MEILLEUR_CLIENT RETURN VARCHAR2;
+  PROCEDURE CHANGER_VILLE (p_client IN NUMBER, p_ville IN VARCHAR2);
+END PKG_CLIENT;
+/
+
+CREATE OR REPLACE PACKAGE BODY PKG_CLIENT AS                     -- corps : le code
+  FUNCTION NB_COMMANDES (p_client IN NUMBER) RETURN NUMBER IS
+    v_nb NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO v_nb FROM E_COMMANDE WHERE CLIENT_NO = p_client;   -- COUNT rend 0 s'il n'y a rien
+    RETURN v_nb;
+  END NB_COMMANDES;
+
+  FUNCTION MEILLEUR_CLIENT RETURN VARCHAR2 IS
+    v_nom E_CLIENT.NOM%TYPE;
+  BEGIN
+    SELECT cl.NOM INTO v_nom
+    FROM   E_CLIENT cl
+    JOIN   E_COMMANDE co ON co.CLIENT_NO = cl.NO
+    GROUP  BY cl.NO, cl.NOM
+    HAVING SUM(co.TOTAL) = (SELECT MAX(SUM(TOTAL)) FROM E_COMMANDE GROUP BY CLIENT_NO);  -- le plus grand total par client
+    RETURN v_nom;
+  END MEILLEUR_CLIENT;
+
+  PROCEDURE CHANGER_VILLE (p_client IN NUMBER, p_ville IN VARCHAR2) IS
+  BEGIN
+    UPDATE E_CLIENT SET VILLE = p_ville WHERE NO = p_client;
+    IF SQL%NOTFOUND THEN                                         -- aucune ligne modifiée : client inconnu
+      RAISE_APPLICATION_ERROR(-20050, 'Client ' || p_client || ' inexistant');
+    END IF;
+  END CHANGER_VILLE;
+END PKG_CLIENT;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PACKAGE PKG_CLIENT AS
+  FUNCTION NB_COMMANDES (p_client IN NUMBER) RETURN NUMBER;
+  FUNCTION MEILLEUR_CLIENT RETURN VARCHAR2;
+  PROCEDURE CHANGER_VILLE (p_client IN NUMBER, p_ville IN VARCHAR2);
+END PKG_CLIENT;
+/
+CREATE OR REPLACE PACKAGE BODY PKG_CLIENT AS
+  FUNCTION NB_COMMANDES (p_client IN NUMBER) RETURN NUMBER IS v NUMBER;
+  BEGIN SELECT COUNT(*) INTO v FROM E_COMMANDE WHERE CLIENT_NO = p_client; RETURN v; END;
+  FUNCTION MEILLEUR_CLIENT RETURN VARCHAR2 IS BEGIN RETURN 'Doukkali'; END;
+  PROCEDURE CHANGER_VILLE (p_client IN NUMBER, p_ville IN VARCHAR2) IS
+  BEGIN UPDATE E_CLIENT SET VILLE = p_ville WHERE NO = p_client;
+    IF SQL%NOTFOUND THEN RAISE_APPLICATION_ERROR(-20050, 'inexistant'); END IF; END;
+END PKG_CLIENT;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "object"
+titre = "le corps du package existe et compile"
+nom = "PKG_CLIENT"
+objtype = "PACKAGE BODY"
+
+[[cas.verifs]]
+type = "call"
+titre = "NB_COMMANDES et MEILLEUR_CLIENT"
+plsql = "BEGIN :r := PKG_CLIENT.NB_COMMANDES(1) || '|' || PKG_CLIENT.NB_COMMANDES(5) || '|' || PKG_CLIENT.MEILLEUR_CLIENT; END;"
+attendu = "3|0|Doukkali"
+
+[[cas.verifs]]
+type = "dml"
+titre = "CHANGER_VILLE modifie le client"
+dml = ["BEGIN PKG_CLIENT.CHANGER_VILLE(5, 'Agadir'); END;"]
+sql = "SELECT VILLE FROM E_CLIENT WHERE NO = 5"
+attendu = [["Agadir"]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "CHANGER_VILLE sur un client inexistant : ORA-20050"
+plsql = "BEGIN PKG_CLIENT.CHANGER_VILLE(99, 'Agadir'); END;"
+ora = 20050
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 999999);
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "meilleur client recalculé"
+plsql = "BEGIN :r := PKG_CLIENT.NB_COMMANDES(5) || '|' || PKG_CLIENT.MEILLEUR_CLIENT; END;"
+attendu = "1|Tazi"

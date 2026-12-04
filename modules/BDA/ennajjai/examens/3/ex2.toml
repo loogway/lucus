@@ -1,0 +1,80 @@
+id = 2
+titre = "Trigger de contrôle et de valeur par défaut"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_2.sql"
+
+enonce = '''
+    Créez le trigger TRG_CONTROLE_COMMANDE, avant chaque INSERT ou UPDATE d'une ligne de E_COMMANDE, qui :
+      1. si DATE_COMMANDE est NULL, la remplace par la date du jour (SYSDATE) ;
+      2. si DATE_LIVRAISON est renseignée et ANTÉRIEURE à DATE_COMMANDE  ->  erreur ORA-20060 ;
+      3. si TOTAL est négatif                                             ->  erreur ORA-20061.
+    Mettez l'ordre CREATE OR REPLACE TRIGGER complet (terminé par /) dans le fichier réponse.
+'''
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_CONTROLE_COMMANDE
+  BEFORE INSERT OR UPDATE ON E_COMMANDE          -- BEFORE : on peut corriger la ligne ou refuser l'ordre
+  FOR EACH ROW
+BEGIN
+  IF :NEW.DATE_COMMANDE IS NULL THEN             -- 1. valeur par défaut
+    :NEW.DATE_COMMANDE := SYSDATE;
+  END IF;
+  IF :NEW.DATE_LIVRAISON < :NEW.DATE_COMMANDE THEN        -- 2. faux si DATE_LIVRAISON est NULL : pas d'erreur
+    RAISE_APPLICATION_ERROR(-20060, 'Livraison anterieure a la commande');
+  END IF;
+  IF :NEW.TOTAL < 0 THEN                         -- 3. total négatif
+    RAISE_APPLICATION_ERROR(-20061, 'Total negatif');
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_CONTROLE_COMMANDE
+  BEFORE INSERT ON E_COMMANDE
+  FOR EACH ROW
+BEGIN
+  IF :NEW.DATE_COMMANDE IS NULL THEN :NEW.DATE_COMMANDE := SYSDATE; END IF;
+  IF :NEW.DATE_LIVRAISON < :NEW.DATE_COMMANDE THEN RAISE_APPLICATION_ERROR(-20060, 'dates'); END IF;
+  IF :NEW.TOTAL < 0 THEN RAISE_APPLICATION_ERROR(-20061, 'total'); END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "dml"
+titre = "insertion sans date de commande : date du jour"
+dml = ["INSERT INTO E_COMMANDE (NO, CLIENT_NO, EMPLOYE_NO, TOTAL) VALUES (11, 1, 1, 100)"]
+sql = "SELECT CASE WHEN TRUNC(DATE_COMMANDE) = TRUNC(SYSDATE) THEN 'AUJOURDHUI' ELSE 'AUTRE' END FROM E_COMMANDE WHERE NO = 11"
+attendu = [["AUJOURDHUI"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "livraison avant la commande : ORA-20060"
+dml = ["INSERT INTO E_COMMANDE VALUES (11, 1, DATE '2004-03-10', DATE '2004-03-01', 1, 100)"]
+ora = 20060
+
+[[cas.verifs]]
+type = "dml"
+titre = "total négatif : ORA-20061"
+dml = ["INSERT INTO E_COMMANDE VALUES (11, 1, DATE '2004-03-10', DATE '2004-03-12', 1, -5)"]
+ora = 20061
+
+[[cas.verifs]]
+type = "dml"
+titre = "commande correcte acceptée"
+dml = ["INSERT INTO E_COMMANDE VALUES (11, 1, DATE '2004-03-10', DATE '2004-03-12', 1, 100)"]
+sql = "SELECT TO_CHAR(DATE_COMMANDE, 'YYYY-MM-DD'), TOTAL FROM E_COMMANDE WHERE NO = 11"
+attendu = [["2004-03-10", 100]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE contrôlé lui aussi : ORA-20060, valeur inchangée"
+dml = ["UPDATE E_COMMANDE SET DATE_LIVRAISON = DATE '2000-01-01' WHERE NO = 1"]
+ora = 20060
+sql = "SELECT TO_CHAR(DATE_LIVRAISON, 'YYYY-MM-DD') FROM E_COMMANDE WHERE NO = 1"
+attendu = [["2001-11-12"]]

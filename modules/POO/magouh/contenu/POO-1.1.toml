@@ -1,0 +1,68 @@
+a_retenir = "Le cycle de vie va du besoin au retrait du logiciel. Aucun modèle n'est « le meilleur » : on choisit selon la stabilité des besoins, la criticité, la taille du projet et la disponibilité du client."
+fiche = '''
+LOGICIEL (p. 9)   = programmes + données + documents (spécifications, manuels, tests).
+GÉNIE LOGICIEL    = méthodes + outils + bonnes pratiques pour produire un logiciel de qualité, dans les délais et les coûts.
+Pourquoi une démarche ? Logiciels gros, faits en équipe, qui évoluent ; une erreur coûte d'autant plus cher qu'elle est détectée TARD.
+
+CYCLE DE VIE (p. 13) : faisabilité -> spécification -> analyse -> conception -> codage -> tests -> déploiement -> maintenance -> retrait.
+   Livrables : étude d'opportunité, cahier des charges, modèles UML, architecture, code, rapports de tests, version livrée.
+
+4 MAINTENANCES (p. 16) : corrective (bugs) · adaptative (nouvel OS / SGBD / matériel) · évolutive (nouvelle fonction demandée)
+                         · préventive (améliorer la structure du code pour l'avenir).
+
+MODÈLES (p. 17-34)
+  Cascade (Royce 1970)    phases séquentielles, un livrable validé par phase. Simple. Client voit le produit à la FIN.
+  Cycle en V              chaque phase descendante prépare les TESTS de la phase montante en face. Systèmes critiques. Peu flexible.
+  Spirale (Boehm 1988)    tours successifs, chaque tour commence par l'ANALYSE DES RISQUES (prototypes). Grands projets risqués.
+  Itératif / incrémental  itérations courtes, chacune livre une version exécutable enrichie (incrément).
+  UP / RUP                itératif et incrémental + piloté par les CAS D'UTILISATION + centré sur l'ARCHITECTURE ; utilise UML.
+                          Phases : lancement, élaboration, construction, transition.
+  Agile (manifeste 2001)  individus > processus ; logiciel qui marche > documentation ; collaboration client > contrat ;
+                          adaptation au changement > suivi d'un plan. Scrum : sprints de 2-4 semaines, backlog de user stories, réunion quotidienne.
+
+Piège classique : croire que l'agilité interdit UML. On modélise « juste ce qu'il faut » pour réfléchir et communiquer.
+'''
+memo = [
+  "Cascade = séquentiel, client voit tout à la fin ; V = chaque phase de conception a son test en face ; spirale = risques d'abord.",
+  "UP : itératif et incrémental, piloté par les cas d'utilisation, centré sur l'architecture (4 phases : lancement, élaboration, construction, transition).",
+  "Agile : 4 valeurs du manifeste 2001 ; Scrum = sprints 2-4 semaines + backlog + mêlée quotidienne.",
+  "Maintenance corrective / adaptative / évolutive / préventive.",
+  "Pacemaker -> V (critique) ; start-up aux besoins flous -> agile ; migration aux besoins stables -> cascade (exercice 1.1).",
+]
+pieges = ["Confondre adaptative (l'environnement change) et évolutive (l'utilisateur demande une fonction).", "Dire qu'un modèle est le meilleur dans l'absolu."]
+
+[[quiz]]
+q = "Une entreprise change de SGBD (passage de MySQL à Oracle) et le logiciel doit être modifié pour fonctionner avec. C'est une maintenance :"
+choix = ["corrective", "adaptative", "évolutive", "préventive"]
+bonne = 2
+expl = "Adaptative = adapter le logiciel à un nouvel environnement (OS, SGBD, matériel). Évolutive = nouvelle fonctionnalité demandée (p. 16)."
+
+[[quiz]]
+q = "Dans le cycle en V, à quoi correspond la branche montante ?"
+choix = ["À la maintenance", "Aux tests, chacun préparé par une phase de la branche descendante", "Aux itérations successives", "À l'analyse des risques"]
+bonne = 2
+expl = "Spécification <-> recette, conception générale <-> tests d'intégration, conception détaillée <-> tests unitaires (p. 21)."
+
+[[quiz]]
+q = "Quel modèle commence chaque tour par une analyse des risques ?"
+choix = ["Cascade", "Cycle en V", "Spirale (Boehm)", "Scrum"]
+bonne = 3
+expl = "Spirale de Boehm (1988) : objectifs -> analyse des risques -> développement et tests -> planification du tour suivant (p. 22)."
+
+[[quiz]]
+q = "Les trois caractéristiques du Processus Unifié (UP) sont :"
+choix = ["séquentiel, documenté, contractuel", "itératif et incrémental, piloté par les cas d'utilisation, centré sur l'architecture", "sprints, backlog, réunion quotidienne", "prototypage, analyse des risques, recette"]
+bonne = 2
+expl = "Page 29. Les sprints / backlog, c'est Scrum."
+
+[[quiz]]
+q = "Quel modèle choisir pour une start-up de livraison dont les besoins sont encore incertains ?"
+choix = ["Cascade", "Cycle en V", "Agile (ou itératif)", "Aucun modèle"]
+bonne = 3
+expl = "Besoins évolutifs + client disponible -> agile ou itératif (exercice 1.1, tableau p. 34)."
+
+[[quiz]]
+q = "Pourquoi une erreur de spécification coûte-t-elle plus cher découverte en production ?"
+choix = ["Parce que les testeurs sont mieux payés", "Parce qu'il faut reprendre tout ce qui a été construit dessus : conception, code, tests, déploiement", "Parce que la production est plus lente", "Ce n'est pas vrai, le coût est le même"]
+bonne = 2
+expl = "Exercice 1.5 et schéma p. 11 : plus l'erreur est détectée tard, plus il y a d'étapes à refaire."

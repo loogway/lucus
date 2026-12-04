@@ -1,0 +1,69 @@
+a_retenir = "Encapsulation = attributs private + accès par des méthodes qui vérifient les règles (comme un guichet). La règle est écrite à UN seul endroit, et on peut changer le stockage sans casser le code qui utilise la classe."
+fiche = '''
+LE PROBLÈME (p. 68) : public int nbEmprunts;  -> ailleurs : salma.nbEmprunts = 0;  // triche
+   La règle « 3 emprunts maximum » n'est plus garantie ; si le compteur est faux, N'IMPORTE QUELLE ligne a pu le modifier.
+ENCAPSULATION (p. 72) : regrouper données + comportement dans un objet, et CACHER les détails. On passe par les méthodes (le guichet).
+
+EN JAVA (p. 77)
+   public class Adherent {
+       private String nom;
+       private int nbEmprunts;                          // caché : seule la classe y touche
+       public Adherent(String nom) { this.nom = nom; }
+       public boolean emprunter() {
+           if (nbEmprunts >= 3) return false;           // la règle, à un seul endroit
+           nbEmprunts++;  return true;
+       }
+       public void rendre() { if (nbEmprunts > 0) nbEmprunts--; }
+       public int getNbEmprunts() { return nbEmprunts; }   // accesseur (getter)
+   }
+   salma.nbEmprunts = 0;  -> le compilateur REFUSE : « nbEmprunts has private access in Adherent ».
+
+VISIBILITÉS (p. 83)        UML   Java          qui voit ?
+                           +     public        tout le monde
+                           #     protected     + les sous-classes (et le package)
+                           ~     (rien)        les classes du même package
+                           -     private       la classe elle-même
+   Règle de départ : attributs PRIVATE, méthodes de service PUBLIC.
+
+EXERCICE 3.2 : Compte avec private double solde ; deposer(m) refuse m <= 0 ; retirer(m) renvoie false si m > solde ; getSolde().
+
+Piège classique : mettre un setter public qui accepte n'importe quelle valeur (setNbEmprunts(int)) : c'est comme laisser l'attribut public.
+'''
+memo = [
+  "Attributs private, méthodes public : on passe par le guichet.",
+  "La règle métier est vérifiée dans la méthode, à un seul endroit.",
+  "+ public, # protected, ~ package, - private.",
+  "Accès à un champ private depuis une autre classe = erreur de COMPILATION.",
+  "Encapsulation -> intégrité et maintenabilité : on peut changer le stockage sans toucher aux utilisateurs.",
+]
+pieges = ["Un setter qui accepte tout annule l'encapsulation.", "Confondre ~ (package, aucun mot-clé) et protected."]
+
+[[quiz]]
+q = "Que se passe-t-il si une autre classe écrit salma.nbEmprunts = 0; alors que nbEmprunts est private ?"
+choix = ["Le programme plante à l'exécution", "Le compilateur refuse : nbEmprunts has private access", "La valeur est modifiée normalement", "Java crée une copie de l'attribut"]
+bonne = 2
+expl = "C'est une erreur de compilation (p. 77)."
+
+[[quiz]]
+q = "En UML, le symbole # signifie :"
+choix = ["public", "private", "protected", "package"]
+bonne = 3
+expl = "+ public, # protected, ~ package, - private (p. 83)."
+
+[[quiz]]
+q = "Quelle version de retirer respecte l'encapsulation et la règle « solde jamais négatif » ?"
+choix = ["public double solde; // et chacun vérifie", "public boolean retirer(double m) { if (m <= 0 || m > solde) return false; solde -= m; return true; }", "public void setSolde(double s) { solde = s; }", "private void retirer(double m) { solde -= m; }"]
+bonne = 2
+expl = "Attribut privé, la règle est vérifiée dans la méthode publique qui renvoie true si le retrait est accepté (exercice 3.2)."
+
+[[quiz]]
+q = "Pourquoi ne pas mettre tous les attributs en public ?"
+choix = ["Parce que Java l'interdit", "Parce que n'importe quel code pourrait les mettre dans un état invalide et on ne saurait plus qui l'a fait", "Pour que le programme soit plus rapide", "Parce que public est réservé aux méthodes"]
+bonne = 2
+expl = "Exemple de la triche p. 68 : règle cassée, et impossible de trouver le coupable."
+
+[[quiz]]
+q = "Quel facteur de qualité l'encapsulation favorise-t-elle surtout ?"
+choix = ["Portabilité", "Intégrité et maintenabilité", "Efficacité", "Extensibilité"]
+bonne = 2
+expl = "Tableaux p. 107 (ch. 1) et p. 154."

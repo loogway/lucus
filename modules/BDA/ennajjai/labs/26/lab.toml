@@ -1,0 +1,145 @@
+id = 26
+titre = "TP curseurs, question 2 : augmentations selon l'année d'entrée"
+chapitre = "11 - Les curseurs (TRAVAUX PRATIQUES)"
+pages = "127"
+difficulte = 3
+duree_min = 35
+notions = ["OPEN / FETCH / CLOSE / %FOUND", "IF / ELSIF dans une boucle de curseur", "UPDATE + INSERT par ligne", "EXTRACT(YEAR FROM date)"]
+style = "script"
+base = "exemples"
+relire = "p. 127 (énoncé des questions 1 et 2), p. 119 (exemple 4 : OPEN, FETCH, WHILE %FOUND, CLOSE)"
+
+setup = '''
+CREATE TABLE E_AUGMENTATION (
+  NO                NUMBER(7),
+  AUGMENTATION      NUMBER(11,2),
+  DATE_AUGMENTATION DATE,
+  EMP_NO            NUMBER(7)
+);
+'''
+
+enonce = '''
+Questions 1 et 2 du TP (p. 127). La table E_AUGMENTATION de la question 1 est déjà créée :
+   E_AUGMENTATION (NO, AUGMENTATION, DATE_AUGMENTATION, EMP_NO)
+
+Écrivez un bloc anonyme, avec un curseur géré par OPEN, FETCH, CLOSE et l'attribut %FOUND (ou %NOTFOUND), qui :
+
+  - met à jour le salaire de tous les employés de E_EMPLOYE selon leur année d'entrée (DT_ENTREE) :
+        1995  ->  +50 %          1996  ->  +25 %          1997  ->  +10 %
+    (les autres années : aucun changement, aucune ligne dans E_AUGMENTATION) ;
+  - insère, pour chaque employé augmenté, une ligne dans E_AUGMENTATION :
+        NO                 un identifiant de ligne : 1, 2, 3, ... (un compteur à vous)
+        AUGMENTATION       le MONTANT de l'augmentation (pas le nouveau salaire)
+        DATE_AUGMENTATION  la date du jour (SYSDATE)
+        EMP_NO             le numéro de l'employé
+  - valide à la fin.
+
+Exemple : l'employé 1 (entré en 1995, salaire 4500,50) passe à 6750,75 ; ligne insérée : augmentation 2250,25.
+'''
+
+indices = [
+  "CURSOR c_emp IS SELECT NO, SALAIRE, DT_ENTREE FROM E_EMPLOYE;  L'année : EXTRACT(YEAR FROM v_emp.DT_ENTREE) ou TO_CHAR(v_emp.DT_ENTREE, 'YYYY').",
+  "Dans la boucle : un IF / ELSIF / ELSE fixe le taux (0.5, 0.25, 0.1 ou 0). Si le taux est supérieur à 0 : UPDATE ... WHERE NO = v_emp.NO puis INSERT INTO E_AUGMENTATION.",
+  "Le montant de l'augmentation est v_emp.SALAIRE * v_taux ; le compteur de lignes s'incrémente seulement quand on insère.",
+]
+
+solution = '''
+DECLARE
+  CURSOR c_emp IS
+    SELECT NO, SALAIRE, DT_ENTREE
+    FROM   E_EMPLOYE;
+  v_emp      c_emp%ROWTYPE;                      -- une ligne du curseur
+  v_taux     NUMBER;
+  v_compteur NUMBER := 0;                        -- identifiant de ligne pour E_AUGMENTATION
+BEGIN
+  OPEN c_emp;                                    -- exécute la requête
+  FETCH c_emp INTO v_emp;                        -- première ligne
+  WHILE c_emp%FOUND LOOP                         -- tant que le dernier FETCH a ramené une ligne
+    IF EXTRACT(YEAR FROM v_emp.DT_ENTREE) = 1995 THEN
+      v_taux := 0.50;
+    ELSIF EXTRACT(YEAR FROM v_emp.DT_ENTREE) = 1996 THEN
+      v_taux := 0.25;
+    ELSIF EXTRACT(YEAR FROM v_emp.DT_ENTREE) = 1997 THEN
+      v_taux := 0.10;
+    ELSE
+      v_taux := 0;                               -- autres années : rien à faire
+    END IF;
+
+    IF v_taux > 0 THEN
+      UPDATE E_EMPLOYE
+      SET    SALAIRE = SALAIRE * (1 + v_taux)
+      WHERE  NO = v_emp.NO;                      -- l'employé que le curseur vient de lire
+
+      v_compteur := v_compteur + 1;
+      INSERT INTO E_AUGMENTATION (NO, AUGMENTATION, DATE_AUGMENTATION, EMP_NO)
+      VALUES (v_compteur, v_emp.SALAIRE * v_taux, SYSDATE, v_emp.NO);   -- montant calculé sur l'ancien salaire
+    END IF;
+
+    FETCH c_emp INTO v_emp;                      -- ligne suivante (sinon boucle infinie)
+  END LOOP;
+  CLOSE c_emp;
+  COMMIT;
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * 1.5 WHERE NO IN (1, 2, 6, 10);
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * 1.25 WHERE NO IN (4, 5, 7);
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * 1.1 WHERE NO = 3;
+  COMMIT;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "session2"
+titre = "nouveaux salaires"
+sql = "SELECT NO, SALAIRE FROM E_EMPLOYE ORDER BY NO"
+attendu = [[1, 6750.75], [2, 5691.33], [3, 4950.55], [4, 5099], [5, 5157.71], [6, 4980.69], [7, 6750.63], [8, 2845.78], [9, 3794.22], [10, 9000.51]]
+msg = "1995 : +50 %, 1996 : +25 %, 1997 : +10 %, autres années : inchangé. Et COMMIT à la fin."
+
+[[cas.verifs]]
+type = "session2"
+titre = "montants enregistrés dans E_AUGMENTATION"
+sql = "SELECT EMP_NO, AUGMENTATION FROM E_AUGMENTATION ORDER BY EMP_NO"
+attendu = [[1, 2250.25], [2, 1897.11], [3, 450.05], [4, 1019.8], [5, 1031.54], [6, 1660.23], [7, 1350.13], [10, 3000.17]]
+msg = "Une ligne par employé augmenté, avec le MONTANT de l'augmentation (ancien salaire x taux)."
+
+[[cas.verifs]]
+type = "session2"
+titre = "identifiants de ligne distincts et date du jour"
+sql = "SELECT COUNT(*), COUNT(DISTINCT NO), MIN(NO), MAX(NO), COUNT(CASE WHEN TRUNC(DATE_AUGMENTATION) = TRUNC(SYSDATE) THEN 1 END) FROM E_AUGMENTATION"
+attendu = [[8, 8, 1, 8, 8]]
+msg = "NO doit valoir 1, 2, ..., 8 (un compteur) et DATE_AUGMENTATION la date du jour."
+
+[[cas.verifs]]
+type = "source"
+titre = "curseur explicite avec OPEN, FETCH, CLOSE"
+exige = ['CURSOR\s+\w+\s+IS', '\bOPEN\s+\w+', '\bFETCH\s+\w+\s+INTO\b', '\bCLOSE\s+\w+', '%(NOT)?FOUND']
+msg = "La question 2 impose les instructions OPEN, FETCH, CLOSE et %FOUND."
+
+[[cas]]
+nom = "autres dates d'entrée"
+cache = true
+avant = '''
+UPDATE E_EMPLOYE SET DT_ENTREE = DATE '1997-05-05' WHERE NO = 9;
+UPDATE E_EMPLOYE SET DT_ENTREE = DATE '1999-03-01' WHERE NO = 1;
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "salaires recalculés selon les nouvelles dates"
+sql = "SELECT NO, SALAIRE FROM E_EMPLOYE WHERE NO IN (1, 9) ORDER BY NO"
+attendu = [[1, 4500.5], [9, 4173.64]]
+msg = "Le taux doit dépendre de l'année de DT_ENTREE lue dans la table, pas du numéro de l'employé."
+
+[[cas.verifs]]
+type = "session2"
+titre = "E_AUGMENTATION suit les nouvelles dates"
+sql = "SELECT EMP_NO, AUGMENTATION FROM E_AUGMENTATION WHERE EMP_NO IN (1, 9)"
+attendu = [[9, 379.42]]

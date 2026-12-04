@@ -1,0 +1,142 @@
+id = 5
+titre = "Sous-requêtes : =, >, IN, NOT IN"
+chapitre = "Rappels - sous-requêtes"
+pages = "8"
+difficulte = 2
+duree_min = 25
+notions = ["sous-requête scalaire (=, >)", "IN", "NOT IN", "MAX", "AVG"]
+style = "script"
+base = "exemples"
+relire = "p. 8 (SELECT, fonctions d'agrégation) et p. 33 (schéma)"
+gabarit = '''
+-- Q1
+
+
+-- Q2
+
+
+-- Q3
+
+
+-- Q4
+
+'''
+
+enonce = '''
+Quatre requêtes avec SOUS-REQUÊTE (pas de jointure), chacune sous son repère.
+
+  Q1. NO, NOM, SALAIRE de l'employé (ou des employés) qui a le salaire le plus élevé.
+  Q2. NO et NOM des employés qui gagnent PLUS que le salaire moyen, triés par numéro.
+  Q3. NO et NOM des clients qui ont passé au moins une commande, triés par numéro (utilisez IN).
+  Q4. NO et NOM des produits qui ne figurent sur AUCUNE ligne de commande, triés par numéro (NOT IN).
+'''
+
+indices = [
+  "Une sous-requête s'écrit entre parenthèses à droite de l'opérateur : WHERE SALAIRE = (SELECT MAX(SALAIRE) FROM E_EMPLOYE).",
+  "Avec = ou >, la sous-requête doit rendre UNE seule valeur. Si elle peut rendre plusieurs lignes, il faut IN.",
+  "Q4 : les numéros de produits commandés sont dans E_LIGNE.PRODUIT_NO.",
+]
+
+solution = '''
+-- Q1
+SELECT NO, NOM, SALAIRE
+FROM   E_EMPLOYE
+WHERE  SALAIRE = (SELECT MAX(SALAIRE) FROM E_EMPLOYE);    -- la sous-requête rend une seule valeur
+
+-- Q2
+SELECT NO, NOM
+FROM   E_EMPLOYE
+WHERE  SALAIRE > (SELECT AVG(SALAIRE) FROM E_EMPLOYE)     -- comparaison à une moyenne calculée
+ORDER  BY NO;
+
+-- Q3
+SELECT NO, NOM
+FROM   E_CLIENT
+WHERE  NO IN (SELECT CLIENT_NO FROM E_COMMANDE)           -- la sous-requête rend une liste de valeurs
+ORDER  BY NO;
+
+-- Q4
+SELECT NO, NOM
+FROM   E_PRODUIT
+WHERE  NO NOT IN (SELECT PRODUIT_NO FROM E_LIGNE)         -- attention : NOT IN ne rend rien si la liste contient un NULL
+ORDER  BY NO;
+'''
+
+piege = '''
+-- Q1
+SELECT NO, NOM, SALAIRE FROM E_EMPLOYE WHERE NO = 10;
+-- Q2
+SELECT NO, NOM FROM E_EMPLOYE WHERE SALAIRE > 4236 ORDER BY NO;
+-- Q3
+SELECT NO, NOM FROM E_CLIENT WHERE NO IN (1, 2, 3, 4, 6, 8, 13) ORDER BY NO;
+-- Q4
+SELECT NO, NOM FROM E_PRODUIT WHERE NO IN (7, 8) ORDER BY NO;
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 salaire maximum"
+q = 1
+attendu = [[10, "Bahja", 6000.34]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 au-dessus de la moyenne"
+q = 2
+ordonne = true
+attendu = [[1, "Alaoui"], [3, "Hayani"], [7, "Touzani"], [10, "Bahja"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 clients ayant commandé"
+q = 3
+ordonne = true
+attendu = [[1, "Idrissi"], [2, "Soufiani"], [3, "Miliani"], [4, "Zamouri"], [6, "Doukkali"], [8, "Zahraoui"], [13, "Bennani"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 produits jamais commandés"
+q = 4
+ordonne = true
+attendu = [[7, "Webcam"], [8, "Onduleur"]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+UPDATE E_EMPLOYE SET SALAIRE = 9000 WHERE NO = 8;
+INSERT INTO E_COMMANDE VALUES (11, 9, DATE '2004-02-01', DATE '2004-02-05', 1, 400);
+INSERT INTO E_LIGNE VALUES (1, 11, 7, 400, 1);
+'''
+
+[[cas.verifs]]
+type = "query"
+titre = "Q1 avec un nouveau salaire maximum"
+q = 1
+attendu = [[8, "ElBasri", 9000]]
+msg = "Le maximum doit être calculé par la sous-requête, pas écrit dans la requête."
+
+[[cas.verifs]]
+type = "query"
+titre = "Q2 avec une nouvelle moyenne"
+q = 2
+ordonne = true
+attendu = [[7, "Touzani"], [8, "ElBasri"], [10, "Bahja"]]
+msg = "La moyenne doit être calculée par la sous-requête, pas écrite dans la requête."
+
+[[cas.verifs]]
+type = "query"
+titre = "Q3 avec un nouveau client actif"
+q = 3
+ordonne = true
+attendu = [[1, "Idrissi"], [2, "Soufiani"], [3, "Miliani"], [4, "Zamouri"], [6, "Doukkali"], [8, "Zahraoui"], [9, "Berrada"], [13, "Bennani"]]
+
+[[cas.verifs]]
+type = "query"
+titre = "Q4 avec un produit désormais commandé"
+q = 4
+ordonne = true
+attendu = [[8, "Onduleur"]]

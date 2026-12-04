@@ -1,0 +1,125 @@
+a_retenir = "NFS partage des dossiers entre machines Linux/Unix : le serveur EXPORTE (/etc/exports), le client MONTE. NFS transmet des numéros (UID/GID), pas des noms : ils doivent être identiques des deux côtés. root_squash transforme le root du client en nobody."
+fiche = '''
+L'IMAGE : un dossier du serveur apparaît chez toi comme s'il était sur ton disque.
+   /srv/partage (serveur)   --- réseau --->   /mnt/partage (client)
+   Créé par Sun Microsystems. Avantages : centralisation, transparence, collaboration, simplicité (p. 63-64).
+
+LES VERSIONS (p. 64-65)
+   v2  1989  UDP       obsolète
+   v3  1995  UDP/TCP   ports multiples, sécurité basique, encore utilisée
+   v4  2000  TCP       PORT UNIQUE 2049, Kerberos, ACL : LE STANDARD ACTUEL
+   v4.1 2010 sessions, pNFS          v4.2 2016 copie côté serveur
+   Le client négocie la version la plus haute commune. Forcer : mount -o vers=3. Vérifier : nfsstat -m.
+
+LES COMPOSANTS (p. 66)
+   nfs-kernel-server  le service      nfsd  accès aux fichiers      mountd  demandes de montage      rpcbind  oriente vers les ports RPC
+   Côté client : paquet nfs-common (Ubuntu), nfs-utils (Red Hat).
+
+/etc/exports : UNE LIGNE = DOSSIER CLIENT(OPTIONS) (p. 67-68)
+   /srv/partage 192.168.1.0/24(rw,sync,root_squash,no_subtree_check)
+   rw / ro            lecture-écriture / lecture seule
+   sync / async       écrit tout de suite (sûr) / plus rapide mais perte possible en cas de crash
+   root_squash        PAR DÉFAUT : root du client -> nobody sur le serveur
+   no_root_squash     root du client = root du serveur : TRÈS RISQUÉ
+   all_squash         tout le monde -> nobody (partage public)        anonuid / anongid : choisir ce nobody
+   no_subtree_check   évite des vérifications inutiles
+   LE PIÈGE DE L'ESPACE (p. 68) :  192.168.1.0/24 (rw)  avec un espace = lecture seule pour le réseau,
+                                   et lecture-ÉCRITURE pour le monde entier.
+
+LES DROITS : DEUX FILTRES (p. 66-67)      1. les options de /etc/exports      2. les droits rwx du dossier SUR LE SERVEUR
+   Il faut passer les DEUX. rw dans exports + dossier en 700 à ahmed -> seul ahmed écrit.
+   UID : ahmed = 1001 sur le serveur et 1002 sur le client -> ses fichiers semblent appartenir à un autre. LDAP règle ce problème.
+
+TP NFS CORRIGÉ : serveur 192.168.56.10, client 192.168.56.11
+   SERVEUR   sudo apt install nfs-kernel-server -y
+             sudo mkdir -p /srv/partage ; sudo chown nobody:nogroup /srv/partage ; sudo chmod 777 /srv/partage
+             /etc/exports :  /srv/partage 192.168.56.0/24(rw,sync,no_subtree_check)
+             sudo exportfs -ra   (relire)        sudo exportfs -v   (vérifier)
+             sudo systemctl enable --now nfs-kernel-server
+   CLIENT    sudo apt install nfs-common -y ; sudo mkdir -p /mnt/partage
+             showmount -e 192.168.56.10                               voir les partages
+             sudo mount 192.168.56.10:/srv/partage /mnt/partage       puis   df -h | grep partage
+   PERMANENT /etc/fstab du CLIENT :  192.168.56.10:/srv/partage /mnt/partage nfs defaults 0 0      puis  sudo mount -a
+   SÉCURISER une seule IP : 192.168.56.11(...) au lieu de /24.
+   PREUVE DE root_squash : sudo touch /mnt/partage/test_root.txt sur le client -> propriétaire nobody sur le serveur.
+   RÉSERVÉ À AHMED   sudo useradd -u 1001 ahmed   des DEUX côtés ; dossier /srv/partage2, chown ahmed:ahmed, chmod 700
+   LECTURE SEULE     /srv/public ...(ro,...)  -> touch répond « Read-only file system »
+
+   DEUX ERREURS DANS LE PDF DU TP (p. 5-6), à corriger quand tu le fais :
+   - Pour le dossier d'Ahmed, la ligne d'exports doit être   /srv/partage2 192.168.56.11(rw,sync,root_squash,no_subtree_check)
+     (le PDF écrit /srv/partage et une autre adresse). Puis exportfs -ra.
+   - Le test de l'autre utilisateur se fait dans /mnt/partage2 : dans /mnt/partage (777), il réussirait.
+
+LIRE L'ERREUR :  « Permission denied » = droits rwx ou UID.     « Read-only file system » = option ro.
+   « access denied by server while mounting » = ton IP n'est pas dans /etc/exports, ou exportfs -ra oublié. (complément)
+
+AUTOFS (p. 68, pour aller plus loin) : monte au PREMIER ACCÈS, démonte après inactivité. Idéal pour les /home réseau.
+   /etc/auto.master :  /home/reseau /etc/auto.home --timeout=300
+   /etc/auto.home   :  * -rw 192.168.1.10:/srv/home/&          (* = n'importe quel nom, & = ce même nom)
+'''
+memo = [
+  "Serveur exporte (/etc/exports), client monte (mount, /etc/fstab).",
+  "NFSv4 = TCP 2049 unique, Kerberos, ACL.",
+  "exportfs -ra relit ; exportfs -v vérifie ; showmount -e liste depuis le client.",
+  "root_squash (défaut) : root client -> nobody.",
+  "UID/GID identiques des deux côtés.",
+  "Pas d'espace avant la parenthèse.",
+  "Droits = options d'exports ET droits rwx du serveur.",
+  "fstab : serveur:/dossier /point nfs defaults 0 0.",
+]
+pieges = ["L'espace avant la parenthèse dans /etc/exports.", "Oublier exportfs -ra après une modification.", "Croire que rw suffit : les droits rwx du serveur comptent aussi.", "Créer le même nom d'utilisateur avec un UID différent.", "Mettre no_root_squash pour se faciliter la vie."]
+
+[[quiz]]
+q = "Dans quel fichier le SERVEUR déclare-t-il ses partages NFS ?"
+choix = ["/etc/fstab", "/etc/exports", "/etc/samba/smb.conf", "/etc/auto.master"]
+bonne = 2
+expl = "Page 68. fstab sert côté client, pour le montage automatique."
+
+[[quiz]]
+q = "Avec root_squash, root crée un fichier depuis le client. À qui appartient-il sur le serveur ?"
+choix = ["À root", "À ahmed", "Au premier utilisateur du client", "À nobody"]
+bonne = 4
+expl = "Page 67 et TP p. 4."
+
+[[quiz]]
+q = "Quel est le problème de cette ligne ?"
+code = '''/srv/partage 192.168.1.0/24 (rw)'''
+choix = ["L'espace : le réseau est en lecture seule et tout le monde peut écrire", "Il manque le port 2049", "rw n'existe pas", "Il faut mettre le client avant le dossier"]
+bonne = 1
+expl = "Page 68. Correct : 192.168.1.0/24(rw), sans espace."
+
+[[quiz]]
+q = "Sur le client, les fichiers d'ahmed semblent appartenir à sara. Cause la plus probable ?"
+choix = ["Le partage est en ro", "Le pare-feu bloque le port 2049", "Les UID ne correspondent pas entre client et serveur", "sync n'est pas activé"]
+bonne = 3
+expl = "Page 67 : NFS transmet des numéros, pas des noms."
+
+[[quiz]]
+q = "Tu viens de modifier /etc/exports. Quelle commande l'applique ?"
+choix = ["mount -a", "sudo exportfs -ra", "showmount -e", "sudo exportfs -v"]
+bonne = 2
+expl = "Page 68. exportfs -v affiche seulement les exports actifs."
+
+[[quiz]]
+q = "Quelle commande monte le partage sur le client ?"
+choix = ["sudo mount /mnt/partage 192.168.56.10:/srv/partage", "sudo mount -t cifs //192.168.56.10/partage /mnt/partage", "sudo exportfs 192.168.56.10:/srv/partage", "sudo mount 192.168.56.10:/srv/partage /mnt/partage"]
+bonne = 4
+expl = "TP p. 2 : source d'abord (serveur:/dossier), puis point de montage. cifs, c'est Samba."
+
+[[quiz]]
+q = "L'export est en rw, mais le dossier du serveur est en 700 et appartient à ahmed. Sara (autre UID) essaie d'y écrire. Résultat ?"
+choix = ["Permission denied", "Ça marche, l'export est en rw", "Read-only file system", "Le fichier appartient à nobody"]
+bonne = 1
+expl = "TP p. 6 : les droits Unix du serveur s'appliquent en plus de l'export."
+
+[[quiz]]
+q = "Quel avantage de NFSv4 simplifie le réglage du pare-feu ?"
+choix = ["Il utilise UDP", "Il n'a plus besoin de serveur", "Il utilise un seul port, TCP 2049", "Il utilise le port 389"]
+bonne = 3
+expl = "Page 64 : v3 utilise des ports multiples."
+
+[[quiz]]
+q = "Que fait autofs ?"
+choix = ["Il formate les partitions", "Il monte un partage au premier accès et le démonte après inactivité", "Il synchronise les UID", "Il exporte automatiquement /home"]
+bonne = 2
+expl = "Page 68."

@@ -1,0 +1,70 @@
+a_retenir = "BEFORE permet de corriger la ligne (:NEW.col := ...) ; WHEN (NEW.col ...) filtre le déclenchement ; INSTEAD OF remplace un ordre sur une vue."
+memo = [
+  "Clause WHEN : FOR EACH ROW WHEN (NEW.DT_ENTREE IS NULL) ; PAS de deux-points devant OLD et NEW dans WHEN.",
+  "Modifier la ligne en cours : :NEW.colonne := valeur; possible seulement dans un trigger BEFORE de ligne.",
+  "UPDATE OF colonne : le trigger ne se déclenche que si cette colonne est dans le SET.",
+  "INSTEAD OF INSERT | UPDATE | DELETE ON vue FOR EACH ROW : le trigger s'exécute à la place de l'ordre sur la vue.",
+  "Un trigger peut lire ou modifier d'AUTRES tables ; lire sa propre table dans un trigger de ligne = table mutante (ORA-04091).",
+  "Intégrité référentielle par trigger (p. 199-200) : suppression en cascade, propagation d'un changement de clé, refus d'un fils sans parent.",
+]
+fiche = '''
+POIDS FORT À L'EXAMEN (deux exercices de TP, p. 207-210).
+
+1. Clause WHEN (p. 204) : condition de déclenchement, évaluée pour chaque ligne.
+   CREATE OR REPLACE TRIGGER INS_DT_EMPS
+     BEFORE INSERT ON E_EMPLOYE
+     FOR EACH ROW WHEN (NEW.DT_ENTREE IS NULL)        -- pas de « : » pour OLD et NEW dans la clause WHEN
+   BEGIN
+     :NEW.DT_ENTREE := SYSDATE;                       -- on modifie la ligne avant son insertion
+   END;
+   Règle de gestion : si la date n'est pas donnée, on prend la date du jour.
+
+2. Intégrité référentielle par triggers (p. 198-200), quand la clé étrangère n'est pas déclarée :
+   - AFTER DELETE sur E_CLIENT : archive le client et supprime ses commandes ;
+   - UPDATING('NO') sur E_CLIENT : reporte le nouveau numéro dans E_COMMANDE ;
+   - INSERTING sur E_COMMANDE : SELECT COUNT(*) du client ; s'il vaut 0, RAISE_APPLICATION_ERROR.
+
+3. Trigger sur vue (p. 201-203) : une vue de jointure n'accepte pas directement un INSERT.
+   CREATE OR REPLACE TRIGGER nom
+     INSTEAD OF INSERT OR UPDATE OR DELETE ON nom_vue
+     FOR EACH ROW
+   BEGIN ... INSERT INTO table1 ... ; INSERT INTO table2 ... ; END;
+   :NEW porte les colonnes DE LA VUE.
+
+Schéma d'un trigger de contrôle (TP exercice 2, p. 208-209) : DECLARE des variables, SELECT ... INTO dans la
+table des paramètres (CAT_PROD), puis une série de IF ... THEN RAISE_APPLICATION_ERROR(...).
+
+Pièges : écrire WHEN (:NEW.col ...) avec les deux-points (erreur) ; affecter :NEW dans un trigger AFTER
+(erreur : trop tard) ; croire qu'on peut archiver dans le trigger PUIS lever une erreur : l'erreur annule
+aussi l'archivage (question 2.1 du TP).
+'''
+
+[[quiz]]
+q = "Quelle écriture de la clause WHEN est correcte ?"
+choix = ["FOR EACH ROW WHEN (:NEW.DT_ENTREE IS NULL)", "FOR EACH ROW WHEN (NEW.DT_ENTREE IS NULL)", "WHEN NEW.DT_ENTREE IS NULL FOR EACH ROW", "FOR EACH ROW IF (NEW.DT_ENTREE IS NULL)"]
+bonne = 2
+expl = "Page 204 : pas de « : » pour OLD et NEW dans la clause WHEN, et la condition est entre parenthèses."
+
+[[quiz]]
+q = "Dans quel trigger peut-on écrire :NEW.DT_ENTREE := SYSDATE; ?"
+choix = ["AFTER INSERT ... FOR EACH ROW", "BEFORE INSERT ... FOR EACH ROW", "BEFORE INSERT sans FOR EACH ROW", "AFTER DELETE ... FOR EACH ROW"]
+bonne = 2
+expl = "Il faut un trigger de ligne (pour avoir :NEW) et BEFORE (la ligne n'est pas encore écrite)."
+
+[[quiz]]
+q = "À quoi sert un trigger INSTEAD OF ?"
+choix = ["À remplacer une contrainte CHECK", "À exécuter du code à la place d'un INSERT, UPDATE ou DELETE fait sur une vue", "À retarder un ordre jusqu'au COMMIT", "À interdire tous les ordres sur une table"]
+bonne = 2
+expl = "Pages 201-203 : le trigger remplace l'ordre sur la vue par des ordres sur les tables de base."
+
+[[quiz]]
+q = "Un trigger BEFORE UPDATE de ligne insère une ligne dans une table d'archive, puis lève RAISE_APPLICATION_ERROR. La ligne d'archive :"
+choix = ["Reste dans la table d'archive", "Est annulée avec l'ordre déclencheur", "Est validée automatiquement", "Est déplacée dans une autre table"]
+bonne = 2
+expl = "L'erreur annule tout ce qu'a fait l'ordre déclencheur, y compris les actions du trigger."
+
+[[quiz]]
+q = "AFTER UPDATE OF SALAIRE ON E_EMPLOYE : l'ordre UPDATE E_EMPLOYE SET NOM = 'X' WHERE NO = 1; déclenche-t-il le trigger ?"
+choix = ["Oui, tout UPDATE le déclenche", "Non : la colonne SALAIRE n'est pas dans le SET", "Oui, mais seulement après COMMIT", "Non, car il manque FOR EACH ROW"]
+bonne = 2
+expl = "UPDATE OF colonne limite le déclenchement aux ordres qui modifient cette colonne."

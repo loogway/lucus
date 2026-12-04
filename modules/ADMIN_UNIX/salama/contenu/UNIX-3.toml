@@ -1,0 +1,91 @@
+a_retenir = "Partition = morceau de disque. Système de fichiers = la façon d'y ranger les données. Point de montage = le dossier par lequel on y accède. mount = montage manuel, perdu au redémarrage ; /etc/fstab = montage automatique au démarrage."
+fiche = '''
+L'IMAGE : le disque est un TERRAIN. Les partitions sont les parcelles. Le système de fichiers est la façon de ranger la maison.
+   Le point de montage est la PORTE : sans porte, la maison existe mais personne n'y entre.
+
+LES NOMS (p. 17)
+   /dev/sda = 1er disque     /dev/sda1 = sa 1re partition     /dev/sdb1 = 1re partition du 2e disque
+   Exemple du cours :  /dev/sda1 -> /  (système)     /dev/sda2 -> /home  (utilisateurs)     /dev/sda3 -> swap (mémoire d'échange)
+   Intérêt de séparer : mieux organiser, sécuriser et gérer l'espace.
+
+MONTER (p. 18, 20)
+   Windows donne des lettres (C:, D:). Linux ATTACHE la partition à un dossier de l'arborescence unique.
+   mkdir /mnt/data                  le point de montage doit exister
+   mount /dev/sdb1 /mnt/data        -> le contenu de sdb1 est visible dans /mnt/data
+   umount /mnt/data                 -> démonter     (umount, SANS n après le u)
+
+/etc/fstab : LES 6 CHAMPS (p. 19), à savoir dans l'ordre
+   <source>            <point_montage>  <type>  <options>  <dump>  <pass>
+   UUID=1c2b5c4e-...   /home            ext4    defaults   0       2
+   source   UUID, plus fiable que /dev/sda1 (le nom peut changer si on ajoute un disque). On le lit avec blkid.
+   options  defaults = options standards (lecture/écriture...).
+   dump     sauvegarde (0 = non).
+   pass     ordre de vérification au démarrage. Complément : 1 pour /, 2 pour les autres, 0 = pas de vérification.
+   TESTER sans redémarrer :  mount -a     (une erreur dans fstab peut bloquer le démarrage)
+
+LES COMMANDES (p. 20-21)
+   lsblk      disques, partitions, points de montage          lsblk -f   + type et UUID
+   df -h      espace utilisé, tailles lisibles                df -T      + type du système de fichiers
+   blkid      UUID et type                                    cat /etc/fstab   montages automatiques
+
+LES SYSTÈMES DE FICHIERS (p. 21)
+   ext4           standard Linux, stable                bureau et serveurs
+   XFS            gros fichiers, journalisé             serveurs, bases de données
+   Btrfs          snapshots et compression              systèmes récents
+   FAT32 / exFAT  lisibles partout, peu sécurisés       clés USB
+   NTFS           celui de Windows                      disque externe, double démarrage
+   swap           pas pour des fichiers : mémoire virtuelle
+
+EXERCICE CORRIGÉ : « Rends /dev/sdb1 (ext4) disponible dans /data à chaque démarrage »
+   1. sudo mkdir /data
+   2. sudo blkid /dev/sdb1                                    -> noter l'UUID
+   3. ajouter dans /etc/fstab :   UUID=...  /data  ext4  defaults  0  2
+   4. sudo mount -a    puis    df -h | grep data
+   (Si la partition est neuve, la formater avant avec mkfs.ext4 /dev/sdb1 : EFFACE tout. Complément, absent du cours.)
+'''
+memo = [
+  "Partition = espace ; système de fichiers = organisation ; point de montage = dossier d'accès.",
+  "mount /dev/sdb1 /mnt/data ; umount /mnt/data.",
+  "fstab : source, point de montage, type, options, dump, pass.",
+  "UUID plus fiable que /dev/sdX ; commande blkid.",
+  "df -h = espace ; df -T = type ; lsblk = partitions.",
+  "mount -a teste fstab.",
+]
+pieges = ["Écrire unmount : la commande est umount.", "Croire que mount est permanent : il faut fstab.", "Confondre partition et système de fichiers.", "Redémarrer sans avoir testé fstab avec mount -a."]
+
+[[quiz]]
+q = "Tu montes /dev/sdb1 avec mount, puis tu redémarres. Le contenu n'est plus là. Pourquoi ?"
+choix = ["La partition a été effacée", "Le montage manuel n'est pas conservé : il faut /etc/fstab", "Le dossier était vide", "Il fallait utiliser df"]
+bonne = 2
+expl = "Page 19 : fstab sert au montage automatique au démarrage."
+
+[[quiz]]
+q = "Dans cette ligne de fstab, que représente « ext4 » ?"
+code = '''UUID=1c2b5c4e-2bcb-4ac8-b843-d9ab84b8d51d /home ext4 defaults 0 2'''
+choix = ["Le point de montage", "Une option de sauvegarde", "Le numéro de la partition", "Le type de système de fichiers"]
+bonne = 4
+expl = "Page 19 : source, point de montage, TYPE, options, dump, pass."
+
+[[quiz]]
+q = "Pourquoi préférer l'UUID à /dev/sda1 dans fstab ?"
+choix = ["Il identifie la partition de façon unique, même si l'ordre des disques change", "Il est plus court", "Il chiffre la partition", "Il accélère le démarrage"]
+bonne = 1
+expl = "Page 19 : identifiant unique, plus fiable."
+
+[[quiz]]
+q = "Quelle commande affiche l'UUID et le type d'une partition ?"
+choix = ["df -h", "umount", "blkid", "ls -l /dev"]
+bonne = 3
+expl = "Page 20 (lsblk -f les montre aussi)."
+
+[[quiz]]
+q = "Quel système de fichiers le cours conseille-t-il pour des serveurs avec de gros fichiers ?"
+choix = ["FAT32", "XFS", "NTFS", "swap"]
+bonne = 2
+expl = "Page 21 : haute performance pour gros fichiers, journalisé."
+
+[[quiz]]
+q = "Quelle commande démonte correctement le dossier ?"
+choix = ["unmount /mnt/test", "mount -d /mnt/test", "umount -a /dev", "umount /mnt/test"]
+bonne = 4
+expl = "Page 20. Attention à l'orthographe : umount."

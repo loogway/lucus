@@ -1,0 +1,58 @@
+a_retenir = "Même problème, trois points de départ : fonctions (fonctionnelle), données (systémique), objets (objet). L'objet localise les changements : ajouter un type d'adhérent = ajouter une classe, sans toucher au reste."
+fiche = '''
+COMPARAISON (p. 90)
+                   Fonctionnelle          Systémique              Objet
+   Point de départ les fonctions          les données (puis trait.) les objets du domaine
+   Modèle produit  arbre de fonctions,DFD MCD, MCT                diagrammes de classes, séquence
+   Données/trait.  SÉPARÉS                SÉPARÉS                 REGROUPÉS
+   Bibliothèque    « Enregistrer emprunt » ADHÉRENT-EMPRUNTER-LIVRE classes Adherent, Emprunt, Livre
+   Code visé       procédures (C, Pascal) base de données, SQL    classes (Java, C++)
+
+RÉSISTANCE AU CHANGEMENT (p. 96) - on ajoute l'adhérent ENSEIGNANT :
+   Fonctionnel : modifier plusieurs fonctions (prêts, retards, inscription) qui testent le type.
+   Systémique  : modifier le MCD, la base et les traitements.
+   Objet       : AJOUTER une classe Enseignant qui hérite d'Adherent et redéfinit dureePret() ; le reste ne change pas (polymorphisme).
+
+COMMENT CHOISIR (p. 99)
+   Petit traitement par lots (paie, script)            -> fonctionnelle (simple, peu d'évolution)
+   SI de gestion autour d'une grosse base (université)  -> systémique + objet (données d'abord)
+   Application interactive (web, mobile, desktop)       -> objet (interfaces, évolutions fréquentes)
+   Gros système évolutif, grande équipe                 -> objet (UP, agile)
+
+POURQUOI L'OBJET DOMINE (p. 111) : cohérence (même vocabulaire de l'analyse au code), qualité (encapsulation, modularité,
+   extensibilité), standard UML, écosystème (Java, C++, C#, Python).
+Suite du cours : concepts objet (ch. 3), puis UML (ch. 4) et Java.
+
+Piège classique : choisir « objet » pour tout. Pour un petit script de tri de fichiers, la fonctionnelle suffit.
+'''
+memo = [
+  "Fonctionnelle et systémique SÉPARENT données et traitements ; l'objet les REGROUPE.",
+  "Nouveau type d'adhérent : objet = une classe de plus ; fonctionnel = plusieurs fonctions à modifier.",
+  "Script -> fonctionnelle ; SI université avec grosse base -> systémique + objet ; appli mobile -> objet.",
+  "UML est un langage, UP est une démarche.",
+]
+pieges = ["Choisir l'objet même pour un script minuscule."]
+
+[[quiz]]
+q = "On ajoute un type d'adhérent « Enseignant ». Avec l'approche objet, que faut-il faire ?"
+choix = ["Modifier toutes les fonctions qui testent le type", "Modifier le MCD et la base", "Ajouter une classe Enseignant qui hérite d'Adherent et redéfinit dureePret()", "Réécrire le système"]
+bonne = 3
+expl = "Le polymorphisme localise le changement (p. 96)."
+
+[[quiz]]
+q = "Le système d'information des étudiants d'une université, autour d'une grosse base de données :"
+choix = ["Fonctionnelle", "Systémique (+ objet)", "Aucune méthode", "Cycle en V"]
+bonne = 2
+expl = "Données d'abord pour une grosse base de gestion (tableau p. 99, exercice 2.3 b)."
+
+[[quiz]]
+q = "Quelles approches SÉPARENT données et traitements ?"
+choix = ["Seulement la fonctionnelle", "La fonctionnelle et la systémique", "La systémique et l'objet", "Les trois"]
+bonne = 2
+expl = "Tableau p. 90 : séparés, séparés, regroupés."
+
+[[quiz]]
+q = "Une application mobile de réservation de salles avec interface graphique :"
+choix = ["Fonctionnelle", "Systémique", "Objet", "Merise seule"]
+bonne = 3
+expl = "Application interactive, évolutions fréquentes -> objet (p. 99, exercice 2.3 c)."

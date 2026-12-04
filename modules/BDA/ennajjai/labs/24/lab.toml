@@ -1,0 +1,90 @@
+id = 24
+titre = "Boucle FOR de curseur et curseur paramétré"
+chapitre = "11 - Les curseurs"
+pages = "115, 121-123"
+difficulte = 2
+duree_min = 25
+notions = ["FOR enregistrement IN curseur LOOP", "ouverture, lecture et fermeture implicites", "CURSOR nom(paramètre) IS", "réutiliser un curseur avec d'autres valeurs"]
+style = "script"
+base = "exemples"
+relire = "p. 121 (exemple 6 : boucle FOR), p. 122-123 (exemples 7 et 7_1 : paramètres), p. 115 (FOR sur une requête)"
+
+enonce = '''
+Écrivez un bloc anonyme avec UN curseur PARAMÉTRÉ   c_commandes(p_annee)   qui ramène le numéro et le TOTAL
+des commandes PASSÉES (DATE_COMMANDE) pendant l'année p_annee, triées par numéro.
+
+Le bloc lit deux années, &AN1 puis &AN2, et pour chacune parcourt le curseur avec une boucle FOR de curseur
+(ni OPEN, ni FETCH, ni CLOSE). Pour chaque année il affiche :
+
+   Annee <année> :
+   Commande <numéro> - <total>           (une ligne par commande)
+   Sous-total <année> : <somme>          (0 s'il n'y a aucune commande)
+
+Exemple avec AN1 = 2001 :
+   Annee 2001 :
+   Commande 1 - 50000
+   Commande 2 - 60000
+   Commande 3 - 40500
+   Sous-total 2001 : 150500
+'''
+
+indices = [
+  "CURSOR c_commandes (p_annee NUMBER) IS SELECT NO, TOTAL FROM E_COMMANDE WHERE EXTRACT(YEAR FROM DATE_COMMANDE) = p_annee ORDER BY NO;",
+  "FOR r IN c_commandes(v_an1) LOOP ... r.NO ... r.TOTAL ... END LOOP;   r est déclaré automatiquement (type curseur%ROWTYPE) et n'existe que dans la boucle.",
+  "Le sous-total se cumule dans une variable remise à 0 avant chaque parcours. Pour ne pas écrire deux fois le même code, vous pouvez boucler sur les deux années.",
+]
+
+solution = '''
+DECLARE
+  CURSOR c_commandes (p_annee NUMBER) IS             -- curseur paramétré : la valeur est donnée à l'ouverture
+    SELECT NO, TOTAL
+    FROM   E_COMMANDE
+    WHERE  EXTRACT(YEAR FROM DATE_COMMANDE) = p_annee
+    ORDER  BY NO;
+  v_annee NUMBER;
+  v_somme NUMBER;
+BEGIN
+  FOR i IN 1..2 LOOP                                 -- deux années à traiter
+    IF i = 1 THEN v_annee := &AN1; ELSE v_annee := &AN2; END IF;
+    v_somme := 0;                                    -- remise à zéro pour chaque année
+    DBMS_OUTPUT.PUT_LINE('Annee ' || v_annee || ' :');
+    FOR r IN c_commandes(v_annee) LOOP               -- OPEN, FETCH et CLOSE implicites ; r est déclaré implicitement
+      DBMS_OUTPUT.PUT_LINE('Commande ' || r.NO || ' - ' || r.TOTAL);
+      v_somme := v_somme + r.TOTAL;
+    END LOOP;                                        -- le curseur est fermé ici automatiquement
+    DBMS_OUTPUT.PUT_LINE('Sous-total ' || v_annee || ' : ' || v_somme);
+  END LOOP;
+END;
+/
+'''
+
+[[cas]]
+nom = "2001 puis 2004"
+entrees = { AN1 = "2001", AN2 = "2004" }
+
+[[cas.verifs]]
+type = "output"
+titre = "les deux années, dans l'ordre"
+ordre = true
+nb_lignes = 10
+attendu = ['^Annee 2001 :\s*$', '^Commande 1 - 50000\s*$', '^Commande 2 - 60000\s*$', '^Commande 3 - 40500\s*$', '^Sous-total 2001 : 150500\s*$', '^Annee 2004 :\s*$', '^Commande 8 - 55000\s*$', '^Commande 9 - 69000\s*$', '^Commande 10 - 150800\s*$', '^Sous-total 2004 : 274800\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "curseur paramétré parcouru par une boucle FOR"
+exige = ['CURSOR\s+c_commandes\s*\(\s*p_annee', 'FOR\s+\w+\s+IN\s+c_commandes\s*\(']
+interdit = ['\bOPEN\b', '\bFETCH\b']
+msg = "L'énoncé impose CURSOR c_commandes(p_annee ...) et une boucle FOR r IN c_commandes(...), sans OPEN ni FETCH."
+
+[[cas]]
+nom = "2003 puis une année vide"
+cache = true
+entrees = { AN1 = "2003", AN2 = "1999" }
+
+[[cas.verifs]]
+type = "output"
+titre = "2003 puis 1999 (aucune commande)"
+ordre = true
+nb_lignes = 7
+attendu = ['^Annee 2003 :\s*$', '^Commande 5 - 71000\s*$', '^Commande 6 - 80100\s*$', '^Commande 7 - 410000\s*$', '^Sous-total 2003 : 561100\s*$', '^Annee 1999 :\s*$', '^Sous-total 1999 : 0\s*$']
+msg = "Une année sans commande affiche son en-tête puis « Sous-total 1999 : 0 » (la variable de cumul doit être initialisée à 0)."

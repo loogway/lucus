@@ -1,0 +1,80 @@
+a_retenir = "Linux = un noyau (Linus Torvalds, 1991). Une distribution = ce noyau + outils + applications. Unix (1969, Bell Labs) est l'ancêtre ; Linux lui ressemble sans venir de son code : Unix-like. 4 couches : matériel, noyau, shell, applications."
+fiche = '''
+NUMÉROS DE PAGE : dans tout ce module, « p. » = page du PDF (celle du lecteur). Le numéro imprimé en bas de page = p. - 1.
+
+L'IMAGE : le noyau est le MOTEUR, la distribution est la VOITURE complète (moteur + carrosserie + options).
+   Même moteur dans Ubuntu, Debian et Red Hat ; voitures différentes pour des usages différents.
+
+LES DATES (p. 5)
+   1969  Unix, Bell Labs, Ken Thompson et Dennis Ritchie.
+   1991  Noyau Linux, Linus Torvalds, étudiant à Helsinki. Licence libre GPL.
+   Années 1990 : premières distributions (Slackware, Debian).
+
+DISTRIBUTIONS ET PAQUETS (p. 5-6)
+   Ubuntu (grand public, bureau et serveur), Debian (communauté, stabilité)     -> APT
+   Fedora, Red Hat Enterprise Linux (entreprise)                                -> DNF
+   Arch                                                                         -> Pacman
+   Pourquoi autant ? Usages variés : bureau, serveur, sécurité, embarqué, entreprise.
+
+UNIX-BASED CONTRE UNIX-LIKE (p. 6-7) : question de cours classique
+                      Basé sur Unix                       De type Unix (Unix-like)
+   Origine            dérivé du système Unix original     imite Unix, développé indépendamment (norme POSIX)
+   Exemples           macOS, Solaris, AIX                 Linux, FreeBSD, Android
+   Code               souvent propriétaire                généralement open source
+   Public             grandes entreprises, serveurs       particuliers, développeurs, PME, serveurs
+   Personnalisation   limitée par le fournisseur          très grande
+   Nuance : historiquement FreeBSD descend du code BSD. Le cours le classe en Unix-like : réponds comme le cours.
+
+LES 4 COUCHES (p. 8-9), de l'intérieur vers l'extérieur
+   1. MATÉRIEL      processeur, mémoire, disque...
+   2. NOYAU         parle au matériel par les pilotes ; gère processus, mémoire, fichiers.
+   3. SHELL         interpréteur : traduit tes commandes pour le noyau (sh, csh, ksh, bash).
+   4. APPLICATIONS  éditeurs, navigateurs, outils, scripts.
+   Trajet de « ls » : tu tapes -> le shell interprète -> le noyau lit le disque -> le résultat revient à l'écran.
+
+LES CARACTÉRISTIQUES D'UNIX (p. 10-11)
+   Multi-utilisateur, multitâche, écrit en C (donc PORTABLE), arborescence depuis /, ligne de commande puissante,
+   réseau intégré, extensible (API), sécurisé (droits, authentification), compatible.
+
+AVANTAGES DE LINUX (p. 8) : coût réduit, open source, sécurité et fiabilité, marche sur du vieux matériel,
+   large écosystème, adapté aux serveurs et au cloud.
+'''
+memo = [
+  "Unix 1969 (Thompson, Ritchie) ; Linux 1991 (Torvalds, GPL).",
+  "Linux = noyau ; distribution = noyau + outils + applications.",
+  "APT = Debian/Ubuntu ; DNF = Fedora/RHEL ; Pacman = Arch.",
+  "Unix-based : macOS, Solaris, AIX. Unix-like : Linux, FreeBSD, Android.",
+  "4 couches : matériel, noyau, shell, applications.",
+  "Écrit en C -> portable.",
+]
+pieges = ["Dire que Linux est une distribution : c'est un noyau.", "Classer macOS dans les Unix-like : le cours le met dans les systèmes basés sur Unix.", "Confondre le shell (traduit) et le noyau (exécute, gère le matériel)."]
+
+[[quiz]]
+q = "Au sens strict, que désigne le mot « Linux » ?"
+choix = ["Une distribution gratuite", "Le noyau développé par Linus Torvalds", "L'interface graphique d'Ubuntu", "Le shell par défaut"]
+bonne = 2
+expl = "Page 5. La distribution regroupe ce noyau et tous les outils autour."
+
+[[quiz]]
+q = "Quelle liste ne contient que des systèmes « basés sur Unix » selon le cours ?"
+choix = ["Linux, Android, FreeBSD", "macOS, Linux, AIX", "Ubuntu, Debian, Solaris", "macOS, Solaris, AIX"]
+bonne = 4
+expl = "Pages 6-7. Linux, FreeBSD et Android sont dans les Unix-like."
+
+[[quiz]]
+q = "Quelle couche communique avec le matériel grâce aux pilotes ?"
+choix = ["Le noyau", "Le shell", "Les applications", "Le système de paquets"]
+bonne = 1
+expl = "Page 9, couche 2."
+
+[[quiz]]
+q = "Pourquoi Unix est-il portable d'une machine à l'autre ?"
+choix = ["Parce qu'il est gratuit", "Parce qu'il est multi-utilisateur", "Parce qu'il est écrit en langage C", "Parce qu'il tient sur une clé USB"]
+bonne = 3
+expl = "Page 10 : le C évite de réécrire le système complet pour chaque matériel."
+
+[[quiz]]
+q = "Tu administres un serveur Red Hat. Quel gestionnaire de paquets utilises-tu ?"
+choix = ["APT", "DNF", "Pacman", "Snap"]
+bonne = 2
+expl = "Page 6. APT est celui de Debian et Ubuntu, Pacman celui d'Arch."

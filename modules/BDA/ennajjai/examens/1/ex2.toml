@@ -1,0 +1,84 @@
+id = 2
+titre = "Fonction stockée avec erreur applicative"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_2.sql"
+
+enonce = '''
+    Créez la fonction stockée   STOCK_PRODUIT (p_produit IN NUMBER) RETURN NUMBER
+    qui retourne la quantité totale en stock du produit : la somme des QTE_STOCK de E_STOCK, tous entrepôts
+    confondus.
+      - produit existant mais sans aucune ligne de stock : la fonction retourne 0 ;
+      - aucun produit ne porte ce numéro dans E_PRODUIT : la fonction lève l'erreur ORA-20030.
+    Mettez l'ordre CREATE OR REPLACE FUNCTION complet (terminé par /) dans le fichier réponse.
+'''
+
+solution = '''
+CREATE OR REPLACE FUNCTION STOCK_PRODUIT (p_produit IN NUMBER) RETURN NUMBER IS
+  v_nb    NUMBER;
+  v_stock NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_nb FROM E_PRODUIT WHERE NO = p_produit;     -- le produit existe-t-il ?
+  IF v_nb = 0 THEN
+    RAISE_APPLICATION_ERROR(-20030, 'Produit ' || p_produit || ' inexistant');   -- erreur renvoyée à l'appelant
+  END IF;
+  SELECT NVL(SUM(QTE_STOCK), 0) INTO v_stock                         -- NVL : 0 s'il n'y a aucune ligne de stock
+  FROM   E_STOCK
+  WHERE  PRODUIT_NO = p_produit;
+  RETURN v_stock;
+END STOCK_PRODUIT;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE FUNCTION STOCK_PRODUIT (p_produit IN NUMBER) RETURN NUMBER IS
+  v NUMBER;
+BEGIN
+  IF p_produit > 8 THEN RAISE_APPLICATION_ERROR(-20030, 'inexistant'); END IF;
+  SELECT SUM(QTE_STOCK) INTO v FROM E_STOCK WHERE PRODUIT_NO = p_produit;
+  RETURN v;
+END;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "call"
+titre = "STOCK_PRODUIT(1) = 65"
+expr = "STOCK_PRODUIT(1)"
+attendu = "65"
+
+[[cas.verifs]]
+type = "query"
+titre = "utilisable dans une requête"
+sql = "SELECT NO, STOCK_PRODUIT(NO) FROM E_PRODUIT WHERE NO IN (3, 4, 8) ORDER BY NO"
+ordonne = true
+attendu = [[3, 20], [4, 2], [8, 0]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "produit inexistant : ORA-20030"
+plsql = "DECLARE n NUMBER; BEGIN n := STOCK_PRODUIT(99); END;"
+ora = 20030
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_PRODUIT VALUES (9, 'Cable', 'Cable 3 m', 30);
+INSERT INTO E_STOCK VALUES (11, 4, 3, 40, 5, 100, DATE '2004-01-08');
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "produit sans ligne de stock : 0"
+expr = "NVL(TO_CHAR(STOCK_PRODUIT(9)), 'NULL')"
+attendu = "0"
+
+[[cas.verifs]]
+type = "call"
+titre = "stock recalculé"
+expr = "STOCK_PRODUIT(4)"
+attendu = "42"

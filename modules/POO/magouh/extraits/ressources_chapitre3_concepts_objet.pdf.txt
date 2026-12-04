@@ -1,0 +1,1124 @@
+SOURCE : ressources/chapitre3_concepts_objet.pdf
+
+
+===== page 1 =====
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Najat MAGOUH
+École Supérieure High Tech
+Génie informatique – 3ème année
+Année universitaire 2026/2027
+===== page 6 =====
+Plan
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+2 / 41
+===== page 7 =====
+Plan 1 Du procédural à l’objet 2 Objet et classe 3 Abstraction 4 Encapsulation 5 Héritage 6 Polymorphisme
+7 Modularité
+2 / 41
+===== page 8 =====
+Plan 1 Du procédural à l’objet 2 Objet et classe 3 Abstraction 4 Encapsulation 5 Héritage 6 Polymorphisme 7 Modularité
+2 / 41
+===== page 9 =====
+01
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Du procédural à l’objet
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 11 =====
+Avant : des procédures autour de données partagées
+Données partagées
+livres[ ]
+adherents[ ]
+emprunts[ ]
+emprunter()
+rendre()
+calculerAmende()
+inscrire()
+Ċ
+Ċ
+Ċ
+Ċ
+ʢ Programmation procédurale
+On écrit des procédures (des algorithmes) qui agissent sur des données partagées par tous :
+emprunter(livre, adherent);
+3 / 41
+===== page 12 =====
+Avant : des procédures autour de données partagées
+Données partagées
+livres[ ]
+adherents[ ]
+emprunts[ ]
+emprunter()
+rendre()
+calculerAmende()
+inscrire()
+Ċ
+Ċ
+Ċ
+Ċ
+Á Le problème
+On change la structure d’un livre : toutes les procédures qui le touchent peuvent casser, et il faut toutes les
+relire.
+3 / 41
+===== page 16 =====
+Avec les objets : chacun garde ses données
+Livre
+titre
+disponible
+Adhérent
+nom
+nbEmprunts
+Emprunt
+dateRetour
+emprunter(livre)
+créer
+les objets s’envoient des messages
+ʢ Programmation orientée objet
+Un programme est fait d’objets. Chacun garde ses données et offre des services : on ne touche plus aux
+données, on demande à l’objet.
+Avant : emprunter(livre, adherent); Objet : adherent.emprunter(livre);
+4 / 41
+===== page 20 =====
+Pourquoi les objets conviennent mieux aux gros programmes
+À gauche : procédural (procédures et données globales). À droite :
+objets.
+2 000 procédures
+qui touchent toutes les mêmes données
+100 classes × 20 méthodes
+chacune garde ses données
+­ Question
+On change la structure d’un livre. Combien de
+procédures faut-il relire ? Et combien de
+classes ?
+5 / 41
+===== page 21 =====
+02
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Objet et classe
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 26 =====
+Objet : état, comportement, identité
+Core
+Java
+un livre précis,
+sur l’étagère
+titre = "Core Java"
+auteur = "Horstmann"
+disponible = true
+ÉTAT ce qu’il est maintenant
+emprunter()
+rendre()
+COMPORTEMENT ce qu’on peut lui demander
+exemplaire n° 0042
+IDENTITÉ ce qui le distingue des autres
+ʢ Objet
+Entité qui possède une identité et qui encapsule un état et un comportement. Un objet est une instance
+d’une classe.
+6 / 41
+===== page 28 =====
+Même état, deux identités
+Core
+Java
+Core
+Java
+l1 l2
+titre = "Core Java"
+disponible = true
+titre = "Core Java"
+disponible = true
+même état
+mais deux objets distincts
+l1 == l2 → false : deux identités
+l1.emprunter(); → seul l1 change, l2 reste disponible
+Á Attention
+L’état d’un objet ne change que par un appel de méthode. Sinon, l’encapsulation est cassée.
+7 / 41
+===== page 30 =====
+Même état, deux identités
+Core
+Java
+Core
+Java
+l1 l2
+titre = "Core Java"
+disponible = false
+titre = "Core Java"
+disponible = true
+même état
+mais deux objets distincts
+l1 == l2 → false : deux identités
+l1.emprunter(); → seul l1 change, l2 reste disponible
+Á Attention
+L’état d’un objet ne change que par un appel de méthode. Sinon, l’encapsulation est cassée.
+7 / 41
+===== page 34 =====
+Classe : le moule des objets
+Livre
+- titre : String
+- auteur : String
+- disponible : boolean
++ emprunter()
++ rendre()
+l1 : Livre
+titre = "Core Java"
+l2 : Livre
+titre = "UML 2.5"
+l3 : Livre
+titre = "Head First"
+instance de
+classe = emporte-pièce
+objets = biscuits
+ʢ Classe
+Description abstraite d’un ensemble d’objets qui partagent les mêmes attributs, les mêmes opérations et la
+même sémantique. Créer un objet, c’est instancier la classe.
+8 / 41
+===== page 36 =====
+De la classe au code Java
+Livre
+- titre : String
+- auteur : String
+- disponible : boolean
++ emprunter()
++ rendre()
+la classe en UML
+public class Livre {
+private String titre;
+private String auteur;
+private boolean disponible;
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+® Remarque
+Les attributs UML deviennent des champs private.
+9 / 41
+===== page 37 =====
+De la classe au code Java
+Livre
+- titre : String
+- auteur : String
+- disponible : boolean
++ emprunter()
++ rendre()
+la classe en UML
+public class Livre {
+private String titre;
+private String auteur;
+private boolean disponible;
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+® Remarque
+Les opérations UML deviennent des méthodes public.
+9 / 41
+===== page 38 =====
+De la classe au code Java
+Livre
+- titre : String
+- auteur : String
+- disponible : boolean
++ emprunter()
++ rendre()
+la classe en UML
+public class Livre {
+private String titre;
+private String auteur;
+private boolean disponible;
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+® Remarque
+En plus, le constructeur : il porte le nom de la classe et remplit l’état de départ.
+9 / 41
+===== page 39 =====
+new : fabriquer un objet
+Livre l1 = new Livre("Core Java", "Horstmann");
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+l1 : Livre
+titre = "Core Java"
+auteur = "Horstmann"
+disponible = true
+l’objet, en mémoire
+® Remarque
+new demande à Java de fabriquer un objet neuf.
+10 / 41
+===== page 40 =====
+new : fabriquer un objet
+Livre l1 = new Livre("Core Java", "Horstmann");
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+l1 : Livre
+titre = "Core Java"
+auteur = "Horstmann"
+disponible = true
+l’objet, en mémoire
+® Remarque
+Les valeurs entre parenthèses arrivent dans les paramètres du constructeur.
+10 / 41
+===== page 41 =====
+new : fabriquer un objet
+Livre l1 = new Livre("Core Java", "Horstmann");
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+l1 : Livre
+titre = "Core Java"
+auteur = "Horstmann"
+disponible = true
+l’objet, en mémoire
+® Remarque
+Le constructeur remplit l’état du nouvel objet.
+10 / 41
+===== page 42 =====
+new : fabriquer un objet
+Livre l1 = new Livre("Core Java", "Horstmann");
+public Livre(String titre, String auteur) {
+this.titre = titre;
+this.auteur = auteur;
+this.disponible = true;
+}
+l1 : Livre
+titre = "Core Java"
+auteur = "Horstmann"
+disponible = true
+l’objet, en mémoire
+Ï À retenir
+l1 ne contient pas l’objet : elle le désigne. C’est une référence.
+10 / 41
+===== page 47 =====
+Identifier les classes : noms et verbes
+¬ Énoncé
+Un adhérent emprunte un livre. La bibliothèque enregistre l’emprunt et sa date de retour. Plus tard,
+l’adhérent rend le livre.
+Les noms → les classes
+Adherent Livre Emprunt Bibliotheque
+Les verbes → les méthodes
+emprunter() enregistrer() rendre()
+Ï À retenir
+Une méthode va dans l’objet qui connaît les données : estEnRetard() va dans Emprunt, car c’est lui qui
+connaît la date de retour.
+Á Attention
+C’est une règle pratique, pas une loi : « date de retour » est un nom… mais ce sera un attribut d’Emprunt,
+pas une classe.
+11 / 41
+===== page 49 =====
+Exercice 3.1 : état, comportement, identité E 5 min
+ș En séance
+1 Pour un objet « compte bancaire », donnez trois
+éléments d’état et trois comportements.
+2 On exécute le code ci-contre. Quels sont les
+soldes de c1, c2 et c3? Que valent c1 == c2 et
+c1 == c3?
+Compte c1 = new Compte(100);
+Compte c2 = new Compte(100);
+Compte c3 = c1;
+c3.deposer(50);
+® Indice
+Dessinez les variables à gauche, les objets à droite, et une flèche de chaque variable vers l’objet qu’elle
+désigne. Combien d’objets Compte existent ?
+12 / 41
+===== page 50 =====
+03
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Abstraction
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 54 =====
+Abstraction : ne garder que l’essentiel
+Salma, une vraie personne
+taille
+âge
+couleur des yeux
+loisirs CNE
+filière
+notes
+salaire
+poste
+matricule groupe sanguin
+ê
+point de vue scolarité
+Étudiant
+cne
+filière
+notes
+ê
+point de vue RH
+Salarié
+matricule
+salaire
+poste
+ʢ Abstraction
+Ne retenir, d’un objet réel, que les caractéristiques utiles pour le problème, et ignorer les autres. La même
+personne donne deux classes : tout dépend du point de vue.
+13 / 41
+===== page 59 =====
+Le même livre, trois problèmes
+Core
+Java
+Ŵ bibliothèque
+Livre
+titre, auteur, cote, disponible
+˘ librairie
+Livre
+titre, prix, stock
+ imprimeur
+Livre
+nbPages, format, papier
+­ Question
+Pour une application de gestion de parking, quels attributs d’une Voiture garderiez-vous ? Lesquels
+ignoreriez-vous ?
+14 / 41
+===== page 63 =====
+Trois niveaux d’abstraction de plus en plus de détails
+Analyse les concepts du métier : Livre, Adherent, Emprunt
+Conception les classes techniques : EmpruntControleur, LivreDAO
+Code les détails : ArrayList, int, if, les boucles
+¬ Programmer vers l’abstraction
+Le code manipule un Document sans savoir si c’est un livre ou un DVD : on programme vers l’abstraction,
+pas vers l’implémentation. On le verra avec le polymorphisme.
+15 / 41
+===== page 64 =====
+04
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Encapsulation
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 68 =====
+Le problème : tout le monde touche aux données
+public class Adherent {
+public String nom;
+public int nbEmprunts; // public !
+}
+Dans un autre fichier, un étudiant « malin » :
+salma.nbEmprunts = 0; // triche !
+Á Conséquences
+Salma peut emprunter 50 livres : la règle « 3 au maximum » n’est plus garantie.
+Si le compteur est faux, qui l’a modifié ? N’importe quelle ligne du programme.
+­ Question
+Au guichet de la bibliothèque, peut-on entrer soi-même dans la réserve pour prendre un livre ?
+16 / 41
+===== page 72 =====
+Encapsulation : la boîte noire
+objet salma : Adherent
+nbEmprunts = 2
+}
+privé : caché
+emprunter()
+rendre()
+getNbEmprunts()
+le reste
+du
+programme
+salma.nbEmprunts = 0
+o
+ʢ Encapsulation
+Regrouper les données et le comportement dans un même objet, et cacher les détails à ceux qui l’utilisent.
+On passe par les méthodes, comme au guichet.
+17 / 41
+===== page 77 =====
+Encapsulation en Java : private et méthodes
+public class Adherent {
+private String nom;
+private int nbEmprunts; // caché
+public Adherent(String nom) { this.nom = nom; }
+public boolean emprunter() {
+if (nbEmprunts >= 3) return false; // règle
+nbEmprunts++;
+return true;
+}
+public void rendre() {
+if (nbEmprunts > 0) nbEmprunts--;
+}
+public int getNbEmprunts() { return nbEmprunts; }
+}
+} caché : seule la classe y touche.
+n la règle est vérifiée ici, à un seul
+endroit.
+Et la triche ?
+salma.nbEmprunts = 0;
+Le compilateur refuse :
+Main.java:4: error: nbEmprunts
+has private access in Adherent
+Ï À retenir
+On peut changer la façon de stocker les données sans toucher au code qui utilise la classe : c’est la clé de la
+fiabilité et de la réutilisation.
+18 / 41
+===== page 83 =====
+Visibilités : qui peut voir quoi ?
++ public
+tout le monde
+# protected
++ les sous-classes
+∼ (aucun mot-clé)
+les classes du même package
+- private
+la classe elle-même
+® Remarque
+Règle de départ : attributs private (-), méthodes de
+service public (+).
+­ Question
+Pourquoi ne pas mettre tous les attributs en
+public?
+19 / 41
+===== page 84 =====
+Exercice 3.2 : encapsulation E 10 min
+ș En séance
+La classe suivante n’est pas protégée.
+public class Compte {
+public double solde;
+}
+// ailleurs :
+Compte c = new Compte();
+c.solde = -500;
+1 Quel est le problème ?
+2 Réécrivez la classe pour que le solde ne soit
+jamais négatif : attribut privé, constructeur,
+deposer, retirer (qui renvoie true si le
+retrait est accepté) et getSolde.
+20 / 41
+===== page 85 =====
+05
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Héritage
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 87 =====
+Le problème : le même code écrit deux fois
+class Livre {
+String titre;
+boolean disponible;
+void emprunter() {...}
+void rendre() {...}
+String auteur;
+}
+class Revue {
+String titre;
+boolean disponible;
+void emprunter() {...}
+void rendre() {...}
+int numero;
+}
+class Dvd {
+les 4 mêmes lignes,
+une 3e fois !
+int duree;
+}
+Á Code dupliqué
+Le titre, l’état « disponible », emprunter() et rendre() sont écrits deux fois.
+Corriger rendre(), c’est le
+corriger 2, puis 3 fois… et en oublier une.
+21 / 41
+===== page 88 =====
+Le problème : le même code écrit deux fois
+class Livre {
+String titre;
+boolean disponible;
+void emprunter() {...}
+void rendre() {...}
+String auteur;
+}
+class Revue {
+String titre;
+boolean disponible;
+void emprunter() {...}
+void rendre() {...}
+int numero;
+}
+class Dvd {
+les 4 mêmes lignes,
+une 3e fois !
+int duree;
+}
+Á Code dupliqué
+Le titre, l’état « disponible », emprunter() et rendre() sont écrits deux fois. Corriger rendre(), c’est le
+corriger 2, puis 3 fois… et en oublier une.
+21 / 41
+===== page 93 =====
+La solution : une classe mère
+Document
+titre
+disponible
+emprunter()
+rendre()
+ce qui est commun Livre
+auteur
+Revue
+numero
+Dvd
+duree
+ce qui est propre
+« est un »
+classe mère
+(super-classe)
+classes filles
+(sous-classes)
+© une classe, une ligne
+ʢ Héritage
+Mécanisme par lequel une classe plus spécifique récupère automatiquement la structure et le
+comportement d’une classe plus générale, et y ajoute les siens.
+22 / 41
+===== page 97 =====
+Lire une hiérarchie : la phrase « est un »
+Employé
+Manager Secrétaire Programmeur
+Directeur
+³ la flèche monte
+vers le plus général
+¬ On lit de bas en haut
+Un directeur est un manager n Un manager est un employé n Donc un directeur est aussi un
+employé n
+23 / 41
+===== page 98 =====
+Lire une hiérarchie : la phrase « est un »
+Employé
+Manager Secrétaire Programmeur
+Directeur
+³ la flèche monte
+vers le plus général
+Á Le test à l’envers
+« Un employé est un manager » ? o Faux : tous les employés ne sont pas des managers. La flèche va
+toujours du plus précis vers le plus général. En Java, tout en haut, il y a Object.
+23 / 41
+===== page 100 =====
+Héritage en Java : extends et super
+public class Document {
+protected String titre;
+protected boolean disponible = true;
+public Document(String titre) {
+this.titre = titre;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+class Livre extends Document {
+private String auteur;
+public Livre(String titre,
+String auteur) {
+super(titre);
+this.auteur = auteur;
+}
+}
+Livre l = new Livre("Core Java", "Horstmann");
+l.emprunter(); // n'est pas écrite dans Livre
+® Remarque
+extends : Livre reçoit tout ce qu’a Document. On n’écrit que ce qui est propre au livre.
+24 / 41
+===== page 101 =====
+Héritage en Java : extends et super
+public class Document {
+protected String titre;
+protected boolean disponible = true;
+public Document(String titre) {
+this.titre = titre;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+class Livre extends Document {
+private String auteur;
+public Livre(String titre,
+String auteur) {
+super(titre);
+this.auteur = auteur;
+}
+}
+Livre l = new Livre("Core Java", "Horstmann");
+l.emprunter(); // n'est pas écrite dans Livre
+® Remarque
+super(titre) appelle d’abord le constructeur de la mère : c’est elle qui remplit titre.
+24 / 41
+===== page 102 =====
+Héritage en Java : extends et super
+public class Document {
+protected String titre;
+protected boolean disponible = true;
+public Document(String titre) {
+this.titre = titre;
+}
+public void emprunter() { disponible = false; }
+public void rendre() { disponible = true; }
+}
+class Livre extends Document {
+private String auteur;
+public Livre(String titre,
+String auteur) {
+super(titre);
+this.auteur = auteur;
+}
+}
+Livre l = new Livre("Core Java", "Horstmann");
+l.emprunter(); // n'est pas écrite dans Livre
+® Remarque
+emprunter() n’est pas écrite dans Livre : elle est héritée, écrite une seule fois.
+24 / 41
+===== page 103 =====
+Le piège : le canard en plastique qui vole
+Canard
+nager()
+cancaner()
+afficher()
+Le chef : « les canards doivent voler ! »
+Colvert Milouin CanardEnPlastique
+un canard en plastique
+qui vole !
+Á Attention
+Ajouter une méthode dans la mère, c’est la donner à toutes les filles. Une modification locale a des effets
+partout.
+ľ Préférer la composition à l’héritage
+Un canard a un comportement de vol (qu’on peut changer), au lieu d’être un canard volant.
+25 / 41
+===== page 107 =====
+Le piège : le canard en plastique qui vole
+Canard
+nager()
+cancaner()
+afficher()
+voler()
+Le chef : « les canards doivent voler ! »
+Colvert Milouin CanardEnPlastique
+un canard en plastique
+qui vole !
+Á Attention
+Ajouter une méthode dans la mère, c’est la donner à toutes les filles. Une modification locale a des effets
+partout.
+ľ Préférer la composition à l’héritage
+Un canard a un comportement de vol (qu’on peut changer), au lieu d’être un canard volant.
+25 / 41
+===== page 112 =====
+Bien utiliser l’héritage : « est un » ou « a un » ?
+Ď Le principe de substitution
+B hérite de A seulement si l’on peut utiliser un B partout où l’on attend un A.
+Livre / Document
+un livre est un document n
+→ extends
+Voiture / Moteur
+une voiture est un moteur ? o
+elle a un moteur → attribut
+Pile / ArrayList
+une pile est une liste ? o
+on pourrait insérer au milieu
+Document d = new Livre("Core Java", "Horstmann"); // OK : un livre est un document
+Livre l = new Document("Core Java"); // refusé :
+// error: incompatible types: Document cannot be converted to Livre
+26 / 41
+===== page 113 =====
+Exercice 3.3 : un carré est-il un rectangle ? E 10 min
+ș À la maison
+1 Dessinez une hiérarchie pour Forme, Cercle et
+Rectangle.
+2 Un carré est mathématiquement un rectangle.
+On écrit class Carre extends Rect, où
+Rect possède setLargeur, setHauteur et
+aire. Carre redéfinit les deux modificateurs
+pour garder les côtés égaux. Que vaut r.aire()
+après ce code, et est-ce acceptable ?
+Rect r = new Carre();
+r.setLargeur(2);
+r.setHauteur(3);
+System.out.println(r.aire());
+// on attend 6.0
+27 / 41
+===== page 114 =====
+06
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Polymorphisme
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 117 =====
+Le problème : un if pour chaque type
+int duree;
+if (d instanceof Livre) duree = 15;
+else if (d instanceof Revue) duree = 7;
+else if (d instanceof Dvd) duree = 3;
+Nouveau : les livres numériques (Ebook)
+Pret.java
+if…
+else if…
+else if…
+Amende.java
+if…
+else if…
+else if…
+Rappel.java
+if…
+else if…
+else if…
+chaque if est à retrouver et à modifier
+­ Question
+Et si chaque document savait lui-même combien de jours on peut l’emprunter ?
+28 / 41
+===== page 122 =====
+Polymorphisme : un message, plusieurs comportements
+d.dureePret()
+un Livre
+une Revue
+un DVD
+15 jours
+7 jours
+3 jours
+ʢ Polymorphisme
+Le même message provoque des comportements différents : c’est le type réel de l’objet qui le reçoit qui
+choisit la méthode exécutée.
+29 / 41
+===== page 127 =====
+Dans les coulisses : la liaison dynamique
+Document d = new Revue("Science & Vie", 1290);
+d.dureePret();
+Type déclaré : Document
+Type réel : Revue
+1. Compilation : Document a-t-il une méthode
+dureePret()? Oui n accepté.
+2. Exécution : l’objet est une Revue. La JVM lit la
+table de Revue → Revue.dureePret() → 7.
+3. d.rendre() : Revue ne la redéfinit pas →
+version de Document.
+Table des méthodes de Revue
+emprunter() → Document.emprunter()
+rendre() → Document.rendre()
+dureePret() → Revue.dureePret()
+Document d
+: Revue
+titre = "Science & Vie"
+numero = 1290
+Ï À retenir
+Le compilateur regarde le type déclaré; la JVM exécute la méthode du type réel. C’est la liaison
+dynamique.
+30 / 41
+===== page 128 =====
+Une seule boucle pour tous les documents
+Document[] docs = {
+new Livre("Core Java", "Horstmann"),
+new Revue("Science & Vie", 1290),
+new Dvd("Interstellar")
+};
+for (Document d : docs)
+System.out.println(d.getTitre() + " : "
++ d.dureePret() + " jours");
+Résultat :
+Core Java : 15 jours
+Science & Vie : 7 jours
+Interstellar : 3 jours
+¬ Ajouter un type
+Ajouter les livres numériques = écrire une classe Ebook extends Document. Cette boucle ne change pas.
+­ Question
+Que se passe-t-il si Dvd oublie de redéfinir dureePret()?
+31 / 41
+===== page 129 =====
+Une seule boucle pour tous les documents
+Document[] docs = {
+new Livre("Core Java", "Horstmann"),
+new Revue("Science & Vie", 1290),
+new Dvd("Interstellar")
+};
+for (Document d : docs)
+System.out.println(d.getTitre() + " : "
++ d.dureePret() + " jours");
+Résultat :
+Core Java : 15 jours
+Science & Vie : 7 jours
+Interstellar : 3 jours
+Livre ne redéfinit pas dureePret() : version
+de Document.
+¬ Ajouter un type
+Ajouter les livres numériques = écrire une classe Ebook extends Document. Cette boucle ne change pas.
+­ Question
+Que se passe-t-il si Dvd oublie de redéfinir dureePret()?
+31 / 41
+===== page 130 =====
+Une seule boucle pour tous les documents
+Document[] docs = {
+new Livre("Core Java", "Horstmann"),
+new Revue("Science & Vie", 1290),
+new Dvd("Interstellar")
+};
+for (Document d : docs)
+System.out.println(d.getTitre() + " : "
++ d.dureePret() + " jours");
+Résultat :
+Core Java : 15 jours
+Science & Vie : 7 jours
+Interstellar : 3 jours
+Revue a sa propre version.
+¬ Ajouter un type
+Ajouter les livres numériques = écrire une classe Ebook extends Document. Cette boucle ne change pas.
+­ Question
+Que se passe-t-il si Dvd oublie de redéfinir dureePret()?
+31 / 41
+===== page 131 =====
+Une seule boucle pour tous les documents
+Document[] docs = {
+new Livre("Core Java", "Horstmann"),
+new Revue("Science & Vie", 1290),
+new Dvd("Interstellar")
+};
+for (Document d : docs)
+System.out.println(d.getTitre() + " : "
++ d.dureePret() + " jours");
+Résultat :
+Core Java : 15 jours
+Science & Vie : 7 jours
+Interstellar : 3 jours
+Dvd a sa propre version.
+¬ Ajouter un type
+Ajouter les livres numériques = écrire une classe Ebook extends Document. Cette boucle ne change pas.
+­ Question
+Que se passe-t-il si Dvd oublie de redéfinir dureePret()?
+31 / 41
+===== page 133 =====
+Une seule boucle pour tous les documents
+Document[] docs = {
+new Livre("Core Java", "Horstmann"),
+new Revue("Science & Vie", 1290),
+new Dvd("Interstellar")
+};
+for (Document d : docs)
+System.out.println(d.getTitre() + " : "
++ d.dureePret() + " jours");
+Résultat :
+Core Java : 15 jours
+Science & Vie : 7 jours
+Interstellar : 3 jours
+¬ Ajouter un type
+Ajouter les livres numériques = écrire une classe Ebook extends Document. Cette boucle ne change pas.
+­ Question
+Que se passe-t-il si Dvd oublie de redéfinir dureePret()?
+31 / 41
+===== page 135 =====
+Redéfinition et surcharge : ne pas confondre
+Redéfinition (overriding) Surcharge (overloading)
+Où ? Sous-classe Même classe (ou sous-classe)
+Signature Identique Différente (paramètres)
+Choix de la
+méthode
+À l’exécution (type réel) À la compilation (types des
+arguments)
+Exemple Revue.dureePret() redéfinit
+Document.dureePret()
+chercher(String titre) et
+chercher(int annee)
+Polymorphisme ? Oui (d’héritage) Non (de signature)
+Á Attention
+Le polymorphisme des objets repose sur la redéfinition, pas sur la surcharge.
+32 / 41
+===== page 136 =====
+Exercice 3.4 : polymorphisme, prédire l’affichage E 10 min
+ș En séance
+class Animal {
+String parler() { return "..."; }
+String presenter() { return "Je dis " + parler(); }
+}
+class Chien extends Animal {
+@Override String parler() { return "Wouf"; }
+}
+class Chat extends Animal {
+@Override String parler() { return "Miaou"; }
+String parler(int fois) { return "Miaou ".repeat(fois).trim(); }
+}
+// dans main :
+Animal[] zoo = { new Animal(), new Chien(), new Chat() };
+for (Animal a : zoo) System.out.println(a.presenter());
+Chat c = new Chat();
+System.out.println(c.parler(2));
+Animal b = new Chien();
+System.out.println(b.parler());
+1 Quel est l’affichage complet ?
+2 parler(int) est-elle une
+redéfinition ou une surcharge ?
+Pourquoi presenter()
+n’est-elle écrite qu’une fois ?
+33 / 41
+===== page 137 =====
+07
+Partie
+Conception Orientée Objet
+Chapitre 3 : Les concepts de l’approche orientée objet
+Modularité
+1 Du procédural à l’objet
+2 Objet et classe
+3 Abstraction
+4 Encapsulation
+5 Héritage
+6 Polymorphisme
+7 Modularité
+===== page 142 =====
+Relations entre classes : utilise, contient, est un
+Compte Commande Article
+CommandeUrgente
+utilise contient
+*
+est une
+Relation Notation Exemple En Java
+Dépendance (utilise) flèche pointillée Commande utilise Compte pour vérifier
+le crédit
+paramètre ou variable
+locale
+Agrégation (contient) losange une Commande contient des Article attribut (une liste)
+Héritage (est un) triangle creux CommandeUrgente est une Commande extends
+­ Question
+Pourquoi Article ne dépend-il pas de Compte?
+34 / 41
+===== page 146 =====
+Moins de dépendances, moins de casse
+Couplage fort Couplage faible
+A
+C
+D
+E
+F B
+A
+C
+D
+E
+F B
+A
+E C
+F
+A
+C
+on modifie B : 4 classes à revoir on modifie B : 2 voisins seulement
+Á Minimiser les dépendances
+Si A ne connaît pas B, un changement de B ne peut pas casser A : c’est le couplage faible vu au chapitre 1.
+35 / 41
+===== page 147 =====
+Exercice 3.5 : relations entre classes E 5 min
+ș À la maison
+Pour chaque couple, indiquez la relation : utilise (dépendance), contient (agrégation) ou est un (héritage), et
+donnez la traduction en Java.
+(a) Voiture, Moteur (b) Chien, Animal
+(c) Commande, Compte (vérifier le crédit) (d) Bibliothèque, Livre
+(e) Cercle, Forme (f) Fenêtre, Bouton
+36 / 41
+===== page 151 =====
+Modularité : découper pour mieux maîtriser
+ui
+FenetreEmprunt
+BoutonValider
+metier
+Adherent
+Livre
+Emprunt
+donnees
+LivreDAO
+Connexion
+n n
+o interdit : les données ne connaissent pas l’écran
+ʢ Modularité
+Découper le système en modules (classes, packages) aussi indépendants que possible : forte cohésion dans
+un module, faible couplage entre modules. En Java : les packages; en UML : le diagramme de
+paquetages (chapitre 4).
+37 / 41
+===== page 152 =====
+Exercice 3.6 : modularité (bonus) E 10 min
+ș Bonus, à la maison
+Répartissez ces huit classes dans trois ou quatre packages : Fenetre, Bouton, Controleur, Compte,
+Commande, Article, CompteDAO, Connexion.
+Indiquez les dépendances autorisées et une dépendance à interdire.
+38 / 41
+===== page 154 =====
+Les concepts et la qualité du logiciel
+Concept Qualité favorisée Pourquoi ?
+Abstraction Compréhensibilité On ne manipule que l’essentiel
+Encapsulation Intégrité, maintenabilité Les données sont protégées;
+l’implémentation peut changer
+Héritage Réutilisabilité On réutilise le code d’une classe existante
+Polymorphisme Extensibilité On ajoute des classes sans modifier le code
+appelant
+Modularité Maintenabilité,
+réutilisabilité
+Un changement reste local
+® Remarque
+Cela renvoie à la section facteurs et critères de qualité du chapitre 1.
+39 / 41
+===== page 160 =====
+Synthèse du chapitre
+Ï À retenir
+Un objet a un état, un comportement et une identité ; une classe est le moule de ses instances.
+Abstraction : garder l’essentiel selon le point de vue.
+Encapsulation : attributs privés, accès par des méthodes.
+Héritage : relation est un, à utiliser avec le principe de substitution.
+Polymorphisme : le type réel de l’objet décide de la méthode exécutée.
+Modularité : couplage faible, cohésion forte.
+40 / 41
+===== page 161 =====
+Travaux dirigés : TD 3
+N° Exercice Durée Quand ?
+3.1 Objet : état, comportement, identité 5 min en séance
+3.2 Encapsulation 10 min en séance
+3.3 Héritage : un carré est-il un rectangle ? 10 min à la maison
+3.4 Polymorphisme : prédire l’affichage 10 min en séance
+3.5 Relations entre classes 5 min à la maison
+3.6 Modularité (bonus) 10 min bonus
+41 / 41

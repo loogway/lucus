@@ -1,0 +1,184 @@
+titre = "Examen blanc 2 - conditions réelles (19h-21h)"
+duree_min = 120
+
+[[exercices]]
+fichier = "ex1.toml"
+points = 4
+
+[[exercices]]
+fichier = "ex2.toml"
+points = 5
+
+[[exercices]]
+fichier = "ex3.toml"
+points = 5
+
+[[questions]]
+genre = "théorie"
+q = "Dans l'architecture d'un SGBD, avec quoi l'utilisateur dialogue-t-il directement ?"
+choix = ["Avec les fichiers de la base physique", "Avec le SGBD, qui seul accède à la base physique", "Avec le disque dur", "Avec le système d'exploitation uniquement"]
+bonne = 2
+expl = "Utilisateur - SGBD - base physique (p. 4)."
+
+[[questions]]
+genre = "théorie"
+q = "Quelle propriété ACID est en jeu quand une session ne voit pas les modifications non validées d'une autre ?"
+choix = ["Atomicité", "Cohérence", "Isolation", "Durabilité"]
+bonne = 3
+expl = "Isolation (p. 73)."
+
+[[questions]]
+genre = "théorie"
+q = "Dans le noyau PL/SQL, quelle partie d'un bloc est transmise au moteur SQL ?"
+choix = ["Les déclarations de variables", "Les structures IF et les boucles", "Les ordres SQL (SELECT, INSERT, UPDATE, DELETE)", "Les appels à DBMS_OUTPUT"]
+bonne = 3
+expl = "Schéma p. 12 : le moteur PL/SQL exécute le procédural et délègue le SQL au moteur SQL."
+
+[[questions]]
+genre = "théorie"
+q = "Parmi ces avantages, lequel est cité pour les packages ?"
+choix = ["La réutilisabilité", "La compression des données", "La suppression des contraintes", "Le chiffrement automatique"]
+bonne = 1
+expl = "Page 162 : maintenance, partage, modularité, extensibilité, réutilisabilité."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  i NUMBER := 0;
+BEGIN
+  WHILE i < 3 LOOP
+    i := i + 2;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE(i);
+END;
+'''
+choix = ["2", "3", "4", "6"]
+bonne = 3
+sortie = ["4"]
+expl = "i vaut 0, puis 2 (2 < 3 : on continue), puis 4 (4 < 3 est faux : on sort)."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc sur la base d'exemples (5 clients à Rabat, triés par numéro : 1, 2, 6, 8, 11) ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NO FROM E_CLIENT WHERE VILLE = 'Rabat' ORDER BY NO;
+  v NUMBER;
+BEGIN
+  OPEN c;
+  FETCH c INTO v;
+  FETCH c INTO v;
+  DBMS_OUTPUT.PUT_LINE(v || ' ' || c%ROWCOUNT);
+  CLOSE c;
+END;
+'''
+choix = ["1 1", "2 2", "6 2", "2 5"]
+bonne = 2
+sortie = ["2 2"]
+expl = "Deux FETCH : v contient le deuxième numéro (2) et %ROWCOUNT vaut 2."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  v NUMBER := 10;
+BEGIN
+  BEGIN
+    v := v / 0;
+  EXCEPTION
+    WHEN ZERO_DIVIDE THEN
+      v := -1;
+  END;
+  DBMS_OUTPUT.PUT_LINE(v);
+END;
+'''
+choix = ["10", "-1", "0", "Une erreur ORA-01476"]
+bonne = 2
+sortie = ["-1"]
+expl = "L'exception est traitée dans le bloc interne (v = -1), puis le bloc externe continue."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  FUNCTION doubler (n IN NUMBER) RETURN NUMBER IS
+  BEGIN
+    RETURN n * 2;
+  END;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE(doubler(doubler(3)) + 1);
+END;
+'''
+choix = ["7", "12", "13", "25"]
+bonne = 3
+sortie = ["13"]
+expl = "doubler(3) = 6, doubler(6) = 12, 12 + 1 = 13. Une fonction s'utilise dans une expression."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Cette procédure ne compile pas. Pourquoi ?"
+code = '''
+CREATE OR REPLACE PROCEDURE AUGMENTER (p_no IN NUMBER, p_taux IN NUMBER) IS
+BEGIN
+  p_taux := p_taux / 100;
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * (1 + p_taux) WHERE NO = p_no;
+END;
+'''
+choix = ["Il manque le mot DECLARE", "On ne peut pas affecter une valeur à un paramètre IN", "UPDATE est interdit dans une procédure", "Il manque RETURN"]
+bonne = 2
+expl = "Paramètre IN = lecture seule (p. 147). Il faut une variable locale."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce bloc affiche toujours « Aucun employe modifie », même quand le UPDATE touche des lignes. Pourquoi ?"
+code = '''
+BEGIN
+  UPDATE E_EMPLOYE SET SALAIRE = SALAIRE * 1.1 WHERE SERVICE_NO = 2;
+  COMMIT;
+  IF SQL%ROWCOUNT = 0 THEN
+    DBMS_OUTPUT.PUT_LINE('Aucun employe modifie');
+  END IF;
+END;
+'''
+choix = ["SQL%ROWCOUNT ne fonctionne pas avec UPDATE", "Le COMMIT est exécuté avant le test : SQL%ROWCOUNT ne concerne plus le UPDATE", "Il faut écrire SQL%FOUND = 0", "Le service 2 n'existe pas"]
+bonne = 2
+expl = "Les attributs du curseur implicite se lisent JUSTE APRÈS l'ordre concerné ; après COMMIT, SQL%ROWCOUNT vaut 0."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce package ne peut pas être utilisé comme prévu. Quel est le problème ?"
+code = '''
+CREATE OR REPLACE PACKAGE GEST AS
+  FUNCTION TOTAL (p_client IN NUMBER) RETURN NUMBER;
+END GEST;
+/
+CREATE OR REPLACE PACKAGE BODY GEST AS
+  FUNCTION TOTAL (p_client IN NUMBER, p_annee IN NUMBER) RETURN NUMBER IS
+  BEGIN
+    RETURN 0;
+  END TOTAL;
+END GEST;
+/
+'''
+choix = ["Un package ne peut pas contenir de fonction", "La fonction du corps n'a pas le même en-tête que celle de la spécification : TOTAL(p_client) n'est pas implémentée", "Il manque DECLARE dans le corps", "Le nom GEST est réservé"]
+bonne = 2
+expl = "Tout sous-programme déclaré dans la spécification doit être défini dans le corps avec le même en-tête (PLS-00323)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce trigger ne compile pas. Pourquoi ?"
+code = '''
+CREATE OR REPLACE TRIGGER TRG_DATE
+AFTER INSERT ON E_EMPLOYE
+FOR EACH ROW
+BEGIN
+  :NEW.DT_ENTREE := SYSDATE;
+END;
+'''
+choix = ["SYSDATE est interdit dans un trigger", "On ne peut pas modifier :NEW dans un trigger AFTER : il faut BEFORE", "Il manque la clause WHEN", ":NEW n'existe pas pour un INSERT"]
+bonne = 2
+expl = "Après l'insertion, la ligne est déjà écrite : :NEW n'est modifiable que dans un trigger BEFORE de ligne (p. 204)."

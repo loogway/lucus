@@ -1,0 +1,136 @@
+a_retenir = "Samba permet à Linux de partager fichiers et imprimantes avec Windows, par le protocole SMB (port 445). Tout se règle dans /etc/samba/smb.conf : une section [nom] = un partage \\\\serveur\\nom. Un utilisateur Samba doit exister dans Linux ET être ajouté avec smbpasswd -a."
+fiche = '''
+L'IMAGE : Windows et Linux ne parlent pas la même langue pour partager des fichiers. Samba apprend à Linux la langue de Windows : SMB.
+
+LES COMPOSANTS (p. 69)
+   smbd       partage des fichiers et authentification          nmbd      noms NetBIOS
+   winbindd   intégration dans un domaine Windows / AD          /etc/samba/smb.conf   la configuration
+
+SMB ET CIFS (p. 70-71)
+   SMB : créé par IBM (années 80), repris par Microsoft. TCP 445 (ou NetBIOS 137-139).
+   SMB1 1983 vulnérable, désactivé     SMB2 2006 (Windows Vista)     SMB3 2012 chiffrement, compression, multicanal
+   CIFS = variante de SMB1, années 90 : lente, vulnérable (WannaCry, EternalBlue), OBSOLÈTE.
+   Samba 4 parle SMB2 et SMB3. La commande s'appelle encore « mount -t cifs », mais elle parle bien SMB3 (p. 73).
+
+SMB.CONF (p. 71)
+   [global]                                 réglages du serveur
+      workgroup = HIGHTECH
+      server min protocol = SMB2_10         refuse SMB1
+      map to guest = never                  pas d'invités
+   [projets]                                un partage : \\serveur\projets
+      path = /srv/projets                   le dossier Linux
+      valid users = @devs                   @ = un GROUPE Linux
+      read only = no                        = writable = yes
+      browseable = yes                      visible dans la liste
+      create mask = 0660                    droits des nouveaux fichiers
+      directory mask = 2770                 droits des nouveaux dossiers ; le 2 (SGID) = ils gardent le groupe du dossier parent
+   DEUX FILTRES, comme NFS : smb.conf ET les droits Linux du dossier.
+
+COMPTES ET TESTS (p. 72)
+   sudo smbpasswd -a ahmed   AJOUTER      -e activer (enable)      -d désactiver (disable)      -x supprimer
+   Samba a SA PROPRE base de mots de passe : un compte Linux sans smbpasswd -a ne peut pas se connecter.
+   pdbedit -L   lister les comptes        testparm   VÉRIFIER smb.conf        systemctl restart smbd   appliquer
+   smbclient -L //IP -U ahmed   lister les partages        smbclient //IP/projets -U ahmed   session (ls, get, put)
+   smbstatus    connexions et fichiers ouverts
+
+ACCÉDER (p. 72-73)
+   Windows   \\192.168.1.10\projets   dans l'explorateur      ou      net use Z: \\192.168.1.10\projets
+   Linux     sudo apt install cifs-utils
+             sudo mount -t cifs //192.168.1.10/projets /mnt/projets -o credentials=/root/.smbcred,vers=3.1.1
+             /root/.smbcred en chmod 600 :   username=ahmed   /   password=...
+   Windows écrit \\ et Linux écrit //.
+
+TP SAMBA CORRIGÉ
+   1. sudo apt install samba -y
+   2. sudo mkdir -p /srv/samba/partage ; sudo chown ahmed:ahmed /srv/samba/partage ; sudo chmod 770 /srv/samba/partage
+   3. smb.conf :  [partage]  path = /srv/samba/partage   browseable = yes   read only = no   guest ok = no   valid users = ahmed
+   4. sudo smbpasswd -a ahmed ; sudo smbpasswd -e ahmed          (ahmed doit déjà exister dans Linux)
+   5. testparm ; sudo systemctl restart smbd ; tester \\IP\partage
+   AVEC GROUPES   groupadd profs ; useradd -m -G profs ahmed ; smbpasswd -a ahmed
+                  /srv/samba/projet : chown -R root:profs, chmod -R 770
+                  [projet]  valid users = @profs   guest ok = no   hosts allow = 192.168.13.0/24   hosts deny = ALL
+   MONTAGE AUTO   /etc/fstab :  //192.168.13.132/projet /mnt/projet cifs credentials=/root/.smbcred,vers=3.0 0 0
+
+   À CORRIGER DANS LE PDF DU TP
+   - Le paquet client s'installe par apt sur Ubuntu ; « dnf » est pour Red Hat, et « dns install smb » est une faute de frappe.
+   - Le TP met password=... dans /etc/fstab, lisible par TOUS. Utilise credentials= avec un fichier en 600 (méthode du cours, p. 73).
+   - Partage [public] en guest ok = yes : l'invité lit mais n'ÉCRIT PAS, car le dossier est en 775 et l'invité est dans « autres ».
+     Il faut aussi « map to guest = bad user » dans [global] ; avec « never » (exemple du cours p. 71), les invités sont refusés.
+
+SAMBA ET ACTIVE DIRECTORY (p. 73, pour aller plus loin)
+   Rejoindre un domaine :  realm discover hightech.local   puis   sudo realm join -U Administrateur hightech.local
+      realm configure SSSD, Kerberos et PAM. Le DNS du serveur Linux doit pointer vers le contrôleur de domaine.
+   Samba 4 peut lui-même être CONTRÔLEUR DE DOMAINE : LDAP, Kerberos, DNS, SMB, RPC/GPO.
+
+NFS OU SAMBA ? (p. 74) : LE tableau à connaître
+                      NFS                              Samba
+   Pour               Linux / Unix                     Windows / Linux
+   Authentification   UID / GID                        utilisateurs Samba
+   Sécurité           permissions Unix                 authentification + options Samba
+   Performances       plus rapide entre Linux          un peu plus lent
+   Montage            fstab, mount                     mount -t cifs, ou explorateur Windows
+'''
+memo = [
+  "smbd = fichiers ; nmbd = NetBIOS ; winbindd = domaine.",
+  "SMB = TCP 445 ; SMB1/CIFS obsolète ; Samba 4 = SMB2/SMB3.",
+  "[nom] = partage ; path, valid users, read only, browseable, guest ok.",
+  "smbpasswd -a / -e / -d / -x ; le compte Linux doit exister.",
+  "testparm puis systemctl restart smbd.",
+  "Linux : mount -t cifs //IP/partage /mnt ; Windows : \\\\IP\\partage.",
+  "NFS = UID/GID entre Linux ; Samba = comptes Samba, avec Windows.",
+]
+pieges = ["Oublier smbpasswd -a : le mot de passe Linux ne suffit pas.", "Oublier le @ devant un groupe dans valid users.", "Croire que smb.conf suffit : les droits Linux s'appliquent aussi.", "Mettre le mot de passe en clair dans /etc/fstab.", "Confondre testparm (Samba) et exportfs (NFS)."]
+
+[[quiz]]
+q = "ahmed a un compte Linux et un mot de passe, mais Samba refuse sa connexion. Que manque-t-il le plus souvent ?"
+choix = ["sudo passwd ahmed", "sudo exportfs -ra", "sudo smbpasswd -a ahmed", "sudo groupadd ahmed"]
+bonne = 3
+expl = "Page 72 : Samba a sa propre base de mots de passe."
+
+[[quiz]]
+q = "Que signifie « valid users = @profs » ?"
+choix = ["Seuls les membres du groupe profs ont accès", "Seul l'utilisateur profs a accès", "Tout le monde sauf profs", "Les profs sont administrateurs du serveur"]
+bonne = 1
+expl = "Page 71 et TP p. 4 : @ désigne un groupe Linux."
+
+[[quiz]]
+q = "Quelle commande vérifie la syntaxe de smb.conf ?"
+choix = ["smbstatus", "pdbedit -L", "visudo", "testparm"]
+bonne = 4
+expl = "Page 72. À lancer avant chaque redémarrage de smbd."
+
+[[quiz]]
+q = "Quel port utilise SMB moderne sur TCP/IP ?"
+choix = ["2049", "445", "389", "22"]
+bonne = 2
+expl = "Page 70. 2049 = NFS, 389 = LDAP, 22 = SSH."
+
+[[quiz]]
+q = "Pourquoi désactive-t-on SMB1 / CIFS ?"
+choix = ["Il est payant", "Il ne marche que sous Linux", "Il est obsolète et vulnérable (WannaCry, EternalBlue)", "Il est trop récent"]
+bonne = 3
+expl = "Page 70. Réglage : server min protocol."
+
+[[quiz]]
+q = "smb.conf dit « read only = no », mais le dossier Linux est en 755 et appartient à root. ahmed (simple utilisateur) essaie d'écrire. Résultat ?"
+choix = ["Refusé par les droits Linux du dossier", "Accepté, Samba décide seul", "Accepté, mais le fichier appartient à nobody", "Le partage disparaît"]
+bonne = 1
+expl = "Page 71 : les droits Linux s'appliquent en plus de ceux de Samba."
+
+[[quiz]]
+q = "Comment monter le partage Samba depuis Linux ?"
+choix = ["mount 192.168.1.10:/projets /mnt/projets", "net use Z: //192.168.1.10/projets", "smbpasswd -m //192.168.1.10/projets", "mount -t cifs //192.168.1.10/projets /mnt/projets -o username=ahmed"]
+bonne = 4
+expl = "Page 73 et TP p. 2. La première forme (serveur:/dossier) est celle de NFS."
+
+[[quiz]]
+q = "Tu dois partager un dossier avec des postes Windows et Linux. Que choisis-tu ?"
+choix = ["NFS", "Samba", "autofs", "OpenLDAP"]
+bonne = 2
+expl = "Page 74 : NFS vise Linux/Unix, Samba vise Windows et Linux."
+
+[[quiz]]
+q = "Quel service Samba gère le partage des fichiers et l'authentification ?"
+choix = ["nmbd", "winbindd", "smbd", "slapd"]
+bonne = 3
+expl = "Page 69."

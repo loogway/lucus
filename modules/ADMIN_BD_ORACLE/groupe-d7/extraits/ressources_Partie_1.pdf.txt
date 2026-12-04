@@ -1,0 +1,2272 @@
+SOURCE : ressources/Partie_1.pdf
+
+
+===== page 1 =====
+1
+Composants de l'architecture Oracle
+===== page 2 =====
+Objectifs
+A la fin de ce chapitre, vous pourrez :
+• Décrire l'architecture Oracle et ses principaux 
+composants a travers l’étude des structures et 
+processus
+• Répertorier les structures qui entrent en jeu dans 
+la connexion d'un utilisateur à une instance 
+Oracle, la création d’une session et l’exécution de 
+commandes SQL
+===== page 3 =====
+Objectifs
+Ce chapitre présente l'architecture du serveur Oracle via l'étude des structures physiques, des
+structures mémoire, des processus et des structures logiques qui entrent en jeu dans l'établissement
+d'une connexion à une base de données, la création d'une session et l'exécution de commandes SQL.
+===== page 4 =====
+Fichier
+de mots
+de passe
+Présentation des principaux composants
+de l’Architecture Oracle
+Instance
+ Mémoire SGA
+Tampon de
+journalisation
+Zone de mémoire
+partagée
+Cache du
+dictionnaire
+de données
+Cache
+"library"
+PMON SMON DBWR LGWR CKPT Autres
+Processus
+utilisateur
+Processus
+serveur
+PGA
+Fichiers de 
+contrôle Fichiers de 
+données
+Base de données
+Cache de
+tampons de
+la base
+de données
+Fichiers de 
+journali￾sation 
+Zone de
+mémoire Java
+Zone de mémoire
+LARGE POOL
+Fichier de
+paramètres
+Fichiers de
+Journalisation
+archivés 
+===== page 5 =====
+Présentation des principaux composants
+L'architecture Oracle comporte plusieurs composants principaux qui seront présentés plus loin dans
+ce chapitre.
+Serveur Oracle : Un serveur Oracle comporte plusieurs fichiers, processus et structures mémoire, mais
+ces éléments ne sont pas tous utilisés dans le traitement des instructions SQL. Certains de ces
+éléments améliorent les performances de la base de données, permettent de récupérer la base en cas
+d'incident logiciel ou matériel ou exécutent d'autres tâches nécessaires à la gestion de la base. Le
+serveur Oracle est constitué d'une instance Oracle et d'une base Oracle.
+Instance Oracle : Une instance Oracle est une combinaison des processus d'arrière-plan et des
+structures mémoire. Pour accéder aux données de la base, il est nécessaire de démarrer l'instance. A
+chaque démarrage d'instance, une mémoire SGA (System Global Area) est allouée et des processus
+d'arrière-plan Oracle sont lancés. Ces processus exécutent des fonctions pour le compte du processus
+appelant. Ils regroupent des fonctions qui, sinon, seraient gérées par plusieurs programmes Oracle
+exécutés par chaque utilisateur. Les processus d'arrière-plan effectuent des opérations d'entrée/sortie
+et surveillent d'autres processus Oracle afin de permettre un plus grand parallélisme et d'améliorer
+les performances et la fiabilité.
+Base de données Oracle : La base Oracle est constituée de fichiers du système d'exploitation, appelés
+fichiers de base de données. Ces fichiers constituent l'espace de stockage physique des données de la
+base. Ils permettent de maintenir la cohérence des données et peuvent être récupérés en cas d'échec
+de l'instance.
+===== page 6 =====
+
+===== page 7 =====
+Présentation des principaux composants (suite)
+Autres fichiers importants : Les fichiers qui ne sont pas des fichiers de base de données permettent de
+configurer l'instance, d'authentifier les utilisateurs ayant des privilèges et de récupérer la base en cas
+de défaillance du disque.
+Processus utilisateur et serveur : Les processus utilisateur et serveur sont les principaux processus
+intervenant dans l'exécution d'une instruction SQL. Néanmoins, d'autres processus peuvent être
+utilisés par le serveur pour le traitement des instructions SQL.
+Autres processus : Les options telles que Advanced Queuing, Real Application Clusters, Shared Server,
+Advanced Replication, etc. utilisent d'autres processus. Ces processus sont présentés dans les cours
+qui traitent de ces options.
+===== page 8 =====
+Serveur Oracle
+Un serveur Oracle :
+• Est un SGBD qui gère de façon 
+fiable dans un environnement 
+multi utilisateur une quantité 
+importante de données 
+• Est constitué d'une instance et 
+d'une base de données Oracle. 
+Serveur Oracle
+===== page 9 =====
+Serveur Oracle
+Le serveur de bases de données est primordial pour la gestion des informations. En général, il doit
+gérer de façon fiable dans un environnement multiutilisateur une quantité importante de données
+pour que de nombreux utilisateurs puissent y accéder simultanément, et ce sans affecter les
+performances. Ce type de serveur doit également empêcher tout accès non autorisé et proposer des
+solutions efficaces de récupération des données après incident.
+===== page 10 =====
+
+===== page 11 =====
+Etablir une connexion et créer une session
+Connexion (suite)
+Il peut démarrer une application ou un outil sur un ordinateur local et se connecter, via un réseau, à
+l'ordinateur qui exécute l'instance Oracle. Dans cette configuration, appelée client-serveur, un logiciel
+réseau permet à l'utilisateur et au serveur Oracle de communiquer.
+Dans une connexion à trois niveaux (three-tier), l'ordinateur de l'utilisateur communique, sur le
+réseau, avec une application ou un serveur réseau. Ce dernier est lui-même connecté via un réseau à
+la machine qui exécute l'instance Oracle. Par exemple, l'utilisateur exécute un navigateur sur un
+ordinateur en réseau pour utiliser une application résidant sur un serveur NT.
+Sessions
+Une session est une connexion spécifique d'un utilisateur à un serveur Oracle. La session démarre
+lorsque l'utilisateur est authentifié par le serveur Oracle et se termine lorsque l'utilisateur se
+déconnecte ou en cas de déconnexion anormale. Un utilisateur de la base de données peut ouvrir
+plusieurs sessions en parallèle s'il se connecte simultanément à partir de plusieurs outils, applications
+ou terminaux. Le serveur Oracle doit être disponible pour que l'on puisse ouvrir une session, sauf dans
+les cas où certains outils spécialisés d'administration de base de données sont utilisés.
+Remarque : Le type de connexion décrit ici, impliquant une correspondance un à un entre l'utilisateur
+et le processus serveur, est appelé connexion serveur dédié. Dans le cadre d'une configuration
+serveur partagé, plusieurs processus utilisateur peuvent partager des processus serveur.
+===== page 12 =====
+Base de données Oracle
+Une base de données Oracle :
+• est un ensemble de données traitées comme une 
+seule et même entité, 
+• est constituée de trois types de fichier. 
+Fichier
+de mots
+de passe
+Fichier de
+paramètres
+Fichiers de
+Journalisation
+archivés
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+Base de données Oracle
+===== page 13 =====
+Base de données Oracle
+En règle générale, une base de données a pour fonction de stocker des informations associées et de
+permettre leur extraction. Une base Oracle possède une structure logique et une structure physique.
+La structure physique correspond à l'ensemble de fichiers du système d'exploitation constituant la
+base de données. Une base Oracle est composée de trois types de fichier :
+les fichiers de données, qui contiennent les données de la base,
+les fichiers de journalisation (fichiers redo log), qui contiennent un enregistrement des modifications
+apportées à la base afin de permettre la récupération des données en cas de panne,
+les fichiers de contrôle, qui contiennent les informations nécessaires au maintien et à la vérification de
+l'intégrité de la base de données.
+Autres fichiers importants
+Le serveur Oracle utilise également d'autres fichiers qui ne font pas partie de la base de données :
+Le fichier de paramètres définit les caractéristiques d'une instance Oracle. Ce fichier contient, par
+exemple, des paramètres qui définissent la taille de certaines structures de la mémoire SGA.
+Le fichier de mots de passe authentifie les utilisateurs autorisés à démarrer et à arrêter une instance
+Oracle.
+Les fichiers de journalisation archivés sont des copies hors ligne (offline) des fichiers de journalisation,
+qui peuvent être nécessaires à la récupération des données suite à une défaillance physique.
+===== page 14 =====
+Structure physique
+La structure physique comprend trois types de fichier :
+• Fichiers de contrôle 
+• Fichiers de données 
+• Fichiers de journalisation 
+Fichiers
+de
+contrôle
+Fichiers de
+Données
+(incluent le
+dictionnaire
+de données)
+En-tête
+Fichiers de
+journali￾sation
+en ligne
+===== page 15 =====
+Structure physique
+La structure physique d'une base de données Oracle comprend trois types de fichier : fichiers de
+contrôle, fichiers de données et fichiers de journalisation.
+===== page 16 =====
+Structure mémoire 
+La structure mémoire d'Oracle est constituée des deux 
+zones de mémoire suivantes : 
+• la mémoire SGA, qui est allouée au démarrage de 
+l'instance et qui est une composante fondamentale 
+d'une instance Oracle 
+• la mémoire PGA, qui est allouée au démarrage du 
+processus serveur 
+===== page 17 =====
+Mémoire SGA 
+• La mémoire SGA est constituée de plusieurs 
+structures mémoire : 
+– la zone de mémoire partagée, 
+– le cache de tampons de la base de données, 
+– le tampon de journalisation, 
+– d'autres structures (gestion des verrous externes 
+(lock) et des verrous internes (latch), données 
+statistiques, par exemple). 
+• Deux structures mémoire supplémentaires 
+peuvent également être configurées dans la 
+mémoire SGA : 
+– la zone de mémoire LARGE POOL, 
+– la zone de mémoire Java. 
+===== page 18 =====
+Mémoire SGA
+La mémoire SGA est également appelée Shared Global Area. Elle stocke les informations de la base
+qui sont partagées par les processus de base de données. Elle contient les données et les informations
+de contrôle utilisées par le serveur Oracle. Enfin, elle est allouée dans la mémoire virtuelle de
+l'ordinateur sur lequel est installé le serveur Oracle.
+L'instruction suivante permet d'afficher les allocations de la mémoire SGA :
+SQL> SHOW SGA:
+Total System Global Area 36437964 bytes
+Fixed Size 6543794 bytes
+Variable Size 19521536 bytes
+Database Buffers 16777216 bytes
+Redo Buffers 73728 bytes
+===== page 19 =====
+
+===== page 20 =====
+Mémoire SGA (suite)
+Mémoire SGA dynamique
+A partir d'Oracle9i, une mémoire SGA dynamique met en oeuvre une infrastructure permettant de
+modifier sa configuration sans qu'il soit nécessaire d'arrêter l'instance. Il est donc possible de modifier
+la taille du cache de tampons (buffer cache) de la base de données et de la zone de mémoire
+partagée sans arrêter l'instance. En théorie, ces zones peuvent être sous-configurées à l'origine.
+Ensuite, elles augmentent ou diminuent en fonction de leur charge globale respective, jusqu'à un
+maximum de SGA_MAX_SIZE.
+Dimensionner la mémoire SGA
+La taille de la mémoire SGA est définie par plusieurs paramètres d'initialisation. Les principaux sont
+les suivants :
+DB_CACHE_SIZE : Taille du cache des blocs standard. La valeur par défaut est 48 Mo sous Unix et
+52 Mo sous NT.
+LOG_BUFFER : Nombre d'octets alloués au tampon de journalisation (redo log buffer).
+SHARED_POOL_SIZE : Taille en octets des zones SQL et PL/SQL partagées. La valeur par défaut est
+16 Mo. Dans une configuration 64 bits, la taille par défaut est 64 Mo.
+LARGE_POOL_SIZE : Taille de la zone mémoire LARGE POOL. La valeur par défaut est zéro (sauf si la
+valeur TRUE est affectée au paramètre PARALLEL_AUTOMATIC_TUNING d'init.ora, auquel cas la valeur
+par défaut est calculée automatiquement).
+JAVA_POOL_SIZE : Taille de la zone de mémoire Java. La valeur par défaut est 24 Mo.
+Par conséquent, la taille de la mémoire SGA ne peut pas dépasser SGA_MAX_SIZE - DB_CACHE_SIZE -
+LOG_BUFFER – SHARED_POOL_SIZE - LARGE_POOL_SIZE - JAVA_POOL_SIZE.
+===== page 21 =====
+Remarque : La mémoire SGA dynamique et son dimensionnement sont présentés en détail dans le
+cours Oracle9i Tuning.
+===== page 22 =====
+Mémoire SGA 
+• Dynamique 
+• Taille définie à l'aide du paramètre SGA_MAX_SIZE
+• Allocation et suivi sous forme de granules par les 
+composants de la mémoire SGA 
+– Allocation de mémoire virtuelle contiguë 
+– Taille des granules définie en fonction de la valeur 
+totale estimée de SGA_MAX_SIZE
+ • 4 Mo si la taille estimée de la SGA est inférieure à 
+128 Mo
+ • 16 Mo dans les autres cas
+===== page 23 =====
+Mémoire SGA (suite)
+Unité d'allocation
+Le granule est une unité d'allocation de mémoire virtuelle contiguë. La taille d'un granule dépend de
+la taille totale estimée de la mémoire SGA, qui est calculée en fonction de la valeur du paramètre
+SGA_MAX_SIZE.
+• 4 Mo si la taille estimée de la mémoire SGA est inférieure à 128 Mo
+• 16 Mo dans les autres cas
+Les composants (cache de tampons de la base de données et zone de mémoire partagée) peuvent
+augmenter ou diminuer en fonction des limites des granules. Pour chaque composant possédant des
+granules, la vue V$BUFFER_POOL donne des informations sur le nombre de granules alloués, les
+opérations en cours sur le composant (par exemple, allocation ou libération de granules via ALTER
+SYSTEM, et auto-réglage correspondant) et sur la taille cible en granules. Au démarrage de l'instance,
+le serveur Oracle alloue des entrées de granule (une pour chaque granule) pour la prise en charge du
+nombre d'octets d'espace d'adressage défini par SGA_MAX_SIZE. Ensuite, chaque composant acquiert
+le nombre de granules dont il a besoin. La configuration SGA minimale est de trois granules : un pour
+la mémoire SGA fixe (tampons de journalisation inclus), un pour le cache de tampons de la base de
+données et un pour la zone de mémoire partagée.
+===== page 24 =====
+Zone de mémoire partagée
+• Elle permet de stocker : 
+– les dernières instructions SQL exécutées, 
+– les dernières définitions de données utilisées. 
+• Elle est constituée de deux structures mémoire 
+clés liées aux performances : 
+– Cache "library" 
+– Cache du dictionnaire de données 
+• Sa taille est définie par le paramètre 
+SHARED_POOL_SIZE. Zone de mémoire
+partagée
+Cache du
+dictionnaire
+de données
+Cache
+"library"
+ALTER SYSTEM SET 
+SHARED_POOL_SIZE = 64M;
+===== page 25 =====
+Zone de mémoire partagée
+L'environnement de la zone de mémoire partagée est composé de structures fixes et de structures
+variables. Les structures fixes conservent la même taille, tandis que les structures variables
+augmentent et diminuent en fonction des besoins de l'utilisateur et du programme. La taille réelle des
+structures fixes et des structures variables dépend d'un paramètre d'initialisation et du travail d'un
+algorithme interne d'Oracle
+Dimensionner la zone de mémoire partagée
+La zone de mémoire partagée est utilisée pour les objets pouvant être partagés globalement : les
+plans d'exécution SQL réutilisables, les packages, procédures et fonctions PL/SQL et les informations
+sur les curseurs, par exemple. Elle doit être dimensionnée pour répondre aux besoins des zones fixes
+et des zones variables. L'allocation d'espace à la zone de mémoire partagée est déterminée par le
+paramètre d'initialisation SHARED_POOL_SIZE. La zone peut être redimensionnée de manière
+dynamique à l'aide de la commande ALTER SYSTEM SET. Après l'analyse des performances, il est
+possible de modifier la taille de cette zone à condition que la taille totale de la mémoire SGA ne
+dépasse pas la valeur définie par le paramètre SGA_MAX_SIZE.
+===== page 26 =====
+Cache "library"
+• Le cache "library" conserve des informations sur 
+les dernières instructions SQL et PL/SQL utilisées. 
+• Il permet le partage des instructions fréquemment 
+utilisées. 
+• Il est géré par un algorithme LRU. 
+• Il est composé de deux structures : 
+– la zone SQL partagée, 
+– la zone PL/SQL partagée. 
+• Sa taille dépend du dimensionnement de la zone 
+de mémoire partagée. 
+===== page 27 =====
+Cache "library"
+La taille du cache "library" dépend du dimensionnement défini pour la zone de mémoire partagée. La
+mémoire est allouée lors de l'analyse d'une instruction ou de l'appel d'un programme. Si la taille de la
+zone de mémoire partagée est trop restreinte, les instructions sont sans cesse rechargées dans le
+cache "library" au détriment des performances. Le cache "library" est géré par un algorithme LRU
+(Least Recently Used). A mesure que le cache se remplit, les chemins d'exécution et les
+arborescences d'analyse (parse) les plus anciens sont supprimés du cache "library" afin de libérer de
+l'espace pour les nouvelles entrées. Si les instructions SQL ou PL/SQL ne sont pas réutilisées, elles
+sont finalement retirées de la mémoire (sur la base de la liste LRU).
+Le cache "library" est composé de deux structures :
+Zone SQL partagée : La zone SQL partagée stocke et partage le plan d'exécution et l'arborescence de
+l'analyse des instructions SQL exécutées dans la base de données. Lorsqu'une instruction SQL
+identique est exécutée pour la deuxième fois, elle peut utiliser les informations d'analyse disponibles
+dans la zone SQL partagée pour accélérer son exécution. Afin que les instructions SQL utilisent une
+zone de mémoire SQL partagée lorsque cela s'avère possible, il est nécessaire que le texte, le schéma
+et les variables attachées (bind variables) soient en tous points identiques.
+Zone PL/SQL partagée : La zone PL/SQL partagée stocke et partage les dernières instructions PL/SQL
+exécutées. Les procédures et les programmes analysés et compilés (fonctions, déclencheurs (triggers)
+et packages) sont stockés dans cette zone.
+===== page 28 =====
+Cache du dictionnaire de données
+• Le cache du dictionnaire de données contient les 
+dernières définitions utilisées dans la base (noms des 
+fichiers de données, noms des segments, emplacements d'extents, descriptions des tables 
+et privilèges utilisateur). 
+• Au cours de l'analyse, le processus serveur 
+recherche les informations dans le cache du 
+dictionnaire pour résoudre les noms d'objet et 
+valider l'accès. 
+• La mise en mémoire cache des informations du 
+dictionnaire de données réduit le temps de réponse
+aux interrogations et aux instructions LMD. 
+• La taille du cache dépend du dimensionnement de la 
+zone de mémoire partagée. 
+===== page 29 =====
+Cache du dictionnaire de données
+Le cache du dictionnaire de données est également appelé cache de lignes (row cache). La mise en
+mémoire cache des informations du dictionnaire dans le cache de tampons de la base de données et
+dans la zone de mémoire partagée améliore les performances. Les informations sur la base de
+données (données du compte utilisateur, noms des fichiers de données, noms des segments,
+emplacements d'extents, descriptions des tables et privilèges utilisateur) sont stockées dans les
+tables du dictionnaire de données. Lorsque le serveur a besoin de ces informations, les tables du
+dictionnaire sont lues, puis les données renvoyées sont placées dans le cache de ce dictionnaire.
+Dimensionner le dictionnaire de données
+La taille totale du dictionnaire de données dépend de celle de la zone partagée. Elle est gérée en
+interne par la base de données. Si le cache du dictionnaire est trop restreint, la base de données doit
+interroger de façon répétée les tables de ce dictionnaire pour obtenir les informations dont le serveur
+a besoin. Ces interrogations sont des appels récursifs. Elles sont plus lentes que les interrogations
+effectuées directement dans le cache du dictionnaire de données, parce qu'elles n'utilisent pas le
+langage SQL.
+===== page 30 =====
+Cache de tampons de la base de données
+• Ce cache conserve des copies des blocs de 
+données extraits des fichiers de données. 
+• Il permet des gains de performances 
+considérables lors de l'obtention et de la mise à 
+jour de données. 
+• Il est géré par un algorithme LRU. 
+• Le paramètre DB_BLOCK_SIZE détermine la taille 
+du bloc principal. 
+Cache
+de tampons
+de la base
+de données
+===== page 31 =====
+Cache de tampons de la base de données
+Lors du traitement d'une interrogation, le processus serveur Oracle recherche les blocs dont il a
+besoin dans le cache de tampons de la base. Si un bloc nécessaire ne s'y trouve pas, le processus lit le
+bloc dans le fichier de données, puis place une copie de ce bloc dans le cache de tampons. Etant
+donné que ce bloc pourra par la suite être trouvé dans la mémoire, les demandes suivantes ne
+nécessitent pas de lecture physique. Le serveur Oracle utilise un algorithme LRU pour retirer de la
+mémoire les tampons (buffers) qui n'ont pas été utilisés récemment, afin de libérer de l'espace pour
+de nouveaux blocs dans le cache de tampons.
+===== page 32 =====
+Cache de tampons de la base de données
+• Ce cache est composé de sous-caches 
+indépendants : 
+– DB_CACHE_SIZE
+– DB_KEEP_CACHE_SIZE
+– DB_RECYCLE_CACHE_SIZE
+• Il peut être redimensionné dynamiquement : 
+• Le paramètre DB_CACHE_ADVICE peut être défini 
+pour collecter des statistiques permettant de 
+prévoir le comportement du serveur en fonction de 
+différentes tailles de cache. 
+• La vue V$DB_CACHE_ADVICE affiche les 
+statistiques collectées. 
+ALTER SYSTEM SET DB_CACHE_SIZE = 96M;
+===== page 33 =====
+Cache de tampons de la base de données
+Dimensionner le cache de tampons de la base de données
+La taille de chaque mémoire tampon du cache de tampons de la base de données est égale à la taille
+d'un bloc Oracle. Elle est indiquée par le paramètre DB_BLOCK_SIZE. Le cache de tampons de la base
+est composé de sous-caches indépendants correspondant à des pools de tampons et à différentes
+tailles de blocs. Le paramètre DB_BLOCK_SIZE détermine la taille du bloc principal utilisée pour le
+tablespace SYSTEM.
+Trois paramètres permettent de définir la taille des caches de tampons de la base de données :
+DB_CACHE_SIZE dimensionne uniquement la taille par défaut du cache de tampons. Il ne peut ni être
+omis ni se voir affecter la valeur zéro.
+DB_KEEP_CACHE_SIZE dimensionne le cache de tampons à conserver. Il permet de conserver en
+mémoire les blocs susceptibles d'être réutilisés.
+DB_RECYCLE_CACHE_SIZE dimensionne le cache de tampons à recycler. Il permet d'éliminer de la
+mémoire des blocs qui ne sont pas susceptibles d'être réutilisés.
+===== page 34 =====
+
+===== page 35 =====
+Cache de tampons de la base de données (suite)
+Fonction de conseil sur le cache de tampons
+Cette fonction active et désactive la collecte de statistiques permettant de prévoir le comportement
+du serveur en fonction de la taille du cache. Les informations fournies par ces statistiques peuvent
+vous aider à dimensionner le cache de tampons de la base de données de manière optimale pour une
+charge globale donnée. Les informations de conseil sur le cache de tampons sont collectées et
+affichées dans la vue V$DB_CACHE_ADVICE.
+Le paramètre d'initialisation DB_CACHE_ADVICE active la fonction de conseil sur le cache de tampons.
+C'est un paramètre dynamique modifiable à l'aide de la commande ALTER SYSTEM. Trois valeurs sont
+disponibles : OFF, ON, READY.
+Valeurs du paramètre DB_CACHE_ADVICE
+OFF : La fonction de conseil est désactivée et la mémoire correspondante n'est pas allouée.
+ON : La fonction de conseil est activée et il existe un risque de surcharge de l'UC et de la mémoire.
+Si vous tentez d'affecter la valeur ON au paramètre alors qu'il a la valeur OFF, l'erreur suivante peut
+être générée : ORA-4031 Inability to allocate from the Shared Pool when the parameter is switched to
+ON. Si le paramètre a la valeur READY, la valeur ON peut lui être affectée sans risque d'erreur, car la
+mémoire est déjà allouée.
+READY : La fonction de conseil est désactivée, mais la mémoire correspondante reste allouée. Allouez
+la mémoire avant que cette fonction ne soit activée pour éviter tout risque d'erreur de type ORA-4031.
+Si le paramètre passe de READY à OFF, une erreur ORA-4031 peut survenir.
+===== page 36 =====
+Tampon de journalisation
+• Il enregistre toutes les modifications apportées aux 
+blocs de données de la base. 
+• Sa principale fonction est la récupération de 
+données. 
+• Les modifications enregistrées constituent des 
+entrées de journalisation. 
+• Les entrées de journalisation contiennent des 
+informations permettant de reconstruire des 
+modifications. 
+• La taille du tampon est 
+définie par le paramètre 
+LOG_BUFFER. 
+Tampon de
+journalisation
+===== page 37 =====
+Tampon de journalisation
+Le tampon de journalisation est un tampon circulaire qui contient les modifications apportées aux
+blocs de fichiers de données. Ces informations sont stockées dans des entrées de journalisation. Ces
+entrées contiennent les informations nécessaires à la recréation des données avant toute modification
+via les opérations INSERT, UPDATE, DELETE, CREATE, ALTER ou DROP.
+Dimensionner le tampon de journalisation
+La taille du tampon de journalisation est définie par le paramètre d'initialisation LOG_BUFFER.
+Remarque : Le dimensionnement du cache du tampon de journalisation est présenté en détail dans le
+cours Oracle9i Tuning. Pour plus d'informations sur les fichiers de journalisation, reportez-vous au
+chapitre Gérer les fichiers de journalisation.
+===== page 38 =====
+Zone de mémoire LARGE POOL
+• Zone facultative de la mémoire SGA 
+• Elle réduit la charge de la zone de mémoire 
+partagée. 
+– les processus serveur d'E/S 
+– les opérations de sauvegarde et de restauration ou 
+RMAN 
+– les mémoires tampon des messages d'exécution en 
+parallèle 
+– PARALLEL_AUTOMATIC_TUNING = TRUE
+• Elle n'utilise pas de liste LRU. 
+• Sa taille est définie par le paramètre 
+LARGE_POOL_SIZE. 
+===== page 39 =====
+Zone de mémoire LARGE POOL
+En allouant au serveur partagé, à Oracle XA et aux mémoires tampon "Parallel Query" de la mémoire
+par session à partir de la zone LARGE POOL, Oracle peut principalement utiliser la zone de mémoire
+partagée pour la mise en mémoire cache des instructions SQL partagées. La charge des zones de la
+mémoire partagée est ainsi réduite. Cette dernière n'a pas besoin de céder de l'espace nécessaire à la
+mise en mémoire cache des arborescences d'analyse du code SQL au profit des informations de
+session du serveur partagé, des E/S et des processus de sauvegarde et de restauration. Le gain de
+performances provient de la réduction de la surcharge due à l'augmentation et à la réduction du
+cache SQL partagé.
+Sauvegarde et restauration
+Recovery Manager (RMAN) utilise la zone de mémoire LARGE POOL lorsque les paramètres
+BACKUP_DISK_IO= n et BACKUP_TAPE_IO_SLAVE = TRUE sont définis. Si cette zone est configurée,
+mais que sa taille est insuffisante, l'allocation de mémoire depuis cette zone échoue. RMAN écrit un
+message d'erreur dans le fichier d'alertes et n'utilise pas de processus esclave d'E/S pour la
+sauvegarde ou la restauration.
+Exécution en parallèle
+La zone de mémoire LARGE POOL est utilisée si le paramètre PARALLEL_AUTOMATIC_TUNING possède
+la valeur TRUE, sinon ces mémoires tampon sont allouées à la zone de mémoire partagée.
+===== page 40 =====
+
+===== page 41 =====
+Zone de mémoire LARGE POOL (suite)
+Dimensionner la zone de mémoire LARGE POOL
+La taille de la zone de mémoire LARGE POOL est définie en octets par le paramètre LARGE_POOL_SIZE
+qui n'est pas dynamique.
+Zone de mémoire LARGE POOL et listes LRU
+La zone de mémoire LARGE POOL ne possède pas de liste LRU. Elle ne correspond pas à un espace
+réservé de la zone de mémoire partagée utilisant une liste LRU.
+===== page 42 =====
+Zone de mémoire Java
+• La zone de mémoire Java répond aux besoins 
+d'analyse des commandes Java. 
+• Elle est nécessaire si Java est installé et utilisé. 
+• Sa taille est définie par le paramètre 
+JAVA_POOL_SIZE. 
+===== page 43 =====
+Zone de mémoire Java
+La configuration de la zone de mémoire Java est facultative, mais nécessaire si vous installez et
+utilisez Java. La taille de la zone est définie en octets par le paramètre JAVA_POOL_SIZE. Dans
+Oracle9i, la taille par défaut de cette zone est de 24 Mo.
+===== page 44 =====
+Mémoire PGA 
+• Mémoire réservée à chaque 
+processus utilisateur qui se 
+connecte à une base 
+de données Oracle. 
+• Elle est allouée lorsqu'un 
+processus est créé. 
+• Elle est libérée à la fin du 
+processus. 
+• Elle n'est utilisée que par un 
+processus. 
+Processus
+utilisateur
+ PGA
+Processus
+serveur
+===== page 45 =====
+Mémoire PGA
+La mémoire PGA (Program Global Area ou Process Global Area) est une région de la mémoire qui
+contient les données et les informations de contrôle d'un seul processus serveur ou d'un seul
+processus d'arrière-plan. Elle est allouée lors de la création d'un processus et libérée à la fin de
+celui-ci. Contrairement à la mémoire SGA, qui est partagée par plusieurs processus, la mémoire PGA
+n'est utilisée que par un seul processus.
+Contenu de la mémoire PGA
+Le contenu de la mémoire PGA varie selon que l'instance est exécutée dans une configuration serveur
+dédié ou serveur partagé. Elle inclut généralement les composants suivants :
+Zone privée de partage des ordres SQL : Contient des données telles que des informations attachées
+et des structures mémoire d'exécution. Chaque session qui émet une instruction SQL possède une
+zone privée de partage des ordres SQL. La zone de chaque utilisateur qui soumet la même instruction
+SQL utilise une seule zone SQL partagée. La zone privée de partage des ordres SQL d'un curseur est
+divisée en deux sous-zones :
+La zone persistante, qui contient des informations attachées. Elle n'est libérée que lorsque le curseur
+est fermé.
+La zone d'exécution, qui est créée au tout début d'une demande d'exécution. En ce qui concerne les
+commandes INSERT, UPDATE et DELETE, cette zone n'est libérée que lorsque l'instruction a été
+exécutée. En ce qui concerne les interrogations, elle n'est libérée que lorsque toutes les lignes sont
+extraites ou lorsque l'interrogation est annulée.
+===== page 46 =====
+
+===== page 47 =====
+Mémoire PGA (suite)
+Zone privée de partage des ordres SQL (suite) : l'emplacement de la cette zone dépend du type de
+connexion établi pour la session. Dans un environnement serveur dédié, les zones privées de partage
+des ordres SQL se trouvent dans la mémoire PGA de leur processus serveur. Dans un environnement
+serveur partagé, elles sont situées dans la mémoire SGA.
+La gestion des zones privées de partage des ordres SQL incombe au processus utilisateur. Le nombre
+de zones qu'il peut allouer est toujours limité par le paramètre d'initialisation OPEN_CURSORS. Ce
+paramètre prend par défaut la valeur 50.
+Mémoire allouée par session : constitue une mémoire allouée réservée aux variables et aux
+informations relatives à la session. Dans un environnement serveur partagé, cette mémoire est
+partagée et non privée.
+Zones de travail SQL : ces zones sont utilisées pour les opérations qui nécessitent une grande quantité
+de mémoire telles que les tris, les jointures de hachage (hash join) ainsi que la création et la fusion de
+bitmaps. La taille de ces zones peut être contrôlée et réglée.
+A partir d'Oracle9i, vous pouvez gérer de façon automatique et globale la taille de la zone de travail
+en affectant la valeur AUTO (valeur par défaut) au paramètre WORKAREA_SIZE_POLICY et en
+définissant le paramètre d'initialisation PGA_AGGREGATE_TARGET. Ce dernier permet au DBA
+d'indiquer la quantité agrégée cible de mémoire PGA disponible pour l'instance. Ce paramètre peut
+être modifié dynamiquement par le DBA au niveau instance. Il accepte des valeurs en octets,
+kilo-octets, mégaoctets et gigaoctets. Lorsque ces paramètres sont définis, le dimensionnement des
+zones de travail est automatique et tous les paramètres *_AREA_SIZE sont ignorés pour ces sessions.
+Dans les versions antérieures à Oracle9i, le DBA définissait la taille maximale des zones de travail SQL
+à l'aide des paramètres SORT_AREA_SIZE, HASH_AREA_SIZE, BITMAP_MERGE_AREA_SIZE et
+CREATE_BITMAP_AREA_SIZE. Il peut s'avérer difficile de configurer ces paramètres parce que la taille
+===== page 48 =====
+maximale idéale de ces zones dépend du volume de données entrées et du nombre total de zones de
+travail actives sur le système. Ces deux facteurs varient énormément d'une zone à l'autre et d'un
+moment à l'autre. Il est donc difficile d'optimiser le réglage de ces paramètres.
+===== page 49 =====
+
+===== page 50 =====
+Mémoire PGA (suite)
+Différences d'allocation de mémoire entre le serveur dédié et le serveur partagé :
+Le contenu de la mémoire PGA varie selon que l'instance est exécutée dans une configuration serveur
+dédié ou serveur partagé. Elle inclut généralement les composants suivants :
+===== page 51 =====
+Structure de processus
+Oracle utilise différents types de processus : 
+• le processus utilisateur, qui est démarré au 
+moment où un utilisateur de la base de données 
+tente de se connecter au serveur Oracle, 
+• le processus serveur, qui établit la connexion à 
+l'instance Oracle et démarre lorsqu'un utilisateur 
+ouvre une session, 
+• les processus d'arrière-plan, lancés au démarrage 
+d'une instance Oracle. 
+===== page 52 =====
+Processus utilisateur 
+• Programme qui demande une interaction avec le 
+serveur Oracle. 
+• Ce processus doit d'abord établir une connexion. 
+• Il n'entre pas directement en interaction avec le 
+serveur Oracle. 
+Utilisateur de la base de données
+Processus
+serveur
+Processus
+utilisateur
+Connexion 
+établie
+===== page 53 =====
+Processus utilisateur
+Un utilisateur de base de données qui doit demander des informations contenues dans la base doit
+d'abord établir une connexion avec le serveur Oracle. La demande de connexion s'effectue via un outil
+d'interface de base de données (SQL*Plus, par exemple) et le lancement du processus utilisateur. Ce
+dernier n'entre pas directement en interaction avec le serveur Oracle. Il génère des appels via
+l'interface UPI (User Program Interface) qui crée une session et démarre un processus serveur
+===== page 54 =====
+Processus serveur
+• Programme qui entre directement en interaction 
+avec le serveur Oracle. 
+• Il répond aux appels générés et renvoie les 
+résultats. 
+• Il peut s'agir d'un serveur dédié ou d'un serveur 
+partagé. 
+Connexion 
+établie Session crée
+Utilisateur de la base de données
+Processus
+utilisateur
+Processus
+serveur
+Serveur Oracle
+===== page 55 =====
+Processus serveur
+Lorsque l'utilisateur a établi une connexion, un processus serveur démarre pour traiter les demandes
+du processus utilisateur. Un processus serveur peut être dédié ou partagé. Dans un environnement
+serveur dédié, le processus serveur traite la demande d'un seul processus utilisateur. Le processus
+serveur prend fin lorsque le processus utilisateur se déconnecte. Dans un environnement serveur
+partagé, le processus serveur traite les demandes de plusieurs processus utilisateur. Le processus
+serveur communique avec le serveur Oracle à l'aide de l'interface OPI (Oracle Program Interface).
+Remarque : L'allocation du processus serveur dans un environnement serveur dédié par rapport à un
+environnement serveur partagé est présentée en détail dans le cours Oracle9i Tuning.
+===== page 56 =====
+Processus d'arrière-plan
+Gèrent et appliquent les relations entre les structures 
+physiques et les structures mémoire. 
+• Processus d'arrière-plan obligatoires 
+– DBWn PMON CKPT
+– LGWR SMON
+===== page 57 =====
+Processus d'arrière-plan
+L'architecture Oracle possède cinq processus d'arrière-plan obligatoires qui seront présentés plus loin
+dans ce chapitre. Oracle possède, en outre, un certain nombre de processus d'arrière-plan facultatifs
+qui sont démarrés via l'exécution de l'option correspondante. Ces processus ne sont pas décrits dans
+ce chapitre, à l'exception du processus d'arrière-plan ARCn. La liste suivante contient une partie des
+processus d'arrière-plan facultatifs :
+RECO : Processus de récupération
+QMNn : Advanced Queuing
+ARCn : Processus d'archivage
+LCKn : RAC Lock Manager–Verrous d'instance
+LMON : RAC DLM Monitor–Verrous globaux
+LMDn : RAC DLM Monitor–Verrous à distance
+CJQ0 : Processus d'arrière-plan Coordinator Job Queue
+Dnnn : Répartiteur (Dispatcher)
+Snnn : Serveur partagé
+Pnnn : Processus esclave "Parallel Query"
+===== page 58 =====
+Processus database writer (DBWn)
+DBWn écrit dans les cas 
+suivants :
+• point de reprise
+• seuil des tampons "dirty" 
+atteint
+• aucune mémoire tampon 
+disponible
+• temps imparti dépassé
+• tablespace hors ligne
+• tablespace en lecture 
+seule
+• DROP ou TRUNCATE sur 
+une table
+• BEGIN BACKUP sur un 
+tablespace 
+Instance
+ Mémoire SGA
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+Base de données
+DBWn
+Cache
+de tampons
+de la base
+de données
+===== page 59 =====
+Processus database writer (DBWn)
+Le processus serveur enregistre les modifications des blocs d'annulation et des blocs de données dans
+le cache de tampons de la base de données. Le processus DBWn écrit les tampons "dirty" du cache de
+tampons de la base de données dans les fichiers de données. Il garantit qu'un nombre suffisant de
+mémoires tampon libres (tampons qui peuvent être écrasés lorsque les processus serveur doivent lire
+des blocs dans les fichiers de données) est disponible dans le cache de tampons de la base de
+données. Les performances de la base sont améliorées puisque les processus serveur n'effectuent les
+modifications que dans le cache de tampons de la base de données.
+Le processus DBWn diffère l'écriture dans les fichiers de données jusqu'à ce que l'un des événements
+suivants se produise :
+Point de reprise (checkpoint) normal ou incrémentiel.
+Le nombre de tampons "dirty" a atteint une valeur seuil.
+Un processus balaie un certain nombre de blocs à la recherche de mémoires tampon libres et n'en
+trouve pas.
+Le temps imparti est dépassé.
+Une demande de ping est émise dans l'environnement Real Application Clusters (RAC).
+Un tablespace normal ou temporaire est mis hors ligne.
+Un tablespace est mis en lecture seule.
+Une table est supprimée ou vidée.
+ALTER TABLESPACE nom du tablespace BEGIN BACKUP
+===== page 60 =====
+Processus LGWR (Log Writer) 
+LGWR écrit dans les cas 
+suivants : 
+• validation
+• un tiers du cache est 
+occupé
+• la journalisation 
+atteint 1 Mo
+• toutes les trois 
+secondes
+• avant que le 
+processus DBWn ne 
+procède à une 
+opération d'écriture 
+Instance
+ Mémoire SGA
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+Base de données
+Tampon de
+journali￾sation
+DBWn LGWR
+===== page 61 =====
+Processus LGWR (Log Writer)
+Le processus LGWR effectue des opérations d'écriture séquentielles à partir du tampon de
+journalisation vers le fichier de journalisation dans les cas suivants :
+Lorsqu'une transaction est validée (commit).
+Lorsqu'un tiers du tampon de journalisation est occupé.
+Lorsque le tampon de journalisation contient plus d'un mégaoctet de modifications enregistrées.
+Avant que le processus DBWn n'écrive les blocs modifiés du cache de tampons de la base de données
+vers les fichiers de données.
+Toutes les trois secondes.
+Etant donné que la journalisation est nécessaire à la récupération des données, le processus LGWR ne
+confirme la validation qu'une fois les données journalisées enregistrées sur le disque.
+Le processus LGWR peut également appeler le processus DBWn pour écrire dans les fichiers de
+données.
+===== page 62 =====
+Processus SMON (System Monitor)
+Responsabilités : 
+• Récupération de 
+l'instance : 
+– réimplémente des 
+modifications dans 
+les fichiers de 
+journalisation, 
+– ouvre la base de 
+données pour 
+permettre l'accès aux 
+utilisateurs, 
+– annule les 
+transactions non 
+validées. 
+• Fusion de l'espace libre
+• Libération des segments 
+temporaires segments
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+Base de données
+Instance
+ Mémoire SGA
+SMON
+===== page 63 =====
+Processus SMON (System Monitor)
+En cas d'échec de l'instance Oracle, les informations présentes dans la mémoire SGA qui n'ont pas été
+écrites sur disque sont perdues. La défaillance du système d'exploitation, par exemple, provoque
+l'échec de l'instance. Lorsqu'une instance a échoué, le processus d'arrière-plan SMON la récupère
+automatiquement lors de la réouverture de la base de données. La récupération d'une instance
+implique les étapes suivantes :
+1. Réimplémenter les modifications pour récupérer les données non enregistrées dans les fichiers de
+données, mais enregistrées dans le fichier de journalisation en ligne (online). Ces données n'ont pas
+été enregistrées sur disque du fait de l'effacement de la mémoire SGA suite à l'échec de l'instance.
+Lors de cette opération de réimplémentation, le processus SMON lit les fichiers de journalisation et
+applique aux blocs de données les modifications qui y sont enregistrées. Etant donné que toutes les
+transactions validées ont été enregistrées dans les fichiers de journalisation, ce processus permet de
+récupérer ces transactions dans leur intégralité.
+2. Ouvrir la base de données pour permettre aux utilisateurs de s'y connecter. Les données qui ne
+sont pas verrouillées par des transactions non récupérées sont immédiatement disponibles.
+3. Annuler les transactions non validées. Ces transactions sont annulées (rollback) par le processus
+SMON ou par les processus serveur lorsqu'ils accèdent aux données verrouillées.
+Le processus SMON exécute également des fonctions de gestion de l'espace :
+Il combine ou fusionne les espaces libres adjacents dans les fichiers de données.
+Il libère les segments temporaires et augmente ainsi l'espace disponible dans les fichiers de données.
+===== page 64 =====
+Processus PMON (Process Monitor) 
+Suite à l'échec de 
+processus, PMON 
+exécute des opérations 
+de nettoyage : 
+• annule la transaction
+• libère des verrous
+• libère d'autres 
+ressources
+• redémarre les 
+répartiteurs 
+interrompus 
+Mémoire PGA
+Instance
+ Mémoire SGA
+PMON
+===== page 65 =====
+Processus PMON (Process Monitor)
+Suite à l'échec de processus, le processus d'arrière-plan PMON exécute des opérations de nettoyage :
+Il annule la transaction en cours de l'utilisateur
+Il libère tous les verrous posés sur des tables ou des lignes
+Il libère d'autres ressources réservées par l'utilisateur
+Il redémarre les répartiteurs interrompus
+Les répartiteurs sont présentés en détail dans le cours Oracle9i DBA II.
+===== page 66 =====
+Processus CKPT (Checkpoint) 
+Ce processus est chargé : 
+• de signaler DBWn aux 
+points de reprise,
+• de mettre à jour les 
+en-têtes de fichiers 
+de données avec les 
+informations sur le 
+point de reprise,
+• de mettre à jour les 
+fichiers de contrôle 
+avec les informations 
+sur le point de reprise. 
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+Base de données
+Instance
+ Mémoire SGA
+DBWn LGWR CKPT
+===== page 67 =====
+Processus CKPT (Checkpoint)
+Le processus de point de reprise CKPT enregistre des données dans le fichier de contrôle toutes les
+trois secondes pour identifier l'emplacement de départ de la récupération dans le fichier de
+journalisation. Cette opération est appelée point de reprise. Elle vise à garantir que toutes les
+mémoires tampon du cache de tampons de la base de données qui ont été modifiées avant un point
+dans le temps ont été écrites dans les fichiers de données. Ce point dans le temps (position du point
+de reprise) détermine le début de la récupération de la base de données en cas d'échec d'une
+instance. Dans ce cas, le processus DBWn a déjà écrit tout le contenu des mémoires tampon du cache
+de la base modifiées avant ce point dans le temps. Dans les versions antérieures à Oracle9i, cette
+opération s'effectuait en fin de journalisation. En cas de changement de fichier de journalisation, le
+processus CKPT écrit également ces informations de point de reprise dans les en-têtes des fichiers de
+données.
+Les points de reprise sont mis en oeuvre pour les raisons suivantes :
+Pour garantir que les blocs de données modifiés qui se trouvent en mémoire sont régulièrement écrits
+sur disque afin d'éviter une perte des données en cas de panne du système ou de la base de données.
+Pour réduire le temps de récupération d'une instance. Seules les entrées de journalisation
+postérieures au dernier point de reprise doivent être traitées pour que la récupération ait lieu.
+Pour garantir que toutes les données validées ont été écrites dans les fichiers de données lors de
+l'arrêt.
+===== page 68 =====
+
+===== page 69 =====
+Le processus CKPT écrit les informations de point de reprise suivantes : la position du point de reprise,
+le numéro SCN (System Change Number), l'emplacement de départ de la récupération dans le fichier
+de journalisation, des informations sur les fichiers de journalisation, etc.
+Remarque : Le processus CKPT n'écrit pas de blocs de données sur le disque ou de blocs de
+journalisation dans les fichiers de journalisation en ligne.
+===== page 70 =====
+Processus ARCn (processus d'archivage)
+• Processus d'arrière-plan facultatif 
+• En mode ARCHIVELOG, il archive automatiquement 
+les fichiers de journalisation en ligne 
+• Il enregistre toutes les modifications apportées à 
+la base de données 
+ARCn Fichiers 
+de 
+journali￾sation 
+archivés
+Fichiers 
+de 
+contrôle
+Fichiers 
+de 
+données
+Fichiers 
+de 
+journa￾lisation
+===== page 71 =====
+Processus d'archivage
+Tous les autres processus d'arrière-plan sont facultatifs, selon la configuration de la base de données.
+Toutefois, l'un d'entre eux, ARCn, joue un rôle essentiel dans la récupération d'une base suite à une
+défaillance du disque. Le serveur Oracle passe d'un fichier de journalisation en ligne au suivant à
+mesure que ceux-ci se remplissent. Le passage d'un fichier de journalisation à un autre est un
+changement de fichier de journalisation. Le processus ARCn lance la sauvegarde ou l'archivage du
+groupe de fichiers de journalisation remplis à chaque changement de fichier de journalisation. Il
+archive automatiquement le fichier de journalisation en ligne pour qu'il puisse être réutilisé. Ainsi,
+toutes les modifications apportées à la base sont conservées. Ceci permet au DBA de récupérer la
+base de données jusqu'au point de panne, même si un disque est endommagé.
+Archiver les fichiers de journalisation
+L'une des principales décisions de l'administrateur consiste à déterminer s'il doit configurer la base de
+données pour un fonctionnement en mode ARCHIVELOG ou en mode NOARCHIVELOG.
+Mode NOARCHIVELOG : Dans ce mode, les fichiers de journalisation en ligne sont écrasés à chaque
+changement de fichier de journalisation. Le processus LGWR n'écrase pas un groupe de fichiers de
+journalisation tant que le point de reprise du groupe n'est pas terminé. Ceci garantit la récupération
+des données validées en cas d'échec d'une instance. Dans ce cas, seules les données de la mémoire
+SGA sont perdues (aucune donnée des disques n'est perdue). Une défaillance du système
+d'exploitation, par exemple, provoque la défaillance de l'instance.
+===== page 72 =====
+
+===== page 73 =====
+Archiver les fichiers de journalisation (suite)
+Mode ARCHIVELOG : Si la base de données fonctionne en mode ARCHIVELOG, les groupes inactifs de
+fichiers de journalisation en ligne remplis doivent être archivés pour pouvoir être réutilisés. Etant
+donné que les modifications de la base sont enregistrées dans les fichiers de journalisation en ligne,
+l'administrateur peut utiliser la sauvegarde physique des fichiers de données et les fichiers de
+journalisation en ligne archivés pour récupérer la base sans perdre les données validées en cas de
+panne en un point unique, notamment de perte d'un disque. En règle générale, une base de données
+de production est configurée pour fonctionner en mode ARCHIVELOG.
+Les modes d'archivage des fichiers sont présentés en détail dans le cours Oracle9i DBA II.
+===== page 74 =====
+Structure logique
+• La structure logique définit le mode d'utilisation de 
+l'espace physique d'une base de données. 
+• Cette structure possède une hiérarchie composée 
+de tablespaces, de segments, d'extents et de 
+blocs. 
+Tablespace
+Fichier de données
+Segment
+Extent Blocs
+Segment
+===== page 75 =====
+Structure logique
+La hiérarchie de la structure logique se présente comme suit :
+Une base de données Oracle contient au moins un tablespace.
+Un tablespace comporte un ou plusieurs segments.
+Un segment est composé d'extents.
+Un extent est composé de blocs logiques.
+Un bloc représente la plus petite unité sur laquelle portent les opérations de lecture et d'écriture.
+L'architecture d'une base de données Oracle contient les structures logiques et physiques qui
+constituent la base de données.
+La structure physique comprend les fichiers de contrôle, les fichiers de journalisation en ligne (online
+redo log) et les fichiers de données qui constituent la base de données.
+La structure logique est composée de tablespaces, de segments, d'extents (ensemble de blocs
+contigus) et de blocs de données.
+Le serveur Oracle permet un contrôle précis de l'utilisation de l'espace disque à l'aide de tablespaces
+et de structures de stockage logiques constituées de segments, d'extents et de blocs de données.
+===== page 76 =====
+
+===== page 77 =====
+Structure logique (suite)
+Tablespaces
+Les données d'une base de données Oracle sont stockées dans des tablespaces.
+Une base de données Oracle peut être divisée en plus petites zones logiques d'espace appelées
+tablespaces.
+Un tablespace ne peut appartenir qu'à une seule base de données à la fois.
+Chaque tablespace est constitué d'un ou de plusieurs fichiers du système d'exploitation, appelés
+fichiers de données.
+Un tablespace peut contenir un ou plusieurs segments.
+Les tablespaces peuvent être mis en ligne lorsque la base de données est active.
+A l'exception du tablespace SYSTEM ou des tablespaces contenant un segment d'annulation actif, les
+tablespaces peuvent être mis hors ligne sans interruption de la base de données.
+Les tablespaces peuvent être accessibles en lecture et écriture ou en lecture seule.
+Fichiers de données (structure non logique)
+Chaque tablespace d'une base de données Oracle contient un ou plusieurs fichiers appelés fichiers de
+données. Ces fichiers sont des structures physiques conformes au système d'exploitation sur lequel
+s'exécute le serveur Oracle.
+Un fichier de données ne peut appartenir qu'à un seul tablespace.
+Un serveur Oracle crée un fichier de données dans un tablespace en allouant l'espace disque défini et
+un petit espace supplémentaire.
+===== page 78 =====
+L'administrateur de base de données peut modifier la taille des fichiers de données après leur création
+ou indiquer que leur taille peut augmenter de façon dynamique à mesure que celle des objets du
+tablespace s'accroît.
+Segments
+Un segment est un espace alloué à une structure de stockage logique spécifique d'un tablespace.
+Un tablespace peut contenir un ou plusieurs segments.
+Un segment ne peut pas être réparti sur plusieurs tablespaces, mais peut s'étendre à plusieurs
+fichiers de données d'un même tablespace.
+Chaque segment est constitué d'un ou de plusieurs extents.
+Extents
+Les extents permettent d'allouer de l'espace à un segment.
+Un segment peut être constitué d'un ou de plusieurs extents.
+Lorsque vous créez un segment, celui-ci contient au moins un extent.
+A mesure que la taille du segment augmente, des extents lui sont ajoutés.
+L'administrateur de base de données peut ajouter manuellement des extents à un segment.
+Un extent est constitué de blocs Oracle contigus.
+Un extent ne peut pas s'étendre sur plusieurs fichiers de données. Il doit donc appartenir à un seul
+fichier de ce type.
+===== page 79 =====
+
+===== page 80 =====
+Structure logique (suite)
+Blocs de données
+Le serveur Oracle gère l'espace de stockage des fichiers de données à l'aide d'unités appelées blocs
+de données ou blocs Oracle.
+Lorsque le degré de détail maximum est atteint, les donnés d'une base Oracle sont stockées dans des
+blocs de données.
+Les blocs de données Oracle représentent la plus petite unité de stockage que le serveur Oracle peut
+allouer, écrire ou lire.
+Un bloc de données correspond à un ou plusieurs blocs du système d'exploitation alloués à partir d'un
+fichier de données existant.
+Le paramètre d'initialisation DB_BLOCK_SIZE permet de définir la taille de bloc standard lors de la
+création d'une base de données Oracle.
+La taille des blocs de données doit correspondre à un multiple de la taille des blocs du système
+d'exploitation afin d'éviter les opérations d'entrée/sortie inutiles.
+La taille maximale d'un bloc de données dépend du système d'exploitation utilisé.
+===== page 81 =====
+Traiter les instructions SQL 
+• Connexion à une instance via : 
+– le processus utilisateur, 
+– le processus serveur. 
+• Les composants du serveur Oracle utilisés 
+dépendent du type d'instruction SQL : 
+– Les interrogations renvoient des lignes. 
+– Les instructions LMD consignent les modifications. 
+– La validation garantit la récupération de la 
+transaction. 
+• Certains composants du serveur Oracle 
+n'interviennent pas dans le traitement des 
+instructions SQL. 
+===== page 82 =====
+Traiter les instructions SQL
+Traiter une interrogation
+Parse (analyse) :
+Recherche d'instructions identiques
+Vérification de la syntaxe, des noms d'objet et des privilèges
+Verrouillage des objets utilisés lors de l'analyse
+Création et stockage d'un plan d'exécution
+Bind (affectation de valeurs) : obtention des valeurs des variables
+Execute (exécution) : traitement de l'instruction
+Fetch (extraction) : renvoi de lignes au processus utilisateur
+===== page 83 =====
+
+===== page 84 =====
+Traiter les instructions SQL (suite)
+Processing a DML statement:
+Parse (analyse) : cette étape est identique à l'analyse effectuée lors du traitement d'une interrogation.
+Bind (affectation de valeurs) : cette étape est identique à l'affectation de valeurs effectuée lors du
+traitement d'une interrogation.
+Execute (exécution) :
+Si les blocs de données et les blocs d'annulation ne se trouvent pas déjà dans le cache de tampons de
+la base de données, le processus serveur les lit à partir des fichiers de données et les place dans le
+cache.
+Le processus serveur place des verrous sur les lignes à modifier. Le bloc d'annulation stocke l'image
+avant des données, ce qui permet d'annuler, si nécessaire, les instructions LMD.
+Les blocs de données enregistrent les nouvelles valeurs des données.
+Le processus serveur enregistre l'image avant dans le bloc d'annulation et met à jour le bloc de
+données. Ces deux modifications sont effectuées dans le cache de tampons de la base de données.
+Les blocs modifiés dans le cache de tampons sont identifiés comme tampons "dirty" (mémoires
+tampon qui ne sont pas identiques aux blocs correspondants sur le disque).
+Le traitement d'une commande DELETE ou INSERT s'effectue selon des étapes similaires. L'image
+avant d'une commande DELETE contient les valeurs de colonne de la ligne supprimée et celle d'une
+commande INSERT contient les informations sur l'emplacement de la ligne.
+Traiter une instruction LMD
+===== page 85 =====
+L'exécution d'instructions LDD (Langage de définition de données) diffère de celle d'instructions LMD
+(Langage de manipulation de données) et d'interrogations dans la mesure où, pour aboutir, une
+instruction LDD requiert un accès en écriture au dictionnaire de données. L'analyse de ces instructions
+comprend en fait l'analyse, la consultation du dictionnaire de données et l'exécution. Les instructions
+SQL de gestion des transactions, des sessions et du système sont traitées lors des étapes d'analyse et
+d'exécution. Pour les réexécuter, procédez tout simplement à une autre exécution.
+===== page 86 =====
+Synthèse
+Ce chapitre vous a présenté : 
+• les fichiers de base de données : fichiers de 
+données, fichiers de contrôle, fichiers de 
+journalisation en ligne 
+• les structures mémoire SGA : cache de tampons 
+de la base de données, zone de mémoire partagée 
+et tampon de journalisation 
+• les principaux processus d'arrière-plan : 
+DBWn, LGWR, CKPT, PMON et SMON 
+• l'utilisation du processus d'arrière-plan ARCn 
+===== page 87 =====
+Présentation de l'exercice 1
+Cet exercice porte sur : 
+• les composants de l'architecture 
+• les structures utilisées dans la connexion d'un 
+utilisateur à une instance Oracle 
+===== page 88 =====
+
+===== page 89 =====
+
+===== page 90 =====
+
+===== page 91 =====
+
+===== page 92 =====
+Exercice 1 : composants de l'architecture Oracle
+1 Parmi les affirmations suivantes, déterminez laquelle est vraie.
+a Un serveur Oracle est un ensemble de données composé de trois types de fichier.
+b Pour établir une connexion avec la base de données, l'utilisateur doit démarrer une instance Oracle.
+c Une connexion est un chemin de communication entre le serveur Oracle et l'instance Oracle.
+d Une session démarre une fois que le serveur Oracle a authentifié l'utilisateur.
+2 Parmi les zones mémoire suivantes, laquelle ne fait pas partie de la mémoire SGA ?
+a le cache de tampons de la base de données,
+b la mémoire PGA,
+c le tampon de journalisation,
+d la zone de mémoire partagée.
+3 Identifiez les deux affirmations correctes se rapportant à la zone de mémoire partagée.
+a La zone de mémoire partagée est composée du cache "library", du cache du dictionnaire de
+données, de la zone SQL partagée, de la zone de mémoire Java et de la zone de mémoire LARGE
+POOL.
+b La zone de mémoire partagée permet de stocker les dernières instructions SQL exécutées.
+c La zone de mémoire partagée est utilisée pour un objet pouvant être partagé globalement.
+d Le cache "library" est composé des zones SQL et PL/SQL partagées.
+===== page 93 =====
+4 Parmi les zones mémoire suivantes, laquelle permet de mettre en mémoire cache les informations
+du dictionnaire de données ?
+a le cache de tampons de la base de données,
+b la mémoire PGA,
+c le tampon de journalisation,
+d la zone de mémoire partagée.
+5 La tâche principale du tampon de journalisation consiste à enregistrer toutes les modifications
+apportées aux blocs de données de la base.
+a Vrai
+b Faux
+6 La mémoire PGA est une région de la mémoire qui contient les données et les informations de
+contrôle de plusieurs processus serveur ou de plusieurs processus d'arrière-plan.
+a Vrai
+b Faux
+7 Parmi les processus suivants, lequel ou lesquels sont disponibles au démarrage d'une instance
+Oracle ?
+a le processus utilisateur,
+b le processus serveur,
+c les processus d'arrière-plan.
+===== page 94 =====
+8 Indiquez ci-dessous cinq processus d'arrière-plan obligatoires.
+________________________________________
+________________________________________
+________________________________________
+________________________________________
+________________________________________
+===== page 95 =====
+
+===== page 96 =====
+Exercice 1 : composants de l'architecture Oracle (suite)
+9 Affectez à chaque processus la tâche correspondante.
+a Database Writer E permet l'écriture dans les en-têtes des fichiers de données.
+b Log Writer C se charge de la récupération de l'instance.
+c System Monitor D exécute des opérations de nettoyage suite à l'échec de processus.
+d Process Monitor B enregistre les modifications de la base dedonnées pour permettre la récupération.
+e Checkpoint A écrit les tampons "dirty" dans les fichiers de données.
+10 La structure physique d'une base Oracle est composée de fichiers de contrôle, de fichiers de
+données et de fichiers de journalisation.
+a Vrai
+b Faux
+11 Rétablissez la hiérarchie des structures suivantes, en commençant par la base de données.
+a Tablespaces
+b Extent
+c Segment
+d Base de donnée
+e Bloc
+12 Indiquez les composants d'un serveur Oracle.
+===== page 97 =====
+________________________________________
+________________________________________
+13 Indiquez les composants d'une instance Oracle.
+________________________________________
+________________________________________
+14 Indiquez trois types de fichier composant une base de données Oracle.
+________________________________________
+________________________________________
+________________________________________
+===== page 98 =====
+1
+Surveiller et gérer la mémoire
+===== page 99 =====
+Objectifs
+A la fin de ce chapitre, vous pourrez :
+• Décrire les composants de la mémoire SGA
+• Implémenter la gestion automatique de la mémoire 
+partagée
+• Configurer manuellement les paramètres de la 
+mémoire SGA
+• Utiliser la gestion automatique de la mémoire PGA
+===== page 100 =====
+Structures mémoire Oracle
+Processus 
+serveur
+1
+Processus 
+serveur
+1
+Mémoire 
+PGA
+Processus 
+serveur
+2
+Processus 
+serveur
+2
+Mémoire 
+PGA
+Processus 
+en arrière￾plan
+Mémoire 
+PGA
+Java POOL
+DataBase Buffer
+ Cache Shared POOL Redo log Buffer 
+cache
+LARGE POOL
+Mémoire SGA
+Streams pool
+Cache de tampons 
+à conserver
+Cache de tampons 
+à recycler
+Cache de tampons 
+avec une taille 
+de bloc de nK
+===== page 101 =====
+Structures mémoire Oracle
+Les structures mémoire de base associées à une instance Oracle sont les suivantes :
+Mémoire SGA (System Global Area) : partagée par tous les processus serveur et processus en
+arrière-plan.
+Mémoire PGA (Program Global Area) : propre à chaque serveur et processus en arrière-plan ; il existe
+une mémoire PGA pour chaque processus.
+La mémoire SGA est une zone de mémoire partagée contenant les données et les informations de
+contrôle de l'instance.
+La mémoire SGA contient les structures de données suivantes :
+Cache de tampons (buffer cache) de la base de données : met en mémoire cache les blocs de
+données extraits de la base.
+Tampon de journalisation (redo log buffer) : met en mémoire cache les informations de journalisation
+jusqu'à ce qu'elles puissent être écrites sur le disque.
+Zone de mémoire partagée : met en mémoire cache diverses structures pouvant être partagées par
+les utilisateurs.
+Zone de mémoire LARGE POOL : zone facultative utilisée pour la mise en mémoire tampon des
+demandes d'E/S volumineuses.
+Zone de mémoire Java : utilisée pour l'ensemble du code Java et des données propres à la session,
+dans la JVM (Java Virtual Machine).
+===== page 102 =====
+Structures mémoire Oracle
+Full Notes Page
+===== page 103 =====
+Structures mémoire Oracle (suite)
+Zone de mémoire Streams : utilisée par Oracle Streams.
+Cache de tampons à conserver : utilisé pour conserver des données dans le cache de tampons.
+Cache de tampons à recycler : contient des données qui sont rapidement retirées du cache de
+tampons.
+Caches de tampons présentant une taille de bloc de nK : mettent en cache les blocs de données qui
+présentent une taille différente de la taille de bloc de base de données par défaut ; utilisés pour la
+prise en charge des tablespaces transportables.
+Avec l'infrastructure dynamique de la mémoire SGA, la taille du cache de tampons de la base de
+données, de la zone de mémoire partagée, de la zone de mémoire LARGE POOL et de la zone de
+mémoire Java peut être modifiée sans arrêt de l'instance.
+La base de données préconfigurée a été préréglée avec des valeurs appropriées pour les paramètres
+de mémoire. Cependant, à mesure que la taille de la base de données augmente, il peut s'avérer
+nécessaire de modifier les valeurs des paramètres de mémoire.
+Oracle fournit des alertes et des fonctions de conseil (advisors) pour identifier les problèmes de
+dimensionnement de la mémoire et pour vous aider à déterminer les valeurs appropriées des
+paramètres de mémoire.
+Une mémoire PGA (Program Global Area) est une zone de mémoire contenant des données et des
+informations de contrôle pour chaque processus serveur. Un processus serveur est un processus qui
+traite les demandes d'un client. Chaque processus serveur dispose de sa propre zone de mémoire PGA
+privée, qui est créée lors du démarrage du processus serveur. Son accès est exclusivement réservé à
+ce processus serveur, qui peut lire le contenu de la mémoire et écrire dans celle-ci par l'intermédiaire
+du code Oracle.
+===== page 104 =====
+La quantité de mémoire PGA utilisée et son contenu varient selon que l'instance est configurée ou non
+en mode serveur partagé. En général, la mémoire PGA contient :
+La zone de mémoire SQL privée : contient des données telles que les informations d'attachement et
+les structures mémoire d'exécution. Chaque session qui exécute une instruction SQL dispose d'une
+zone de mémoire SQL privée.
+Mémoire allouée par session (session memory) : mémoire allouée pour le stockage des variables de
+session, ainsi que d'autres informations liées à la session.
+===== page 105 =====
+DATABASE BUFFER CACHE
+Fichiers de données
+Mémoire SGA
+File d'att. 
+Des CKPT
+.
+.
+.
+.
+DB_BLOCK_SIZE
+DB_CACHE_SIZE
+DB_RECYCLE_CACHE_SIZE
+DB_KEEP_CACHE_SIZE
+Listes 
+LRU
+.
+.
+.
+.
+DATABASE BUFFER CACHE
+===== page 106 =====
+Caractéristiques du cache de tampons (buffer cache)
+Vous pouvez configurer le cache de tampons en indiquant une valeur pour le paramètre
+DB_CACHE_SIZE. Les fichiers de données sont composés de blocs de données de taille
+DB_BLOCK_SIZE. Le cache de tampons contient des copies de ces blocs. Les blocs de données
+peuvent être partagés par tous les utilisateurs, car le cache de tampons fait partie de la mémoire
+SGA. Les processus serveur lisent le contenu des fichiers de données dans le cache de tampons. Pour
+de meilleures performances, ils lisent parfois plusieurs blocs en une seule opération de lecture. Les
+données contenues dans le cache de tampons sont écrites dans les fichiers de données par le
+processus DBWn. Pour de meilleures performances, ce processus copie plusieurs blocs en une seule
+opération d'écriture.
+A tout moment, le cache de tampons peut comporter plusieurs copies d'un même bloc de base de
+données. Seule une copie du bloc est effective, mais il arrive que les processus serveur doivent créer
+des copies cohérentes en lecture, à partir d'images du passé (bloc CR).
+La liste LRU (Least Recently Used) surveille l'utilisation des mémoires tampon. Celles-ci sont triées en
+fonction de leur fréquence d'utilisation. Ainsi, celles qui sont souvent utilisées se trouvent à
+l'extrémité MRU (Most Recently Used) de la liste, tandis que celles qui sont le moins utilisées sont
+placées à l'extrémité LRU (Least Recently Used). En effet, les blocs entrants sont copiés dans une
+mémoire tampon située à l'extrémité LRU ; cette mémoire est ensuite placée au milieu de la liste.
+Selon sa fréquence d'utilisation, elle sera déplacée vers le haut ou le bas de la liste.
+===== page 107 =====
+
+===== page 108 =====
+Caractéristiques du cache de tampons (suite)
+Les mémoires tampon du cache de tampons peuvent présenter l'un des quatre états suivants :
+Tampon faisant l'objet d'opérations pin (Pinned) : plusieurs sessions ne peuvent pas écrire
+simultanément dans le même bloc. Les autres sessions attendent pour accéder au bloc.
+Propre (Clean) : la mémoire tampon ne fait plus l'objet d'opérations pin et elle est susceptible d'être
+immédiatement retirée si son contenu (bloc de données) n'est pas de nouveau référencé. Le contenu
+est synchronisé avec le disque ou la mémoire tampon contient un cliché (snapshot) cohérent en
+lecture d'un bloc.
+Disponible/inutilisé (Free/unused) : la mémoire tampon est vide parce que l'instance vient juste de
+démarrer. Cet état est très similaire à l'état "clean", à ceci près que la mémoire tampon n'a pas été
+utilisée.
+"Dirty" : la mémoire tampon ne fait plus l'objet d'opérations pin mais le contenu (blocs de données) a
+été modifié et doit être transféré sur le disque par un processus DBWn avant qu'il ne soit retiré de la
+mémoire.
+Les processus serveur utilisent les mémoires tampon du cache de tampons. Pour faire en sorte que
+des mémoires tampon soient disponibles, le processus DBWn copie, dans les fichiers de données, le
+contenu de celles qui ont été modifiées.
+Oracle prend en charge plusieurs tailles de bloc. La taille de bloc standard est utilisée pour le
+tablespace SYSTEM. Vous pouvez définir la taille de bloc standard via le paramètre d'initialisation
+DB_BLOCK_SIZE. Les valeurs autorisées sont comprises entre 2 ko et 32 ko. La taille du cache des
+mémoires tampon présentant une taille de bloc non standard est définie par les paramètres suivants :
+DB_2K_CACHE_SIZE
+===== page 109 =====
+DB_4K_CACHE_SIZE
+DB_8K_CACHE_SIZE
+DB_16K_CACHE_SIZE
+DB_32K_CACHE_SIZE
+Les paramètres DB_nK_CACHE_SIZE ne permettent pas de dimensionner le cache pour la taille de bloc
+standard. Si la valeur du paramètre DB_BLOCK_SIZE est nK, il n'est pas possible de définir
+DB_nK_CACHE_SIZE. La taille du cache pour la taille de bloc standard est toujours déterminée à partir
+de la valeur de DB_CACHE_SIZE.
+Chaque cache de tampons présente une taille limitée ; toutes les données du disque ne peuvent donc
+pas tenir dans le cache. Lorsque le cache est plein, lors des échecs suivants dans le cache, la base de
+données Oracle écrit sur le disque les données "dirty" déjà présentes dans le cache afin de libérer de
+l'espace pour les nouvelles données. Si une mémoire tampon n'est pas "dirty", il n'est pas nécessaire
+de l'écrire sur le disque pour permettre la lecture d'un nouveau bloc dans la mémoire tampon. Tout
+accès ultérieur aux données écrites sur le disque entraîne de nouveaux échecs dans le cache.
+La taille du cache affecte la probabilité qu'une demande de données entraîne un succès en mémoire
+cache. Si la taille du cache est importante, la probabilité qu'il contienne les données demandées est
+plus élevée. Le fait d'augmenter la taille d'un cache augmente le pourcentage de demandes de
+données entraînant un succès en mémoire cache.
+===== page 110 =====
+Utiliser des pools de tampons multiples
+DATABASE BUFFER CACHE
+Pool à conserver
+Pool à recycler
+Pool par défaut
+===== page 111 =====
+Pools de tampons multiples
+Le DBA peut améliorer les performances du cache de tampons de la base en créant des pools de
+tampons multiples. Les objets sont affectés à un pool de tampons en fonction de leur mode d'accès. Il
+existe trois pools de tampons :
+Pool à conserver : ce pool est utilisé pour conserver en mémoire les objets qui seront probablement
+réutilisés. La conservation de ces objets en mémoire permet de réduire le nombre d'opérations d'E/S.
+Les mémoires tampon sont conservées dans ce pool grâce à un dimensionnement du pool supérieur à
+la taille totale des segments qui lui sont affectés. Cela signifie que la mémoire tampon ne doit pas être
+retirée de la mémoire (sur la base de la liste LRU). Le pool à conserver est configuré via l'affectation
+d'une valeur au paramètre DB_KEEP_CACHE_SIZE.
+Pool à recycler : ce pool est utilisé pour les blocs de la mémoire dont la réutilisation est peu probable.
+Le pool à recycler est plus petit que la taille totale des segments qui lui sont affectés. Cela signifie que
+les blocs lus dans le pool devront souvent retirer un tampon de la mémoire. Le pool à recycler est
+configuré via l'affectation d'une valeur au paramètre DB_RECYCLE_CACHE_SIZE.
+Pool par défaut : ce pool existe toujours. Il équivaut au cache de tampons d'une instance sans pool à
+conserver ou à recycler et est configuré via le paramètre DB_CACHE_SIZE.
+===== page 112 =====
+Utiliser des pools de tampons multiples
+CREATE INDEX cust_idx …
+ STORAGE (BUFFER_POOL KEEP …);
+ALTER TABLE oe.customers
+ STORAGE (BUFFER_POOL RECYCLE);
+ALTER INDEX oe.cust_lname_ix
+ STORAGE (BUFFER_POOL KEEP);
+===== page 113 =====
+Utiliser des pools de tampons multiples
+La clause BUFFER_POOL permet de définir le pool de tampons par défaut pour un objet. Elle fait partie
+de la clause STORAGE et peut être utilisée dans les instructions CREATE et ALTER TABLE, CLUSTER et
+INDEX. Les blocs provenant d'un objet pour lesquels aucun pool de tampons n'a été explicitement
+défini sont affectés au pool de tampons par défaut.
+La syntaxe est la suivante : BUFFER_POOL [KEEP | RECYCLE | DEFAULT].
+Lorsque le pool de tampons par défaut d'un objet est modifié à l'aide de l'instruction ALTER, les blocs
+qui se trouvent déjà dans le cache restent dans leur mémoire tampon actuelle jusqu'à ce qu'ils soient
+vidés par l'activité de gestion normale du cache. Les blocs lus à partir du disque seront placés dans le
+nouveau pool de tampons désigné pour le segment.
+Les pools de tampons étant affectés à un segment, les objets comportant plusieurs segments peuvent
+avoir des blocs dans plusieurs pools de tampons. De même, une table organisée en index peut avoir
+des pools différents définis à la fois sur l'index et sur le segment de débordement (overflow segment).
+===== page 114 =====
+Cache "library"
+Cache du 
+dictionnaire de 
+données
+Mémoire UGA
+Zone de mémoire partagée
+Zone de mémoire partagée
+• Définie par SHARED_POOL_SIZE
+• Le cache "library" contient des instructions, du code 
+analysé et des plans d'exécution.
+• Le cache du dictionnaire de données contient la 
+définition des tables du dictionnaire de données, de 
+leurs colonnes et des privilèges associés.
+• La mémoire UGA contient les informations de session 
+relatives aux utilisateurs d'Oracle Shared Server 
+lorsque la zone de mémoire LARGE POOL n'est pas 
+configurée.
+Zone de mémoire partagée
+===== page 115 =====
+Zone de mémoire partagée
+Vous pouvez définir la taille de la zone de mémoire partagée à l'aide du paramètre d'initialisation
+SHARED_POOL_SIZE. La zone de mémoire partagée est une zone de mémoire contenant des
+informations partagées par plusieurs sessions. Elle contient différents types de données, comme le
+montre le schéma de la diapositive ci-dessus.
+Cache "library"
+Le cache "library" contient des zones SQL et PL/SQL partagées, représentations entièrement
+analysées ou compilées de blocs PL/SQL et d'instructions SQL.
+Les blocs PL/SQL comprennent les éléments suivants :
+Procédures et fonctions
+Packages
+Déclencheurs (triggers)
+Blocs PL/SQL anonymes
+Cache du dictionnaire de données
+Le cache du dictionnaire de données contient les définitions des objets du dictionnaire en mémoire.
+Mémoire UGA (User Global Area)
+La mémoire UGA contient les informations de session relatives à Oracle Shared Server. Elle se trouve
+dans la zone de mémoire partagée lors de l'utilisation d'une session de serveur partagé et lorsque la
+zone de mémoire LARGE POOL n'est pas configurée.
+===== page 116 =====
+Zone de mémoire LARGE POOL
+•Peut être configurée en tant que zone de mémoire distincte dans 
+la mémoire SGA
+•Est dimensionnée par le paramètre LARGE_POOL_SIZE
+•Est utilisée pour le stockage de données en mémoire pour :
+–Les opérations de sauvegarde et de restauration
+–Les données de session pour les serveurs partagés
+–Les interrogations en parallèle
+Tampon de 
+journalisation
+Cache de 
+tampons de la 
+base de données
+Zone de mémoire 
+LARGE POOL
+Zone de mémoire partagée
+Cache "library"
+Cache du dictionnaire
+ de données
+Mémoire UGA
+===== page 117 =====
+Zone de mémoire LARGE POOL
+Présence de la zone de mémoire LARGE POOL
+La zone de mémoire LARGE POOL doit être configurée de manière explicite. Cette mémoire ne doit
+pas être issue de la zone de mémoire partagée, mais doit provenir directement de la mémoire SGA,
+ajoutant ainsi à la quantité de mémoire partagée un espace supplémentaire dont le serveur Oracle a
+besoin pour une instance lors du démarrage.
+Avantages de la zone de mémoire LARGE POOL
+La zone de mémoire LARGE POOL permet d'allouer de grandes quantités de mémoire allouée par
+session pour :
+Les processus serveur E/S
+Les opérations de sauvegarde et de restauration
+Les processus Oracle Shared Server et l'interface Oracle XA (utilisée lors de l'interaction des
+transactions avec plusieurs bases de données)
+En allouant à partir de la zone de mémoire LARGE POOL la mémoire allouée par session au serveur
+Oracle Shared Server, la base de données Oracle peut utiliser la zone de mémoire partagée
+essentiellement pour la mise en cache des instructions SQL partagées, ce qui permet de limiter les
+problèmes de contention dus à un manque de ressources mémoire.
+===== page 118 =====
+Mémoire UGA et Oracle SHARED Server
+SHARED POOL
+Mémoire 
+PGA
+s
+e
+r
+v
+e
+u
+r
+d
+é
+dié
+s
+e
+r
+v
+e
+u
+r
+p
+a
+r
+t
+a
+g
+é
+Espace de
+ pile
+Donnée
+s 
+session 
+utilisate
+ur
+Etat du 
+curseur
+Mémoire 
+UGA
+Mémoire 
+PGA
+Espace de
+ pile
+S
+H
+A
+R
+E
+D
+P
+O
+O
+L
+O
+u
+L
+A
+R
+G
+E
+P
+O
+O
+L
+Donnée
+s 
+session 
+utilisate
+ur
+Etat du 
+curseur
+Mémoire 
+UGA
+===== page 119 =====
+La mémoire UGA
+Lors de l'utilisation d'une configuration de serveur dédié, la mémoire UGA (User Global Area) n'utilise
+pas de mémoire dans la zone SGA. Si vous utilisez Oracle Shared Server, la mémoire UGA (qui
+comprend les informations sur la session utilisateur et sur l'état des curseurs) est stockée dans la
+zone de mémoire partagée, plutôt que dans la zone de mémoire utilisateur privée. Si aucune zone de
+mémoire LARGE POOL n'a été configurée, la mémoire UGA est stockée dans la zone de mémoire
+partagée. Les zones de tri et les zones de mémoire SQL privées sont incluses dans les informations sur
+la session. En effet, les serveurs partagés ont un mode de fonctionnement par appel. Par conséquent,
+tout processus serveur peut avoir besoin d'accéder aux informations sur les utilisateurs.
+La quantité totale de mémoire requise pour Oracle Shared Server ne dépasse pas celle dont vous
+auriez besoin avec des serveurs dédiés. Vous devrez peut-être augmenter la valeur du paramètre
+SHARED_POOL_SIZE, mais la taille de la zone de mémoire utilisateur privée est inférieure.
+Si vous utilisez des serveurs partagés, configurez la zone de mémoire LARGE POOL afin d'optimiser les
+performances de la zone de mémoire partagée.
+===== page 120 =====
+Zone de mémoire Java
+• Dimensionnée par le paramètre JAVA_POOL_SIZE
+• Est utilisée pour stocker des données en mémoire 
+pour tout le code Java propre à la session, ainsi que 
+des données dans la JVM
+REDO LOG Buffer 
+cache
+DATABASE Buffer 
+cache
+Zone de mémoire 
+LARGE POOL
+Zone de mémoire partagée
+Cache "library"
+Cache du dictionnaire
+ de données
+Mémoire UGA
+===== page 121 =====
+Utilisation de la mémoire par les applications Java
+La zone de mémoire Java est une structure de la mémoire SGA, qui est utilisée pour les données et le
+code Java propres aux sessions dans le moteur Java.
+Zone de mémoire partagée
+La zone de mémoire partagée est utilisée par le programme de chargement de classes dans la JVM. Le
+programme de chargement de classes utilise environ 8 ko par classe chargée. La zone de mémoire
+partagée est également utilisée lors de la compilation du code source Java dans la base de données
+ou lors de l'utilisation d'objets de ressource Java dans la base de données. En outre, la zone de
+mémoire partagée est utilisée lorsque vous créez des spécifications d'appel et lorsque le système
+effectue le suivi des classes Java chargées dynamiquement lors de l'exécution.
+Zone de mémoire Java
+Le gestionnaire de mémoire OracleJVM alloue tous les autres états Java lors de l'exécution à partir de
+la zone de mémoire Java, notamment la représentation partagée en mémoire des définitions de
+méthode et de classe Java, ainsi que les objets Java migrés vers l'espace de session à la fin de l'appel.
+La zone de mémoire Java est utilisée de différentes façons, selon que le serveur de base de données
+Oracle utilise ou non des serveurs partagés.
+Pour plus d'informations sur l'utilisation de la zone de mémoire Java, reportez-vous au manuel Oracle
+Database Java Developer’s Guide.
+===== page 122 =====
+Tampon de journalisation
+Fichiers de 
+journalisation archivés
+SQL> UPDATE employees
+2 SET salary=salary*1.1
+3 WHERE employee_id=736;
+Processus 
+serveur
+LGWR
+Fichiers de contrôle
+ARCn
+Fichiers de 
+journalisation
+Fichiers de 
+données
+Tampon de 
+journalisation
+Cache de Zone de mémoire partagée
+tampons de la 
+base de données
+Cache "library"
+Cache du dictionnaire
+ de données
+Mémoire UGA
+===== page 123 =====
+Tampon de journalisation
+Les processus serveur Oracle copient les entrées de journalisation de l'espace mémoire utilisateur
+dans le tampon de journalisation, et ce pour chaque instruction LMD ou LDD. Les entrées de
+journalisation contiennent les informations nécessaires pour reconstruire ou réappliquer les
+modifications apportées à la base de données par les opérations LMD et LDD. Elles sont utilisées pour
+la récupération de la base de données et occupent un espace continu et séquentiel dans la mémoire
+tampon (buffer).
+Le tampon de journalisation est circulaire. Ainsi, les processus serveur peuvent copier les nouvelles
+entrées en écrasant les entrées du tampon de journalisation qui ont déjà été écrites sur le disque. En
+principe, le processus LGWR écrit suffisamment rapidement pour garantir aux nouvelles entrées de
+l'espace disponible dans la mémoire tampon. Le processus LGWR écrit le tampon de journalisation
+dans le fichier de journalisation en ligne actif (ou les membres du groupe actif) sur le disque. Le
+processus LGWR copie sur le disque toutes les entrées de journalisation qui ont été introduites dans la
+mémoire tampon depuis la dernière opération d'écriture sur le disque par le processus LGWR.
+Evénements qui déclenchent une opération d'écriture par le processus LGWR
+Le processus LGWR efface les données du tampon de journalisation :
+Lorsqu'un processus utilisateur valide (commit) une transaction
+Toutes les trois secondes ou quand le tampon de journalisation est rempli à un tiers
+Lorsqu'un processus DBWn écrit des mémoires tampon modifiées sur le disque, si les données de
+journalisation correspondantes n'ont pas encore été écrites sur le disque
+===== page 124 =====
+Gestion automatique de la mémoire 
+partagée : présentation
+• Permet l'adaptation automatique aux changements de 
+charge globale
+• Optimise l'utilisation de la mémoire
+• Contribue à éviter les erreurs de mémoire insuffisante
+Utilisateurs en ligne Traitements batch
+Cache de tampons
+Zone de mémoire 
+LARGE POOL
+Zone de 
+mémoire partagée
+Zone de 
+mémoire Java
+Cache de tampons
+Zone de mémoire 
+LARGE POOL
+Zone de 
+mémoire partagée
+Zone de 
+mémoire Java
+===== page 125 =====
+Gestion automatique de la mémoire partagée : présentation
+La gestion automatique de la mémoire partagée est une autre amélioration essentielle de la gestion
+automatique dans Oracle Database . Cette fonctionnalité automatise la gestion des principales
+structures de mémoire partagée utilisées par une instance de base de données Oracle, ce qui vous
+évite d'avoir à configurer ces composants manuellement. Outre une utilisation plus efficace de la
+mémoire disponible et donc une réduction du coût lié à l'acquisition de mémoire supplémentaire, la
+fonctionnalité de gestion automatique de la mémoire partagée simplifie de manière significative
+l'administration de la base de données Oracle, grâce à l'introduction d'un schème de gestion de la
+mémoire plus dynamique, plus flexible et plus adaptatif.
+Par exemple, dans un système qui exécute des travaux OLTP (Traitement des transactions en ligne)
+volumineux pendant la journée (nécessitant ainsi un cache de tampons volumineux) et qui exécute
+des traitements batch en parallèle pendant la nuit (nécessitant une valeur importante pour la zone de
+mémoire LARGE POOL), vous devez configurer simultanément le cache de tampons et la zone de
+mémoire LARGE POOL afin de pouvoir faire face aux pics de charge.
+Avec la gestion automatique de la mémoire partagée, lorsque le travail OLTP s'exécute, le cache de
+tampons utilise la majeure partie de la mémoire afin de garantir des performances d'E/S optimales.
+Lorsque le traitement batch d'analyse de données et de création d'états démarre par la suite, la
+mémoire est automatiquement affectée à la zone de mémoire LARGE POOL, afin de pouvoir être
+utilisée par les opérations d'interrogation en parallèle sans provoquer d'erreurs de débordement de
+mémoire.
+===== page 126 =====
+Avantages de la gestion automatique de la 
+mémoire partagée
+DB_CACHE_SIZE
+SHARED_POOL_SIZE
+LARGE_POOL_SIZE
+JAVA_POOL_SIZE
+Taille totale de 
+la mémoire SGA
+SGA_TARGET
+===== page 127 =====
+Avantages de la gestion automatique de la mémoire partagée
+La gestion automatique de la mémoire partagée simplifie la configuration de la mémoire SGA (System
+Global Area). Par le passé, vous deviez définir manuellement la quantité de mémoire à allouer au
+cache de tampons de la base de données, à la zone de mémoire partagée, à la zone de mémoire Java
+et à la zone de mémoire LARGE POOL. Le dimensionnement optimal de ces composants constitue
+souvent un défi. Le sous-dimensionnement peut conduire à des performances médiocres et à des
+erreurs de manque de mémoire (ORA-4031), tandis que le surdimensionnement peut conduire à un
+gaspillage de mémoire.
+Cette nouvelle fonctionnalité vous permet de définir la quantité de mémoire totale utilisée par tous les
+composants de la mémoire SGA. La base de données Oracle redistribue périodiquement la mémoire
+entre les composants indiqués dans la diapositive ci-dessus, selon les besoins en termes de charge
+globale.
+Dans les versions antérieures, vous ne pouviez pas contrôler précisément la taille totale de la
+mémoire SGA, car de la mémoire était allouée à la mémoire SGA fixe et à d'autres allocations de
+métadonnées internes, au-delà de la taille totale des paramètres de mémoire SGA définis par
+l'utilisateur. Cette mémoire supplémentaire était en général comprise entre 10 et 20 Mo.
+Le nouveau paramètre d'initialisation de la taille de la mémoire SGA (SGA_TARGET) inclut désormais
+la totalité de la mémoire SGA, y compris les composants dimensionnés automatiquement, les
+composants dimensionnés manuellement et les allocations internes au cours du démarrage.
+===== page 128 =====
+Principes du réglage de la mémoire SGA
+• En fonction des informations sur la charge globale, 
+MMAN capture périodiquement des statistiques en 
+arrière-plan.
+• MMAN utilise les différents conseils sur la mémoire 
+(memory advisories).
+• La mémoire est déplacée là où le système en a le plus 
+besoin.
+• L'utilisation d'un fichier SPFILE est recommandée :
+– Taille des composants préservée suite aux arrêts
+– Valeurs enregistrées utilisées pour initialiser 
+(bootstrap) la taille des composants
+– Pas de nécessité de réapprendre les valeurs optimales
+===== page 129 =====
+Principes du réglage de la mémoire SGA
+La fonctionnalité de gestion automatique de la mémoire partagée utilise un nouveau processus en
+arrière-plan nommé Memory Manager (MMAN). MMAN sert d'interface Broker pour la mémoire SGA et
+coordonne le dimensionnement des composants de mémoire. Cette interface Broker assure le suivi de
+la taille des composants et des opérations de redimensionnement en attente.
+L'interface Broker de la mémoire SGA observe le système et la charge globale afin de déterminer la
+distribution idéale de la mémoire. Elle ne considère jamais le résultat comme définitif et effectue cette
+vérification chaque minute, afin que la mémoire soit toujours disponible lorsqu'elle est nécessaire.
+Avant l'introduction de la fonctionnalité de gestion automatique de la mémoire partagée, les
+composants devaient être dimensionnés pour anticiper les besoins en mémoire dans les scénarios les
+plus défavorables.
+A partir des informations sur la charge globale, la gestion automatique de la mémoire partagée :
+Capture périodiquement des statistiques en arrière-plan
+Utilise les différents conseils sur la mémoire
+Effectue une analyse de simulation afin de déterminer la meilleure distribution de la mémoire
+Déplace la mémoire là où le système en a le plus besoin
+Permet de préserver la taille des composants suite à un arrêt si un fichier SPFILE est utilisé (la taille
+avant le dernier arrêt pouvant alors être récupérée)
+===== page 130 =====
+Database Control et la gestion 
+automatique de la mémoire partagée
+===== page 131 =====
+Database Control et la gestion automatique de la mémoire partagée
+Vous pouvez utiliser Database Control pour configurer la gestion automatique de la mémoire
+partagée, de la façon suivante :
+1. Cliquez sur l'onglet Administration.
+2. Sélectionnez Memory Parameters sous l'en-tête Instance.
+3. Cliquez sur l'onglet SGA.
+4. Cliquez sur le bouton Enable pour la gestion automatique de la mémoire partagée, puis entrez la
+taille totale de la mémoire SGA (en Mo).
+Remarque : Lorsque vous cliquez sur le bouton Enable, vous pouvez entrer une valeur pour le
+paramètre SGA_TARGET.
+===== page 132 =====
+Configuration manuelle
+SGA_TARGET = 8G
+STATISTICS_LEVEL = TYPICAL
+Taille totale de la mémoire SGA = 8 Go
+Zone de 
+mémoire Java
+Cache de 
+tampons de la 
+base de données
+Tampon de 
+journalisation
+Zone de mémoire 
+partagée
+Zone de mémoire 
+LARGE POOL
+Mémoire 
+SGA fixe
+Réglage 
+automatique
+Réglage 
+automatique
+Réglage 
+automatique
+Réglage 
+automatique
+Zone de 
+mémoire Streams
+Pool de 
+tamp. à cons.
+===== page 133 =====
+Configuration manuelle
+Pour configurer la gestion automatique de la mémoire partagée, utilisez le paramètre d'initialisation
+SGA_TARGET. Par défaut, la valeur du paramètre SGA_TARGET est 0, ce qui signifie que la gestion
+automatique de la mémoire partagée est désactivée et que vous devez configurer manuellement la
+mémoire de la base de données.
+Si vous indiquez une valeur différente de zéro pour SGA_TARGET, les quatre pools de mémoire
+suivants sont dimensionnés automatiquement : cache de tampons de la base de données (pool par
+défaut), zone de mémoire partagée, zone de mémoire LARGE POOL et zone de mémoire Java.
+Les paramètres utilisés pour configurer ces zones de mémoire (par exemple SHARED_POOL_SIZE) sont
+désormais appelés paramètres à réglage automatique.
+Les mémoires tampon suivantes sont désormais considérées comme des composants dimensionnés
+manuellement :
+Tampon de journalisation
+Autres caches de tampons (KEEP/RECYCLE, taille de bloc différente de la taille par défaut)
+Zone de mémoire Streams (nouveauté Oracle Database )
+Mémoire SGA fixe et autres allocations internes
+Remarque : La gestion automatique de la mémoire partagée nécessite que la valeur TYPICAL ou ALL
+soit affectée au paramètre STATISTICS_LEVEL.
+===== page 134 =====
+Comportement des paramètres SGA à 
+réglage automatique
+• Lorsque le paramètre SGA_TARGET n'est pas défini ou 
+lorsque la valeur zéro lui est affectée :
+– Les paramètres à réglage automatique se comportent comme 
+précédemment.
+– Il peut s'avérer nécessaire d'augmenter la valeur du paramètre 
+SHARED_POOL_SIZE par rapport aux valeurs utilisées dans les 
+versions antérieures de la base de données.
+• Lorsqu'une valeur différente de zéro est affectée au 
+paramètre SGA_TARGET :
+– La valeur par défaut des paramètres à réglage automatique 
+est de zéro.
+– Si une valeur différente de zéro est utilisée, cette valeur est 
+utilisée comme taille minimale.
+SELECT SUM(bytes)/1024/1024 FROM v$sgastat
+WHERE pool = 'shared pool';
+SELECT component,current_size/1024/1024||'M'
+FROM v$sga_dynamic_components;
+===== page 135 =====
+Comportement des paramètres SGA à réglage automatique
+Lorsque le paramètre SGA_TARGET n'est pas défini ou que la valeur zéro lui est affectée, les
+paramètres SGA à réglage automatique se comportent comme dans les versions antérieures et
+définissent la taille réelle de ces composants. S'agissant de la zone de mémoire partagée, les
+allocations de surcharge interne pour les métadonnées (telles que les structures de données pour les
+processus, les sessions, etc.) sont désormais incluses dans la valeur du paramètre
+SHARED_POOL_SIZE. Par conséquent, vous pouvez être amené à augmenter la valeur du paramètre
+SHARED_POOL_SIZE lors de la mise à niveau vers Oracle Database , afin de tenir compte de ces
+allocations. Par exemple, si vous utilisiez une valeur de 256 Mo pour le paramètre SHARED_POOL_SIZE
+dans une version antérieure et que la valeur des allocations internes était de 16 Mo, vous devrez
+affecter une valeur de 272 Mo au paramètre SHARED_POOL_SIZE dans Oracle Database afin d'obtenir
+la même taille pour la zone de mémoire partagée. La première interrogation de la diapositive
+ci-dessus calcule la valeur totale de la zone de mémoire partagée, y compris cette surcharge interne.
+Vous devez exécuter cette interrogation avant de procéder à la mise à niveau afin de déterminer la
+valeur à affecter au paramètre SHARED_POOL_SIZE dans Oracle Database .
+===== page 136 =====
+
+===== page 137 =====
+Comportement des paramètres SGA à réglage automatique (suite)
+Lorsque la gestion automatique de la mémoire partagée est activée, vous pouvez toujours définir des
+valeurs pour les paramètres de mémoire SGA à réglage automatique. Si vous affectez une valeur
+différente de zéro à l'un de ces paramètres à réglage automatique, la valeur définie est utilisée
+comme limite inférieure par l'algorithme de réglage automatique. Par exemple, si une valeur de 8 Go
+est affectée au paramètre SGA_TARGET et qu'une valeur de 1 Go est affectée au paramètre
+SHARED_POOL_SIZE, l'algorithme de gestion automatique de la mémoire partagée ne réduit pas la
+taille de la zone de mémoire partagée à moins de 1 Go. Utilisez la deuxième interrogation de la
+diapositive ci-dessus pour déterminer la taille réelle des composants à réglage automatique de la
+mémoire SGA.
+===== page 138 =====
+Comportement des paramètres SGA à 
+réglage manuel
+• Certains composants ne sont pas réglés 
+automatiquement.
+– Caches de tampons KEEP et RECYCLE
+– Caches à plusieurs tailles de bloc
+– Tampon de journalisation
+– Zone de mémoire Streams
+• Ces composants doivent être configurés 
+manuellement via les paramètres de base de données.
+• La mémoire utilisée par ces composants réduit la 
+quantité de mémoire disponible pour le réglage 
+automatique de la mémoire SGA.
+===== page 139 =====
+Comportement des paramètres SGA à réglage manuel
+Les paramètres de la mémoire SGA réglés manuellement sont les suivants :
+DB_KEEP_CACHE_SIZE
+DB_RECYCLE_CACHE_SIZE
+DB_nK_CACHE_SIZE (n = 2, 4, 8, 16, 32)
+LOG_BUFFER
+STREAMS_POOL_SIZE
+Si vous souhaitez utiliser des composants de mémoire qui ne sont pas réglés automatiquement, vous
+devez configurer les paramètres appropriés. Les valeurs définies pour ces paramètres contrôlent
+précisément la taille des composants de la mémoire.
+Lorsque le paramètre SGA_TARGET est défini, la taille totale des paramètres manuels de la mémoire
+SGA est soustraite de la valeur SGA_TARGET ; le reste est attribué aux composants SGA à réglage
+automatique.
+Par exemple, si une valeur de 8 Go est affectée au paramètre SGA_TARGET et qu'une valeur de 1 Go
+est affectée au paramètre STREAMS_POOL_SIZE, la taille totale des quatre composants à réglage
+automatique (zone de mémoire partagée, zone de mémoire Java, cache de tampons par défaut et
+zone de mémoire LARGE POOL) est limitée à 7 Go. Cette taille de 7 Go inclut la mémoire SGA fixe et le
+tampon de journalisation ; ce n'est qu'après l'allocation de la mémoire à ces composants que le reste
+est réparti entre les composants à réglage automatique. La taille de la zone de mémoire Streams est
+de 1 Go, comme l'indique le paramètre.
+===== page 140 =====
+Utiliser la vue V$PARAMETER
+SGA_TARGET = 8G
+SELECT name, value, isdefault
+FROM v$parameter
+WHERE name LIKE '%size';
+DB_CACHE_SIZE = 0
+JAVA_POOL_SIZE = 0
+LARGE_POOL_SIZE = 0
+SHARED_POOL_SIZE = 0
+===== page 141 =====
+Utiliser la vue V$PARAMETER
+Lorsque vous affectez une valeur différente de zéro au paramètre SGA_TARGET et que vous n'indiquez
+aucune valeur pour les paramètres SGA à réglage automatique, les valeurs de ces derniers dans la
+vue V$PARAMETER sont de 0 et la valeur de la colonne ISDEFAULT est TRUE.
+Si vous avez défini une valeur pour un quelconque des paramètres SGA à réglage automatique, la
+valeur qui s'affiche lorsque vous interrogez la vue V$PARAMETER est celle que vous avez indiquée
+pour le paramètre.
+===== page 142 =====
+Redimensionner SGA_TARGET
+• Le paramètre d'initialisation SGA_TARGET :
+– Est dynamique
+– Peut être augmenté jusqu'à SGA_MAX_SIZE
+– Peut être réduit jusqu'à ce que tous les composants 
+atteignent leur taille minimale
+• Une modification de la valeur de SGA_TARGET
+affecte uniquement les composants à 
+dimensionnement automatique.
+===== page 143 =====
+Redimensionner SGA_TARGET
+SGA_TARGET est un paramètre dynamique qui peut être modifié via Database Control ou par
+l'intermédiaire de la commande ALTER SYSTEM.
+La valeur de SGA_TARGET peut être augmentée jusqu'à la valeur de SGA_MAX_SIZE. Elle peut être
+réduite jusqu'à ce que l'un des composants à réglage automatique atteigne sa taille minimale : soit un
+minimum défini par l'utilisateur, soit un minimum déterminé en interne.
+Si vous augmentez la valeur de SGA_TARGET, la mémoire supplémentaire est distribuée selon la
+stratégie de réglage automatique entre les différents composants concernés par cette stratégie.
+Si vous réduisez la valeur du paramètre SGA_TARGET, la mémoire est prélevée par la stratégie de
+réglage automatique sur un ou plusieurs des composants concernés.
+Supposons qu'une valeur de 10 Go soit affectée au paramètre SGA_MAX_SIZE et qu'une valeur de
+8 Go soit affectée au paramètre SGA_TARGET. Si une valeur de 1 Go est affectée au paramètre
+DB_KEEP_CACHE_SIZE et que vous portez la valeur du paramètre SGA_TARGET à 9 Go, le gigaoctet
+supplémentaire est réparti uniquement sur les composants contrôlés par SGA_TARGET. La valeur de
+DB_KEEP_CACHE_SIZE n'est pas affectée. De la même façon, si la valeur du paramètre SGA_TARGET
+est réduite à 7 Go, le gigaoctet est prélevé uniquement sur les composants contrôlés par
+SGA_TARGET. Cette diminution n'affecte pas la valeur des paramètres contrôlés manuellement, tels
+que DB_KEEP_CACHE_SIZE.
+===== page 144 =====
+Désactiver la gestion automatique de la 
+mémoire partagée
+• Le fait d'affecter la valeur zéro à SGA_TARGET désactive 
+le réglage automatique.
+• Les paramètres à réglage automatique sont définis à 
+leur taille actuelle.
+• La taille globale de la mémoire SGA n'est pas affectée.
+Taille SGA = 8 Go
+Paramètres :
+sga_target = 8G
+shared_pool_size=1G
+Paramètres :
+sga_target = 0
+db_cache_size = 4G
+shared_pool_size = 2G
+large_pool_size = 512M
+java_pool_size = 512M
+Taille SGA = 8 Go
+Valeurs d'origine
+===== page 145 =====
+Désactiver la gestion automatique de la mémoire partagée
+Vous pouvez désactiver dynamiquement la gestion automatique de la mémoire partagée en affectant
+la valeur zéro au paramètre SGA_TARGET. Dans ce cas, les valeurs de tous les paramètres à réglage
+automatique sont définies à la taille actuelle des composants correspondants, même si l'utilisateur
+avait affecté antérieurement une autre valeur différente de zéro à un paramètre à réglage
+automatique.
+Dans l'exemple de la diapositive ci-dessus, la valeur du paramètre SGA_TARGET est de 8 Go et celle
+du paramètre SHARED_POOL_SIZE est de 1 Go. Si le système a ajusté en interne la taille de la zone de
+mémoire partagée à 2 Go, le fait d'affecter la valeur zéro au paramètre SGA_TARGET entraîne
+l'affectation d'une valeur de 2 Go au paramètre SHARED_POOL_SIZE, valeur qui remplace celle définie
+à l'origine par l'utilisateur.
+===== page 146 =====
+Redimensionner manuellement les 
+paramètres SGA dynamiques
+• Pour les paramètres à réglage automatique, le 
+redimensionnement manuel :
+– Entraîne le redimensionnement immédiat des 
+composants si la nouvelle valeur est supérieure à la 
+taille actuelle
+– Entraîne la modification de la taille minimum si la 
+nouvelle valeur est inférieure à la taille actuelle
+• Le redimensionnement d'un paramètre réglé 
+manuellement affecte la portion réglable de la 
+mémoire SGA.
+===== page 147 =====
+Redimensionner manuellement les paramètres SGA dynamiques
+Lorsqu'un paramètre à réglage automatique est redimensionné et que le paramètre SGA_TARGET est
+défini, le redimensionnement entraîne la modification immédiate de la taille du composant
+uniquement si la nouvelle valeur est supérieure à la taille actuelle du composant. Par exemple, si vous
+affectez une valeur de 8 Go au paramètre SGA_TARGET et une valeur de 2 Go au paramètre
+SHARED_POOL_SIZE, vous garantissez que la taille de la zone de mémoire partagée sera toujours d'au
+moins 2 Go pour répondre aux allocations mémoire nécessaires. Ensuite, l'ajustement de la valeur de
+SHARED_POOL_SIZE à 1 Go n'a pas d'effet immédiat sur la taille de la zone de mémoire partagée.
+Cette opération permet à l'algorithme de gestion automatique de la mémoire partagée de réduire
+ultérieurement la taille de la zone de mémoire partagée à 1 Go si cela s'avère nécessaire. En
+revanche, si la taille de la zone de mémoire partagée est initialement de 1 Go et que vous portez la
+valeur du paramètre SHARED_POOL_SIZE à 2 Go, la taille de la zone de mémoire partagée est
+immédiatement portée à 2 Go. La mémoire utilisée par cette opération de redimensionnement est
+prélevée sur un ou plusieurs composants à réglage automatique ; la taille des composants réglés
+manuellement n'est pas affectée.
+Les paramètres des composants dimensionnés manuellement peuvent également être modifiés
+dynamiquement, mais la différence est que la valeur du paramètre indique immédiatement la taille
+précise de ce composant. Par conséquent, si la taille d'un composant à réglage manuel est
+augmentée, de la mémoire supplémentaire est prélevée sur un ou plusieurs composants
+dimensionnés automatiquement. Si la taille d'un composant à réglage manuel est réduite, la mémoire
+libérée est allouée aux composants dimensionnés automatiquement.
+===== page 148 =====
+Mémoire PGA
+Mémoire 
+PGA Processus
+serveur
+Mémoire 
+PGA
+Zone de 
+mémoire 
+partagée ou 
+zone de mémoire 
+LARGE POOL
+Mémoire 
+PGA
+Connexions 
+dédiées
+Serveur
+partagé
+Mémoire 
+PGA
+Connexions 
+serveur partagé
+Zones de 
+mémoire 
+SQL 
+privées
+Zone des 
+curseurs 
+et zone de 
+partage 
+des ordres 
+SQL
+Mémoire 
+allouée 
+par 
+session
+Zone de 
+travail
+===== page 149 =====
+La mémoire PGA
+Une mémoire PGA (Program Global Area) est une zone de mémoire contenant des données et des
+informations de contrôle pour un processus serveur. Il s'agit d'une mémoire non partagée créée par
+Oracle au démarrage d'un processus serveur. Son accès est exclusivement réservé à ce processus
+serveur, qui peut lire le contenu de la mémoire et écrire dans celle-ci par l'intermédiaire du code
+Oracle. La mémoire PGA totale allouée par chaque processus serveur associé à une instance Oracle
+est également appelée mémoire PGA agrégée allouée par l'instance.
+Une partie de la mémoire PGA peut résider dans la mémoire SGA lors de l'utilisation de serveurs
+partagés.
+La mémoire PGA contient généralement les éléments suivants :
+Zone de mémoire SQL privée
+Une zone de mémoire SQL privée contient des données telles que des informations d'attachement et
+des structures mémoire d'exécution. Chaque session qui exécute une instruction SQL dispose d'une
+zone de mémoire SQL privée. La zone de mémoire SQL privée de chaque utilisateur qui soumet une
+même instruction SQL utilise une même zone SQL partagée. Par conséquent, de nombreuses zones
+SQL privées peuvent être associées à la même zone SQL partagée. L'emplacement d'une zone SQL
+privée dépend du type de connexion établi pour une session. Si une session est connectée par
+l'intermédiaire d'un serveur dédié, les zones SQL privées se trouvent dans la mémoire PGA du
+processus serveur. En revanche, si une session est connectée par l'intermédiaire d'un serveur
+partagé, une partie de la zone SQL privée est conservée dans la mémoire SGA.
+===== page 150 =====
+
+===== page 151 =====
+La mémoire PGA (suite)
+Zone des curseurs et zone de partage des ordres SQL
+Le développeur d'un précompilateur Oracle ou d'un programme OCI peut ouvrir explicitement des
+curseurs, ou des pointeurs vers des zones SQL privées spécifiques, puis les utiliser en tant que
+ressource nommée lors de l'exécution du programme. Les curseurs récursifs générés implicitement
+par Oracle pour certaines instructions SQL utilisent également des zones SQL partagées.
+Zone de travail
+Pour les interrogations complexes (par exemple les interrogations d'aide à la décision), une partie
+importante de la mémoire PGA est dédiée aux zones de travail allouées par les opérateurs utilisant
+beaucoup de mémoire, tels que :
+Les opérateurs basés sur le tri, tels que ORDER BY, GROUP BY, ROLLUP et les fonctions glissantes
+(windowing)
+Les jointures de hachage (hash joins)
+Les fusions d'index bitmap
+La création d'index bitmap
+Les mémoires tampon d'écriture utilisées par les opérations de chargement en masse
+Un opérateur de tri utilise une zone de travail (la zone de tri) pour procéder au tri d'un ensemble de
+lignes en mémoire. De la même façon, un opérateur de jointure de hachage utilise une zone de travail
+(la zone de hachage) pour créer une table de hachage à partir de son entrée gauche.
+La taille d'une zone de travail peut être contrôlée et réglée. En général, l'augmentation de la taille des
+zones de travail permet d'améliorer de manière significative les performances d'un opérateur
+===== page 152 =====
+particulier, au détriment d'une consommation de mémoire plus élevée.
+Mémoire allouée par session
+La mémoire allouée par session est la mémoire allouée pour contenir les variables d'une session
+(informations de connexion) et d'autres informations liées à la session. Pour un serveur partagé, la
+mémoire allouée par session est partagée et non privée.
+===== page 153 =====
+Gestion automatique de la mémoire PGA
+• Elle ajuste dynamiquement la quantité de mémoire 
+PGA dédiée aux zones de travail.
+• La mémoire allouée aux zones de travail est 
+dérivée du paramètre PGA_AGGREGATE_TARGET.
+• Elle contribue à l'optimisation des performances 
+de toutes les opérations SQL utilisant beaucoup 
+de mémoire.
+• Elle est activée par défaut.
+===== page 154 =====
+Gestion automatique de la mémoire PGA
+Idéalement, la taille d'une zone de travail est suffisante pour recevoir les données d'entrée et les
+structures mémoire auxiliaires allouées par son opérateur SQL associé. Cette taille est appelée taille
+optimale d'une zone de travail. Lorsque la taille de la zone de travail est inférieure à la taille optimale,
+le temps de réponse augmente, car un passage supplémentaire est effectué sur une partie des
+données d'entrée.
+La gestion automatique de la mémoire PGA simplifie et améliore la façon dont la mémoire PGA est
+allouée. Par défaut, la gestion de la mémoire PGA est activée. Dans ce mode, Oracle ajuste de
+manière dynamique la taille de la portion de mémoire PGA dédiée aux zones de travail, basée sur
+20 % de la taille de la mémoire SGA. La valeur minimale est de 10 Mo.
+Lors de l'exécution en mode de gestion automatique de la mémoire PGA, le dimensionnement des
+zones de travail pour toutes les sessions devient automatique et les paramètres *_AREA_SIZE (tels
+que SORT_AREA_SIZE) sont ignorés par toutes les sessions qui s'exécutent dans ce mode. A tout
+instant, la quantité totale de mémoire PGA disponible pour les zones de travail actives dans l'instance
+est automatiquement dérivée du paramètre d'initialisation PGA_AGGREGATE_TARGET. La quantité
+définie est la suivante : valeur du paramètre PGA_AGGREGATE_TARGET moins quantité de mémoire
+PGA allouée par les autres composants du système (par exemple la mémoire PGA allouée par les
+sessions). La mémoire PGA résultante est ensuite affectée à des zones de travail actives individuelles,
+en fonction de leurs besoins spécifiques en termes de mémoire.
+===== page 155 =====
+Ressources de gestion de la mémoire PGA
+• Statistiques pour gérer le paramètre d'initialisation 
+PGA_AGGREGATE_TARGET, telles que PGA cache hit
+percentage
+• Vues pour la surveillance de la zone de travail PGA :
+– v$sql_workarea_histogram
+– v$pgastat
+– v$sql_workarea_active
+– v$sql_workarea
+– v$tempseg_usage
+• Vues pour assister le dimensionnement de la zone de 
+travail PGA :
+– v$pga_target_advice
+– v$pga_target_advice_histogram
+===== page 156 =====
+Ressources de gestion de la mémoire PGA
+Lors de la configuration d'une nouvelle instance, il est difficile de déterminer avec précision la valeur
+appropriée pour le paramètre PGA_AGGREGATE_TARGET. Vous pouvez procéder en trois étapes :
+1. Faites une première estimation de PGA_AGGREGATE_TARGET, à partir d'un point de repère. Par
+défaut, Oracle utilise 20 % de la taille de la mémoire SGA. Cependant, cette valeur initiale peut
+s'avérer trop faible pour un gros système d'aide à la décision.
+2. Exécutez une charge globale représentative sur l'instance et surveillez les performances, à l'aide
+des statistiques PGA collectées par Oracle, afin de déterminer si la taille maximale de la mémoire PGA
+est sous-évaluée ou sur-évaluée.
+3. Réglez le paramètre PGA_AGGREGATE_TARGET, en utilisant les statistiques de conseil Oracle
+concernant la mémoire PGA.
+Pour des raisons de compatibilité descendante, la gestion automatique de la mémoire PGA peut être
+désactivée via l'affectation de la valeur 0 au paramètre d'initialisation PGA_AGGREGATE_TARGET.
+Lorsque la gestion automatique de la mémoire PGA est désactivée, la taille maximale d'une zone de
+travail peut être dimensionnée via le paramètre *_AREA_SIZE associé, par exemple :
+SORT_AREA_SIZE
+HASH_AREA_SIZE
+BITMAP_MERGE_AREA_SIZE
+CREATE_BITMAP_AREA_SIZE
+===== page 158 =====
+Utiliser la fonction de conseil Memory Advisor
+La fonction de conseil Memory Advisor vous aide à régler la taille de vos structures mémoire. Vous
+pouvez utiliser cette fonction de conseil uniquement lorsque le réglage automatique de la mémoire
+est désactivé.
+Memory Advisor comprend trois fonctions de conseil qui fournissent des recommandations sur les
+structures mémoire suivantes :
+La zone de mémoire partagée dans la mémoire SGA
+Le cache de tampons dans la mémoire SGA
+La mémoire PGA
+Vous pouvez appeler les fonctions de conseil sur la mémoire en procédant de la façon suivante :
+1. Cliquez sur Advisor Central dans la région Related Links de la page d'accueil Database.
+2. Cliquez sur Memory Advisor dans la page Advisor Central. La page Memory Parameters apparaît.
+Cette page détaille l'utilisation de la mémoire SGA.
+Remarque : L'exécution de la fonction de conseil nécessite la désactivation de la gestion automatique
+de la mémoire partagée.
+3. Cliquez sur Advice en regard de la valeur Shared Pool ou Buffer Cache afin d'appeler la fonction de
+conseil correspondante.
+4. Cliquez sur PGA pour accéder à la page de propriétés de la mémoire PGA. Cliquez sur Advice pour
+appeler la fonction de conseil PGA Advisor.
+===== page 159 =====
+Synthèse
+Ce chapitre vous a permis d'apprendre à :
+• décrire les composantes de la mémoire SGA
+• implémenter la gestion automatique de la mémoire 
+partagée
+• configurer manuellement les paramètres de la 
+mémoire SGA
+• utiliser la gestion automatique de la mémoire PGA

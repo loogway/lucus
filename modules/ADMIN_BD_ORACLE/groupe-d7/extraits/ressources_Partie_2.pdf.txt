@@ -1,0 +1,354 @@
+SOURCE : ressources/Partie_2.pdf
+
+
+===== page 1 =====
+2
+Gérer une instance Oracle
+===== page 2 =====
+Objectifs
+A la fin de ce chapitre, vous pourrez :
+• créer et gérer des fichiers de paramètres 
+d'initialisation
+• démarrer et arrêter une instance
+• surveiller et utiliser des fichiers de diagnostic
+===== page 3 =====
+spfiledb01.ora
+Fichiers de paramètres d'initialisation
+CONNECT / AS SYSDBA
+STARTUP 
+Instance Oracle
+ Mémoire SGA
+Tampon de
+journali￾sation
+Zone de mémoire
+partagée
+Cache
+du dictionnaire
+de données
+Cache
+"library"
+PMON SMON DBW0 LGWR CKPT Autres
+Cache
+de tampons 
+de la base
+de données
+Zone de
+mémoire Java
+Zone de mémoire
+LARGE POOL
+===== page 4 =====
+Fichiers de paramètres d'initialisation
+Pour démarrer une instance, le serveur Oracle doit lire le fichier de paramètres d'initialisation.
+===== page 5 =====
+Fichiers de paramètres d'initialisation
+• Les entrées sont propres à l'instance en cours de 
+démarrage
+• Il existe deux types de paramètre :
+– Explicite – Le fichier contient une entrée.
+– Implicite – Le fichier ne contient aucune entrée, mais 
+prend en compte les valeurs Oracle par défaut.
+• Les modifications apportées aux entrées du fichier 
+s'appliquent en fonction du type de fichier de 
+paramètres d'initialisation utilisé :
+– Fichier de paramètres statique, PFILE
+– Fichier de paramètres persistant, SPFILE
+===== page 6 =====
+Fichiers de paramètres d'initialisation
+Pour démarrer une instance, le serveur Oracle lit le fichier de paramètres d'initialisation. Ce dernier peut
+être de deux types :
+Fichier de paramètres statique, PFILE, généralement nommé initSID.ora.
+Fichier de paramètres persistant, SPFILE, généralement nommé spfileSID.ora.
+Contenu des fichiers de paramètres d'initialisation :
+Liste de paramètres d'instance
+Nom de la base de données à laquelle l'instance est associée
+Affectations destinées aux structures mémoire de la mémoire SGA (System Global Area)
+Utilisation des fichiers de journalisation en ligne (online) remplis
+Noms et emplacements des fichiers de contrôle
+Informations relatives aux segments d'annulation
+Une instance peut présenter plusieurs fichiers de paramètres d'initialisation afin d'optimiser les
+performances dans certaines situations.
+===== page 7 =====
+Fichiers de paramètres d'initialisation
+Utiliser Oracle Enterprise Manager pour afficher les paramètres d'initialisation
+A partir de la console OEM, procédez comme suit :
+1. Sélectionnez Databases > Instance > Configuration.
+2. Sélectionnez All Initialization Parameters dans la page General.
+===== page 8 =====
+Fichier PFILE initSID.ora
+• Il s'agit d'un fichier texte
+• Il peut être modifié à l'aide d'un éditeur du système 
+d'exploitation
+• Toute modification est apportée manuellement
+• Les modifications sont effectives au démarrage 
+suivant
+• Il ne peut être ouvert que lors du démarrage de 
+l'instance
+• Son répertoire par défaut est $ORACLE_HOME/dbs
+===== page 9 =====
+PFILE
+PFILE est un fichier texte que vous pouvez mettre à jour à l'aide d'un éditeur standard du système
+d'exploitation. Ce fichier est en lecture seule pendant le démarrage de l'instance. S'il est modifié, l'instance
+doit être interrompue et redémarrée pour que les nouvelles valeurs des paramètres soient effectives.
+Par défaut, le fichier PFILE se trouve dans le répertoire $ORACLE_HOME/dbs sous le nom initSID.ora.
+===== page 10 =====
+Créer un fichier PFILE
+• Créez ce fichier à partir d'un exemple de fichier 
+init.ora.
+– Oracle Universal Installer installe un exemple de 
+fichier.
+– Copiez l'exemple à l'aide de la commande appropriée 
+du système d'exploitation.
+– Identifiez-le de façon unique à l'aide d'un SID de base 
+de données.
+• Modifiez le fichier initSID.ora.
+– Editez les paramètres.
+– Affectez des valeurs qui répondent aux besoins de la 
+base de données.
+cp init.ora $ORACLE_HOME/dbs/initdba01.ora
+===== page 11 =====
+Créer un fichier PFILE
+Au cours de l'installation, Oracle Universal Installer crée un exemple de fichier init.ora, que vous pouvez
+utiliser pour créer un fichier initSID.ora propre à l'instance. Les paramètres du fichier initSID.ora peuvent
+être modifiés à l'aide d'un éditeur de texte.
+===== page 12 =====
+Exemple de fichier PFILE
+# Initialization Parameter File: initdba01.ora
+db_name = dba01
+instance_name = dba01
+control_files = ( 
+home/dba01/ORADATA/u01/control01dba01.ctl,
+home/dba01/ORADATA/u02/control01dba02.ctl)
+db_block_size = 4096
+db_cache_size = 4M
+shared_pool_size = 50000000
+java_pool_size = 50000000 
+max_dump_file_size = 10240
+background_dump_dest = /home/dba01/ADMIN/BDUMP
+user_dump_dest = /home/dba01/ADMIN/UDUMP
+core_dump_dest = /home/dba01/ADMIN/CDUMP
+undo_management = AUTO
+undo_tablespace = UNDOTBS
+. . .
+===== page 13 =====
+Exemple de fichier PFILE
+Indiquez les valeurs au format suivant : mot-clé=valeur.
+Le serveur propose une valeur par défaut pour chaque paramètre. Cette valeur peut dépendre du système
+d'exploitation, selon le paramètre utilisé.
+Les paramètres peuvent être indiqués dans n'importe quel ordre, sauf exception.
+Les lignes de commentaires sont précédées du symbole #.
+Placez les paramètres entre guillemets pour inclure des littéraux de type caractère.
+Vous pouvez ajouter d'autres fichiers à l'aide du mot-clé IFILE.
+Si la distinction majuscules/minuscules est importante pour le système d'exploitation, elle doit également
+être respectée pour les noms de fichier.
+Les valeurs multiples sont placées entre parenthèses et séparées par des virgules.
+Remarque : Adoptez une convention d'énumération des paramètres dans l'ordre alphabétique ou par
+groupe de fonctions. Le fichier PFILE varie d'une instance à l'autre et ne se présente pas nécessairement
+comme dans la diapositive.
+===== page 14 =====
+Fichier SPFILE spfileSID.ora
+• Il s'agit d'un fichier binaire.
+• Sa mise à jour est effectuée par le serveur Oracle.
+• Il réside toujours côté serveur.
+• Il permet de rendre les modifications persistantes 
+après l'arrêt et le redémarrage.
+• Il peut régler les valeurs des paramètres.
+• Il peut bénéficier de la prise en charge d'Oracle 
+Recovery Manager pour effectuer des sauvegardes 
+du fichier de paramètres d'initialisation.
+===== page 15 =====
+Fichier SPFILE
+Oracle9i propose un nouveau fichier binaire nommé SPFILE. Ce fichier ne doit pas être modifié
+manuellement et doit toujours résider côté serveur. Une fois créé, le fichier est mis à jour par le serveur
+Oracle. S'il est modifié manuellement, il devient inutile. Il permet d'apporter à la base de données des
+modifications qui seront conservées après l'arrêt et le redémarrage. En outre, il peut régler lui-même les
+valeurs des paramètres, qui sont enregistrées dans le fichier. Il peut bénéficier de la prise en charge de
+RMAN pour effectuer des sauvegardes du fichier de paramètres d'initialisation, parce qu'il réside côté
+serveur. Par défaut, il se trouve dans le répertoire $ORACLE_HOME/dbs et son nom se présente sous le
+format spfileSID.ora.
+===== page 16 =====
+Créer un fichier SPFILE
+• Créez ce type de fichier à partir d'un fichier PFILE.
+où :
+– SPFILE-NAME correspond au fichier SPFILE à créer,
+– PFILE-NAME correspond au fichier PFILE qui sert de 
+base à la création du fichier SPFILE.
+• Il peut être exécuté avant ou après le démarrage de 
+l'instance.
+CREATE SPFILE = ‘$ORACLE_HOME/dbs/spfileDBA01.ora’
+FROM PFILE = ‘$ORACLE_HOME/dbs/initDBA01.ora’;
+===== page 17 =====
+Créer un fichier SPFILE
+Vous pouvez créer un fichier SPFILE à partir d'un fichier PFILE à l'aide de la commande CREATE SPFILE,
+exécutable avant ou après le démarrage de l'instance si vous disposez du privilège SYSDBA.
+SQL> CREATE SPFILE [='SPFILE-NAME']
+2 FROM PFILE[='PFILE-NAME']
+Où :
+SPFILE-NAME correspond au nom du fichier SPFILE à créer,
+PFILE-NAME correspond au nom du fichier PFILE utilisé pour créer le SPFILE. Le fichier PFILE doit être
+disponible côté serveur.
+Si vous ne précisez pas SPFILE-NAME et PFILE-NAME dans la syntaxe, Oracle utilise le fichier PFILE par
+défaut pour générer un SPFILE dont le nom sera défini par le système.
+SQL> CREATE SPFILE FROM PFILE;
+===== page 18 =====
+
+===== page 19 =====
+Créer un fichier SPFILE (suite)
+Exporter un fichier SPFILE
+Le contenu d'un fichier SPFILE peut être exporté vers un PFILE.
+SQL> CREATE PFILE FROM SPFILE;
+Le PFILE est créé côté serveur sous forme de fichier texte. Cette commande peut être exécutée avant ou
+après le démarrage de l'instance. Vous pouvez ainsi afficher le fichier SPFILE et apporter des modifications
+en :
+exportant le SPFILE vers un PFILE,
+éditant le fichier PFILE,
+recréant le fichier SPFILE à partir du PFILE édité.
+L'export d'un SPFILE vers un PFILE permet également de créer une sauvegarde du fichier de paramètres
+persistant.
+Remarque : Dans Oracle9i, RMAN peut également sauvegarder des fichiers de paramètres persistants.
+V$SPPARAMETER
+Outre les options présentées précédemment, vous pouvez utiliser la vue V$SPPARAMETER pour afficher
+le contenu du fichier SPFILE.
+===== page 20 =====
+Créer un fichier SPFILE
+Utiliser Oracle Enterprise Manager pour créer un fichier SPFILE
+A partir de la console OEM, procédez comme suit :
+1. Sélectionnez Object > Create spfile dans le menu principal.
+Utiliser Oracle Enterprise Manager pour exporter un fichier SPFILE
+A partir de la console OEM, procédez comme suit :
+Sélectionnez Object > Create pfile dans le menu principal.
+===== page 21 =====
+
+===== page 22 =====
+Exemple de fichier SPFILE
+*.background_dump_dest=‘/home/dba01/ADMIN/BDUMP’
+*.compatible='9.0.0'
+*.control_files='/home/dba01/ORADATA/u01/ctrl01.ctl’ 
+*.core_dump_dest=‘/home/dba01/ADMIN/CDUMP’
+*.db_block_size=4096
+*.db_name='dba01‘
+*.db_domain=‘world’
+*.global_names=TRUE
+*.instance_name='dba01'
+*.remote_login_passwordfile='exclusive‘
+*.java_pool_size=50000000’
+*.shared_pool_size=50000000
+*.undo_management='AUTO'
+*.undo_tablespace='UNDOTBS'
+. . .
+===== page 23 =====
+Exemple de fichier SPFILE
+Les commentaires qui figurent sur les mêmes lignes que les paramètres dans le fichier PFILE sont mis à
+jour dans le fichier SPFILE. Tous les autres commentaires sont ignorés.
+Le SPFILE est un fichier binaire, bien que son texte soit lisible sous Unix. Sa modification manuelle le rend
+inutilisable. Si vous devez consulter le contenu d'un fichier SPFILE ou y apporter des modifications,
+exportez-le vers un fichier PFILE.
+===== page 24 =====
+Fonctionnement de la commande STARTUP
+• Ordre des priorités :
+– spfileSID.ora
+– SPFILE par défaut
+– initSID.ora
+– PFILE par défaut
+• Vous pouvez modifier ces priorités si vous indiquez 
+un PFILE :
+• Un PFILE peut indiquer qu'un SPFILE doit être 
+utilisé.
+STARTUP PFILE = $ORACLE_HOME/dbs/initDBA1.ora
+SPFILE = /database/startup/spfileDBA1.ora
+===== page 25 =====
+Fonctionnement de la commande STARTUP
+Ordre des priorités :
+Lorsque la commande STARTUP est utilisée, le fichier spfileSID.ora côté serveur démarre l'instance.
+Si aucun fichier spfileSID.ora n'est détecté, le fichier SPFILE par défaut côté serveur est utilisé pour
+démarrer l'instance.
+Si aucun fichier SPFILE par défaut n'est détecté, le fichier initSID.ora côté serveur est utilisé pour démarrer
+l'instance.
+Si vous indiquez un fichier PFILE, le fichier SPFILE par défaut n'est pas utilisé pour démarrer l'instance.
+Un fichier PFILE peut éventuellement contenir une définition précisant qu'un SPFILE doit être utilisé. Il
+n'existe pas d'autre moyen de démarrer l'instance à l'aide d'un SPFILE qui ne se trouve pas à
+l'emplacement par défaut. Dans ce cas, pour démarrer la base de données, vous devez placer
+SPFILE=<full path and filename> dans le fichier PFILE.
+Exemple : SPFILE=$HOME/ADMIN/PFILE/$ORACLE_SID.ora.
+===== page 26 =====
+Modifier des paramètres du fichier SPFILE
+• Utilisez la commande ALTER SYSTEM pour apporter 
+des modifications aux valeurs de paramètres :
+• Indiquez si ces modifications sont temporaires ou 
+persistantes :
+• Supprimez ou réinitialisez des valeurs :
+ALTER SYSTEM SET undo_tablespace = 'UNDO2';
+ALTER SYSTEM SET undo_tablespace = 'UNDO2' 
+SCOPE=BOTH;
+ALTER SYSTEM RESET undo_suppress_errors 
+SCOPE=BOTH SID='*';
+===== page 27 =====
+Modifier des paramètres du fichier SPFILE
+La commande ALTER SYSTEM SET permet de modifier la valeur des paramètres de l'instance.
+ALTER SYSTEM SET parameter_name = parameter_value
+[COMMENT 'text'] [SCOPE = MEMORY|SPFILE|BOTH]
+[SID= 'sid'|'*']
+où :
+parameter_name correspond au nom du paramètre à modifier,
+parameter_value désigne la nouvelle valeur du paramètre,
+COMMENT correspond à un commentaire à ajouter dans le fichier SPFILE, en regard du paramètre
+modifié,
+SCOPE indique si la modification doit être apportée dans la mémoire, dans le fichier SPFILE ou dans les
+deux,
+MEMORY modifie la valeur du paramètre uniquement dans l'instance en cours,
+SPFILE modifie la valeur du paramètre uniquement dans le fichier SPFILE,
+BOTH modifie la valeur du paramètre dans l'instance en cours et dans le fichier SPFILE,
+SID identifie le SID Oracle (ORACLE_SID) du fichier SPFILE utilisé,
+'sid' désigne le SID spécifique à utiliser lors de la modification du fichier SPFILE,
+'*' utilise le fichier SPFILE par défaut.
+===== page 28 =====
+Modifier des paramètres du fichier SPFILE (suite)
+Exemple :
+SQL> SHOW PARAMETERS undo_suppress_errors
+NAME TYPE VALUE
+---------------------- ----------- -------
+undo_suppress_errors boolean FALSE
+SQL> ALTER SYSTEM SET undo_suppress_errors = TRUE
+2 COMMENT = ‘temporary testing’ SCOPE=BOTH
+3 SID=‘DBA01’;
+SQL> SHOW PARAMETERS undo_suppress_errors
+NAME TYPE VALUE
+---------------------- ----------- -------
+undo_suppress_errors boolean TRUE
+La commande ALTER SYSTEM RESET permet d'effectuer une suppression ou de rétablir
+la valeur par défaut.
+SQL> ALTER SYSTEM RESET parameter_name [SCOPE = MEMORY|SPFILE|BOTH] [SID= ‘sid’|’*’]
+Exemple :
+SQL> ALTER SYSTEM RESET undo_suppress_errors
+2 SCOPE=BOTH SID=‘dba01’;
+Il existe plusieurs méthodes de suppression d'un paramètre du fichier SPFILE :
+===== page 29 =====
+Utilisez la commande ALTER SYSTEM SET pour réinitialiser la valeur par défaut du paramètre afin de
+simuler une suppression.
+Recréez le fichier SPFILE à l'aide de la commande CREATE SPFILE FROM PFILE.
+Utilisez la commande ALTER SYSTEM RESET pour supprimer le paramètre du fichier SPFILE.
+===== page 30 =====
+Modifier des paramètres du fichier SPFILE (suite)
+Utiliser Oracle Enterprise Manager pour modifier la configuration du fichier SPFILE
+A partir de la console OEM, procédez comme suit :
+Sélectionnez Databases > Instance.
+Cliquez sur Configuration.
+Dans la page General, cliquez sur All Initialization Parameters.
+Modifiez un paramètre dans la colonne des valeurs.
+Cliquez sur OK.
+===== page 31 =====
+Paramètres à indiquer dans le fichier de paramètres d'initialisation
+Remarque : Les valeurs par défaut varient selon la version du serveur Oracle.
+Paramètres communément modifiés
+Paramètre Description
+BACKGROUND_DUMP_DEST Emplacement d'écriture des fichiers trace de processus en
+arrière-plan (LGWR, DBWn, etc.). Il s'agit également de
+l'emplacement du fichier d'alertes.
+COMPATIBLE Version du serveur avec laquelle l'instance doit être compatible.
+CONTROL_FILES Nom des fichiers de contrôle.
+DB_CACHE_SIZE Taille du cache pour les blocs de taille standard
+DB_NAME Identificateur de base de données pouvant comporter jusqu'à 8
+caractères. Il s'agit du seul paramètre obligatoire lors de la création
+d'une base de données.
+SHARED_POOL_SIZE Taille (en octets) de la zone de mémoire partagée.
+USER_DUMP_DEST Emplacement de création des fichiers trace de débogage utilisateur
+pour un processus utilisateur.

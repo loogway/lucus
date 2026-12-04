@@ -1,0 +1,85 @@
+a_retenir = "À l'examen : lire l'énoncé, repérer l'objet demandé (bloc, procédure, fonction, package, trigger), poser le squelette, puis remplir : données (curseur / SELECT INTO), règle (IF), erreurs (EXCEPTION)."
+memo = [
+  "Plusieurs lignes à lire = curseur ; une ligne = SELECT INTO ; une valeur à rendre = fonction ; une action = procédure ; une réaction automatique = trigger.",
+  "Contrôles d'abord (RAISE / RAISE_APPLICATION_ERROR), modifications ensuite.",
+  "Une exception traitée n'annule PAS ce qui a été fait avant : SAVEPOINT + ROLLBACK TO, ou ROLLBACK.",
+  "RAISE; seul, dans un traitement, relance l'erreur en cours vers l'appelant.",
+  "Qui valide ? En général l'appelant : pas de COMMIT dans une procédure réutilisable, jamais dans un trigger.",
+  "Avant de rendre : chaque IF a son END IF, chaque LOOP son END LOOP, chaque bloc son END; et son /.",
+]
+fiche = '''
+Dernière étape avant les révisions et les examens blancs. Rien de nouveau : on assemble.
+
+Choisir le bon outil :
+   lire UNE ligne                      SELECT ... INTO        (+ NO_DATA_FOUND / TOO_MANY_ROWS)
+   lire PLUSIEURS lignes               curseur (boucle FOR)
+   modifier les lignes lues            curseur FOR UPDATE + WHERE CURRENT OF
+   rendre une valeur                   fonction (RETURN)
+   faire une action, rendre plusieurs valeurs     procédure (paramètres OUT)
+   regrouper, cacher, garder un état   package (spécification + corps)
+   réagir automatiquement à un DML     trigger (BEFORE pour contrôler ou corriger, AFTER pour tracer)
+
+Méthode en quatre temps pour un exercice de code :
+   1. squelette complet et vide (en-tête, IS, BEGIN, EXCEPTION, END;) ;
+   2. données : quelles tables, quel SELECT ou quel curseur ;
+   3. règle de gestion : les IF, les calculs, le DML ;
+   4. erreurs : quels cas d'échec, quelle exception pour chacun.
+
+Atomicité dans une procédure (lab 42) : si une étape échoue après un INSERT réussi, cet INSERT reste, sauf si
+vous revenez à un SAVEPOINT :
+   BEGIN
+     SAVEPOINT avant;
+     INSERT ... ; INSERT ... ;
+   EXCEPTION
+     WHEN OTHERS THEN ROLLBACK TO avant; RAISE;        -- RAISE seul relance la même erreur
+   END;
+
+Piège : WHEN OTHERS THEN NULL; cache toutes les erreurs. À l'examen, un WHEN OTHERS doit au minimum afficher
+SQLCODE / SQLERRM ou relancer l'erreur.
+'''
+
+[[quiz]]
+q = "On vous demande : « à chaque modification du salaire, garder l'ancien et le nouveau dans une table ». Quel objet ?"
+choix = ["Une fonction", "Un trigger de ligne AFTER UPDATE", "Un curseur FOR UPDATE", "Un package"]
+bonne = 2
+expl = "Réaction automatique à un DML + besoin de :OLD et :NEW = trigger de ligne."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (10 lignes dans E_STOCK) ?"
+code = '''
+DECLARE
+  v_nb NUMBER;
+BEGIN
+  DELETE FROM E_STOCK WHERE NO = 1;
+  BEGIN
+    INSERT INTO E_TITRE VALUES ('Directeur');
+  EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+      DBMS_OUTPUT.PUT_LINE('doublon');
+  END;
+  SELECT COUNT(*) INTO v_nb FROM E_STOCK;
+  DBMS_OUTPUT.PUT_LINE(v_nb);
+END;
+'''
+choix = ["doublon puis 10", "doublon puis 9", "9 seulement", "Une erreur ORA-00001"]
+bonne = 2
+sortie = ["doublon", "9"]
+expl = "L'exception traitée n'annule que l'INSERT fautif : le DELETE fait avant reste (9 lignes de stock sur 10), tant qu'il n'y a pas de ROLLBACK."
+
+[[quiz]]
+q = "Dans un traitement d'exception, que fait l'instruction RAISE; écrite seule ?"
+choix = ["Elle ignore l'erreur", "Elle relance l'erreur en cours vers le bloc appelant", "Elle fait un ROLLBACK", "Elle lève NO_DATA_FOUND"]
+bonne = 2
+expl = "RAISE sans nom, dans un WHEN, propage la même exception au niveau supérieur."
+
+[[quiz]]
+q = "Une fonction doit rendre le nom d'un client à partir de son numéro. Si le numéro n'existe pas, que se passe-t-il sans section EXCEPTION ?"
+choix = ["La fonction retourne NULL", "NO_DATA_FOUND remonte à l'appelant", "La fonction retourne une chaîne vide", "TOO_MANY_ROWS est levée"]
+bonne = 2
+expl = "Le SELECT ... INTO lève NO_DATA_FOUND ; non traitée, l'exception se propage à l'appelant."
+
+[[quiz]]
+q = "Pourquoi évite-t-on COMMIT dans une procédure appelée par d'autres programmes ?"
+choix = ["COMMIT est interdit dans une procédure", "Pour laisser l'appelant décider de valider ou d'annuler l'ensemble de sa transaction", "Parce que COMMIT ralentit la base", "Parce qu'un COMMIT supprime la procédure"]
+bonne = 2
+expl = "La transaction appartient à l'appelant : c'est lui qui connaît l'unité logique complète (atomicité)."

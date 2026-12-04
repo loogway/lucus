@@ -1,0 +1,191 @@
+titre = "Examen blanc 3 - dernière répétition"
+duree_min = 120
+
+[[exercices]]
+fichier = "ex1.toml"
+points = 4
+
+[[exercices]]
+fichier = "ex2.toml"
+points = 5
+
+[[exercices]]
+fichier = "ex3.toml"
+points = 5
+
+[[questions]]
+genre = "théorie"
+q = "« 6000,34 » seul, sans contexte, est :"
+choix = ["une donnée", "une information", "une connaissance", "une transaction"]
+bonne = 1
+expl = "Une valeur brute est une donnée ; reliée à un sens, elle devient une information."
+
+[[questions]]
+genre = "théorie"
+q = "Quel rôle écrit les procédures stockées, les fonctions et les triggers ?"
+choix = ["L'administrateur (DBA)", "Le concepteur", "Le développeur", "L'utilisateur final"]
+bonne = 3
+expl = "Tableau des rôles, p. 6."
+
+[[questions]]
+genre = "théorie"
+q = "Sous Oracle, quand commence une transaction ?"
+choix = ["Seulement après BEGIN TRANSACTION", "Implicitement : à la connexion ou à la fin de la transaction précédente", "À chaque SELECT", "Au premier COMMIT"]
+bonne = 2
+expl = "Page 78 : le début d'une transaction peut être implicite."
+
+[[questions]]
+genre = "théorie"
+q = "Citez l'affirmation VRAIE sur les curseurs."
+choix = ["Un curseur explicite est nécessaire pour tout UPDATE", "Un curseur explicite sert à traiter un SELECT qui ramène plusieurs lignes", "OPEN lève NO_DATA_FOUND si la requête ne ramène rien", "Un curseur implicite doit être fermé par CLOSE"]
+bonne = 2
+expl = "Page 110 et 117 : OPEN ne lève aucune exception si la requête ne ramène aucune ligne."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  v VARCHAR2(10) := 'A';
+BEGIN
+  <<externe>>
+  FOR i IN 1..3 LOOP
+    FOR j IN 1..3 LOOP
+      EXIT externe WHEN j = 2;
+      v := v || i;
+    END LOOP;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE(v);
+END;
+'''
+choix = ["A", "A1", "A123", "A112233"]
+bonne = 2
+sortie = ["A1"]
+expl = "i = 1, j = 1 : v = 'A1' ; j = 2 : EXIT externe sort des DEUX boucles."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc sur la base d'exemples ?"
+code = '''
+DECLARE
+  v_nom VARCHAR2(50) := 'inconnu';
+BEGIN
+  BEGIN
+    SELECT NOM INTO v_nom FROM E_CLIENT WHERE NO = 99;
+  EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+      NULL;
+  END;
+  DBMS_OUTPUT.PUT_LINE(v_nom);
+END;
+'''
+choix = ["Rien", "inconnu", "NULL", "Une erreur ORA-01403"]
+bonne = 2
+sortie = ["inconnu"]
+expl = "Le SELECT échoue sans modifier v_nom ; l'exception est traitée (NULL; = ne rien faire) ; la variable garde sa valeur initiale."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc sur la base d'exemples (3 commandes pour le client 1) ?"
+code = '''
+DECLARE
+  v_total NUMBER := 0;
+BEGIN
+  FOR r IN (SELECT TOTAL FROM E_COMMANDE WHERE CLIENT_NO = 1 ORDER BY NO) LOOP
+    EXIT WHEN v_total > 100000;
+    v_total := v_total + r.TOTAL;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE(v_total);
+END;
+'''
+choix = ["50000", "110000", "181000", "0"]
+bonne = 2
+sortie = ["110000"]
+expl = "50000, puis 110000 ; au troisième tour 110000 > 100000 : on sort avant d'ajouter 71000."
+
+[[questions]]
+genre = "qu'affiche ce bloc"
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  PROCEDURE controle (p IN NUMBER) IS
+  BEGIN
+    IF p < 0 THEN
+      RAISE_APPLICATION_ERROR(-20001, 'negatif');
+    END IF;
+    DBMS_OUTPUT.PUT_LINE('ok ' || p);
+  END;
+BEGIN
+  controle(5);
+  controle(-1);
+  controle(7);
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('code ' || SQLCODE);
+END;
+'''
+choix = ["ok 5, code -20001, ok 7", "ok 5 puis code -20001", "code -20001 seulement", "ok 5, ok -1, ok 7"]
+bonne = 2
+sortie = ["ok 5", "code -20001"]
+expl = "L'erreur du second appel remonte au bloc appelant, dont le reste du BEGIN (controle(7)) est abandonné."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce bloc échoue avec ORA-01002 (extraction hors séquence). Pourquoi ?"
+code = '''
+DECLARE
+  CURSOR c IS SELECT NO FROM E_PRODUIT FOR UPDATE;
+BEGIN
+  FOR r IN c LOOP
+    UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 0.9 WHERE CURRENT OF c;
+    COMMIT;
+  END LOOP;
+END;
+'''
+choix = ["WHERE CURRENT OF est interdit dans une boucle FOR", "Le COMMIT dans la boucle libère les verrous du curseur FOR UPDATE : le FETCH suivant échoue", "Il manque OPEN c", "PRIX_CONSEILLE ne peut pas être multiplié"]
+bonne = 2
+expl = "Le COMMIT se place après la boucle (p. 125-126)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Quel est le défaut de ce traitement d'exception ?"
+code = '''
+EXCEPTION
+  WHEN OTHERS THEN
+    DBMS_OUTPUT.PUT_LINE('Erreur');
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Client inconnu');
+END;
+'''
+choix = ["NO_DATA_FOUND n'existe pas", "WHEN OTHERS doit être le dernier traitement : ici le bloc ne compile pas", "Il faut un RAISE dans chaque WHEN", "Il manque DECLARE"]
+bonne = 2
+expl = "OTHERS capte tout : il doit venir en dernier (p. 139)."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce trigger doit journaliser UNE ligne par ordre UPDATE, mais en écrit une par employé modifié. Que faut-il changer ?"
+code = '''
+CREATE OR REPLACE TRIGGER TRG_JOURNAL
+AFTER UPDATE ON E_EMPLOYE
+FOR EACH ROW
+BEGIN
+  INSERT INTO JOURNAL_OPERATIONS VALUES (SEQ_JOURNAL.NEXTVAL, 'UPDATE', 'E_EMPLOYE', SYSDATE);
+END;
+'''
+choix = ["Remplacer AFTER par BEFORE", "Supprimer FOR EACH ROW : un trigger sur table s'exécute une seule fois par ordre", "Ajouter un COMMIT", "Ajouter WHEN (NEW.NO = 1)"]
+bonne = 2
+expl = "Page 187 : le trigger sur table est déclenché une seule fois à la suite d'un événement."
+
+[[questions]]
+genre = "trouver le bug"
+q = "Ce script s'exécute sans erreur dans la session A, mais la session B ne voit jamais le nouveau client. Pourquoi ?"
+code = '''
+BEGIN
+  INSERT INTO E_CLIENT (NO, NOM) VALUES (50, 'Test');
+  DBMS_OUTPUT.PUT_LINE('Client ajoute');
+END;
+/
+'''
+choix = ["DBMS_OUTPUT annule l'insertion", "Il manque COMMIT : la transaction de A n'est pas validée, donc invisible pour B", "Un INSERT dans un bloc est toujours annulé", "La session B doit se reconnecter"]
+bonne = 2
+expl = "Isolation : tant que A n'a pas validé, les autres sessions ne voient pas ses modifications (p. 73)."

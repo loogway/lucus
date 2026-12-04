@@ -1,0 +1,125 @@
+id = 19
+titre = "Exceptions prédéfinies : NO_DATA_FOUND, ZERO_DIVIDE"
+chapitre = "10 - Gestion des erreurs et des exceptions"
+pages = "135-139"
+difficulte = 2
+duree_min = 20
+notions = ["exceptions internes (prédéfinies)", "section EXCEPTION", "WHEN nom THEN", "le bloc s'arrête à la première erreur"]
+style = "script"
+base = "exemples"
+relire = "p. 137 (codes des exceptions internes) et p. 139 (traitement : WHEN ... THEN)"
+
+enonce = '''
+Écrivez un bloc anonyme qui lit un numéro de client (&NUMERO) et calcule le montant MOYEN de ses commandes
+par une division faite en PL/SQL :   moyenne := total des commandes / nombre de commandes
+(le total est lu avec NVL(SUM(TOTAL), 0), le nombre avec COUNT(*) ; n'utilisez pas AVG).
+
+Le bloc affiche UNE seule ligne :
+   <nom> : moyenne <moyenne>                    cas normal
+   Erreur : client <numéro> inexistant          si le numéro ne correspond à aucun client
+   Erreur : aucune commande pour <nom>          si la division est impossible (0 commande)
+
+Les deux cas d'erreur sont traités par les exceptions PRÉDÉFINIES d'Oracle (pas par des IF), et le bloc
+ne doit jamais se terminer sur une erreur ORA.
+Exemple avec NUMERO = 6 :   Doukkali : moyenne 232500
+'''
+
+indices = [
+  "Lisez d'abord le nom (SELECT ... INTO) : si le client n'existe pas, Oracle lève NO_DATA_FOUND et saute directement à la section EXCEPTION.",
+  "Une division par zéro en PL/SQL lève ZERO_DIVIDE (ORA-01476). Attention : NULL / 0 ne lève rien et donne NULL, d'où le NVL sur le total.",
+  "Dans le traitement de ZERO_DIVIDE, la variable v_nom est déjà remplie : vous pouvez l'afficher.",
+]
+
+solution = '''
+DECLARE
+  v_numero  E_CLIENT.NO%TYPE := &NUMERO;
+  v_nom     E_CLIENT.NOM%TYPE;
+  v_total   NUMBER;
+  v_nb      NUMBER;
+  v_moyenne NUMBER;
+BEGIN
+  SELECT NOM INTO v_nom                          -- aucune ligne : NO_DATA_FOUND, le reste du BEGIN est sauté
+  FROM   E_CLIENT
+  WHERE  NO = v_numero;
+
+  SELECT NVL(SUM(TOTAL), 0), COUNT(*)            -- NVL : 0 au lieu de NULL s'il n'y a aucune commande
+  INTO   v_total, v_nb
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = v_numero;
+
+  v_moyenne := v_total / v_nb;                   -- v_nb = 0 : ZERO_DIVIDE
+  DBMS_OUTPUT.PUT_LINE(v_nom || ' : moyenne ' || v_moyenne);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN                        -- exception interne ORA-01403
+    DBMS_OUTPUT.PUT_LINE('Erreur : client ' || v_numero || ' inexistant');
+  WHEN ZERO_DIVIDE THEN                          -- exception interne ORA-01476
+    DBMS_OUTPUT.PUT_LINE('Erreur : aucune commande pour ' || v_nom);
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  v_numero NUMBER := &NUMERO;
+BEGIN
+  IF v_numero = 6 THEN DBMS_OUTPUT.PUT_LINE('Doukkali : moyenne 232500');
+  ELSIF v_numero = 5 THEN DBMS_OUTPUT.PUT_LINE('Erreur : aucune commande pour Tazi');
+  ELSE DBMS_OUTPUT.PUT_LINE('Erreur : client ' || v_numero || ' inexistant');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 6"
+entrees = { NUMERO = "6" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "cas normal"
+ora = 0
+sortie = ['^Doukkali : moyenne 232500\s*$']
+msg = "Pour le client 6 : « Doukkali : moyenne 232500 » (465000 / 2)."
+
+[[cas.verifs]]
+type = "source"
+titre = "exceptions prédéfinies utilisées"
+exige = ['WHEN\s+NO_DATA_FOUND\s+THEN', 'WHEN\s+ZERO_DIVIDE\s+THEN']
+msg = "Les deux erreurs doivent être traitées par WHEN NO_DATA_FOUND THEN et WHEN ZERO_DIVIDE THEN."
+
+[[cas]]
+nom = "NUMERO = 99"
+entrees = { NUMERO = "99" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "client inexistant : NO_DATA_FOUND traitée"
+ora = 0
+sortie = ['^Erreur : client 99 inexistant\s*$']
+
+[[cas]]
+nom = "NUMERO = 5"
+entrees = { NUMERO = "5" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "aucune commande : ZERO_DIVIDE traitée"
+ora = 0
+sortie = ['^Erreur : aucune commande pour Tazi\s*$']
+msg = "Le client 5 n'a pas de commande : 0 / 0 doit lever ZERO_DIVIDE (si rien ne s'affiche, votre total vaut NULL : il manque NVL)."
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { NUMERO = "5" }
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 3000);
+INSERT INTO E_COMMANDE VALUES (12, 5, DATE '2004-02-02', DATE '2004-02-06', 1, 5000);
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "le client 5 a maintenant deux commandes"
+ora = 0
+sortie = ['^Tazi : moyenne 4000\s*$']
+msg = "Le résultat doit être calculé à partir de la base."

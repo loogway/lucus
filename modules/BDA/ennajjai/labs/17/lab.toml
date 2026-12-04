@@ -1,0 +1,74 @@
+id = 17
+titre = "Deux sessions et validation automatique par un ordre DDL (TP transactions)"
+chapitre = "8 - Les transactions (TRAVAUX PRATIQUES)"
+pages = "93-96"
+difficulte = 2
+duree_min = 20
+notions = ["isolation entre sessions", "ordre DDL = COMMIT implicite", "ALTER TABLE", "ROLLBACK après un DDL"]
+style = "script"
+relire = "p. 94 (partie 1 : CREATE et DROP sont-ils transactionnels ?), p. 95 (question 17), p. 96 (partie 3 : transaction et ordre DDL)"
+
+setup = '''
+CREATE TABLE TRANSA (
+  ID  NUMBER(5) PRIMARY KEY,
+  NOM VARCHAR2(20)
+);
+'''
+
+enonce = '''
+Ce lab reproduit la conclusion des parties 1 et 3 du TP (p. 94-96) : un ordre DDL (CREATE, ALTER, DROP)
+valide automatiquement la transaction en cours, et lui-même ne peut pas être annulé.
+
+Écrivez un script SQL SANS JAMAIS ÉCRIRE LE MOT COMMIT, tel qu'à la fin une AUTRE session voie :
+   - les lignes (1, 'Rachid') et (2, 'Said') dans TRANSA ;
+   - une nouvelle colonne VILLE VARCHAR2(30) dans TRANSA ;
+   - mais PAS la ligne (3, 'Mohammed'), que votre script doit pourtant insérer, puis annuler.
+
+Conseil : faites d'abord l'expérience à la main avec DEUX connexions SQL Developer sur le même schéma
+(insérez dans l'une sans valider, regardez dans l'autre), comme le demande le TP.
+'''
+
+indices = [
+  "Tant qu'une transaction n'est pas validée, les autres sessions ne voient pas ses modifications (isolation).",
+  "ALTER TABLE TRANSA ADD (VILLE VARCHAR2(30));  est un ordre DDL : Oracle fait un COMMIT implicite juste avant et juste après.",
+  "Ordre des opérations : deux INSERT, puis le ALTER TABLE (qui valide tout), puis l'INSERT de Mohammed, puis ROLLBACK.",
+]
+
+solution = '''
+INSERT INTO TRANSA VALUES (1, 'Rachid');             -- non validé : invisible pour les autres sessions
+INSERT INTO TRANSA VALUES (2, 'Said');
+ALTER TABLE TRANSA ADD (VILLE VARCHAR2(30));         -- ordre DDL : COMMIT implicite, Rachid et Said sont validés
+INSERT INTO TRANSA (ID, NOM) VALUES (3, 'Mohammed'); -- nouvelle transaction
+ROLLBACK;                                            -- annule Mohammed seulement : ni les 2 lignes ni la colonne ne reviennent en arrière
+'''
+
+piege = '''
+INSERT INTO TRANSA VALUES (1, 'Rachid');
+INSERT INTO TRANSA VALUES (2, 'Said');
+COMMIT;
+ALTER TABLE TRANSA ADD (VILLE VARCHAR2(30));
+'''
+
+[[cas]]
+nom = "validation implicite"
+
+[[cas.verifs]]
+type = "session2"
+titre = "une autre session voit Rachid et Said, pas Mohammed"
+sql = "SELECT ID, NOM FROM TRANSA ORDER BY ID"
+attendu = [[1, "Rachid"], [2, "Said"]]
+msg = "Vu d'une autre session : exactement (1, Rachid) et (2, Said). Le DDL doit venir APRÈS ces deux insertions et AVANT celle de Mohammed."
+
+[[cas.verifs]]
+type = "session2"
+titre = "la colonne VILLE existe"
+sql = "SELECT DATA_TYPE, DATA_LENGTH FROM USER_TAB_COLUMNS WHERE TABLE_NAME = 'TRANSA' AND COLUMN_NAME = 'VILLE'"
+attendu = [["VARCHAR2", 30]]
+msg = "La colonne VILLE VARCHAR2(30) doit avoir été ajoutée par ALTER TABLE ... ADD."
+
+[[cas.verifs]]
+type = "source"
+titre = "aucun COMMIT explicite ; Mohammed inséré puis annulé"
+interdit = ['\bCOMMIT\b']
+exige = ['INSERT[^;]*Mohammed[^;]*;\s*ROLLBACK\s*;']
+msg = "Le mot COMMIT est interdit ici, et le script doit insérer Mohammed puis faire ROLLBACK."

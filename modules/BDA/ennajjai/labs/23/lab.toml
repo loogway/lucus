@@ -1,0 +1,116 @@
+id = 23
+titre = "Curseur explicite : OPEN, FETCH, CLOSE et les attributs"
+chapitre = "11 - Les curseurs"
+pages = "107-120"
+difficulte = 2
+duree_min = 30
+notions = ["CURSOR nom IS requête", "OPEN", "FETCH ... INTO", "CLOSE", "%FOUND / %NOTFOUND", "%ROWCOUNT", "%ISOPEN"]
+style = "script"
+base = "exemples"
+relire = "p. 110 (définition), p. 117 (syntaxe et attributs), p. 119-120 (exemples 4 et 5)"
+
+enonce = '''
+Le SELECT ... INTO ne sait lire qu'UNE ligne. Pour en traiter plusieurs, il faut un curseur (p. 108 : « CURSEUR SOLUTION »).
+
+Écrivez un bloc anonyme qui lit une ville ('&VILLE') et parcourt les clients de cette ville, triés par numéro,
+avec un curseur EXPLICITE géré à la main : OPEN, boucle avec FETCH, CLOSE (la boucle FOR de curseur est
+interdite dans ce lab).
+
+Affichage, une ligne par client :
+      <rang>. <numéro> - <nom>          où <rang> est donné par l'attribut %ROWCOUNT du curseur
+puis une dernière ligne :
+      Total : <nombre de clients> client(s)
+
+Exemple avec VILLE = Fes :
+   1. 5 - Tazi
+   2. 10 - Alami
+   Total : 2 client(s)
+Pour une ville sans client, seule la ligne « Total : 0 client(s) » s'affiche.
+'''
+
+indices = [
+  "Quatre étapes : déclarer (CURSOR c_clients IS SELECT ...), OPEN c_clients, FETCH c_clients INTO ... dans une boucle, CLOSE c_clients.",
+  "Deux schémas de boucle : (a) LOOP  FETCH ...;  EXIT WHEN c%NOTFOUND;  traitement;  END LOOP;   (b) FETCH avant la boucle, WHILE c%FOUND LOOP  traitement;  FETCH ...;  END LOOP; (celui du support, p. 119).",
+  "%ROWCOUNT = nombre de lignes déjà ramenées par FETCH. Lisez-le pour le total AVANT le CLOSE : après, le curseur n'est plus utilisable (ORA-01001).",
+]
+
+solution = '''
+DECLARE
+  v_ville E_CLIENT.VILLE%TYPE := '&VILLE';
+  CURSOR c_clients IS                            -- 1. déclaration : la requête n'est pas encore exécutée
+    SELECT NO, NOM
+    FROM   E_CLIENT
+    WHERE  VILLE = v_ville
+    ORDER  BY NO;
+  v_client c_clients%ROWTYPE;                    -- enregistrement calqué sur les colonnes du curseur
+BEGIN
+  OPEN c_clients;                                -- 2. ouverture : la requête est exécutée
+  LOOP
+    FETCH c_clients INTO v_client;               -- 3. lecture de la ligne suivante
+    EXIT WHEN c_clients%NOTFOUND;                -- le dernier FETCH n'a rien ramené : fin
+    DBMS_OUTPUT.PUT_LINE(c_clients%ROWCOUNT || '. ' || v_client.NO || ' - ' || v_client.NOM);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Total : ' || c_clients%ROWCOUNT || ' client(s)');   -- lu avant la fermeture
+  CLOSE c_clients;                               -- 4. fermeture : libère la mémoire du curseur
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  CURSOR c_clients IS SELECT NO, NOM FROM E_CLIENT WHERE VILLE = 'Fes' ORDER BY NO;
+  v_client c_clients%ROWTYPE;
+BEGIN
+  OPEN c_clients;
+  LOOP
+    FETCH c_clients INTO v_client;
+    EXIT WHEN c_clients%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE(c_clients%ROWCOUNT || '. ' || v_client.NO || ' - ' || v_client.NOM);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Total : ' || c_clients%ROWCOUNT || ' client(s)');
+  CLOSE c_clients;
+END;
+/
+'''
+
+[[cas]]
+nom = "VILLE = Fes"
+entrees = { VILLE = "Fes" }
+
+[[cas.verifs]]
+type = "output"
+titre = "deux clients puis le total"
+ordre = true
+nb_lignes = 3
+attendu = ['^1\. 5 - Tazi\s*$', '^2\. 10 - Alami\s*$', '^Total : 2 client\(s\)\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "curseur explicite géré à la main"
+exige = ['CURSOR\s+\w+\s+IS\s+SELECT', '\bOPEN\s+\w+', '\bFETCH\s+\w+\s+INTO\b', '\bCLOSE\s+\w+', '%ROWCOUNT', '%(NOT)?FOUND']
+interdit = ['\bFOR\s+\w+\s+IN\b']
+msg = "Ce lab impose CURSOR ... IS, OPEN, FETCH ... INTO, CLOSE, %ROWCOUNT et %FOUND ou %NOTFOUND, sans boucle FOR."
+
+[[cas]]
+nom = "VILLE = Rabat"
+cache = true
+entrees = { VILLE = "Rabat" }
+
+[[cas.verifs]]
+type = "output"
+titre = "cinq clients puis le total"
+ordre = true
+nb_lignes = 6
+attendu = ['^1\. 1 - Idrissi\s*$', '^2\. 2 - Soufiani\s*$', '^3\. 6 - Doukkali\s*$', '^4\. 8 - Zahraoui\s*$', '^5\. 11 - Meknassi\s*$', '^Total : 5 client\(s\)\s*$']
+
+[[cas]]
+nom = "ville sans client"
+cache = true
+entrees = { VILLE = "Oujda" }
+
+[[cas.verifs]]
+type = "output"
+titre = "aucun client : seulement le total"
+nb_lignes = 1
+attendu = ['^Total : 0 client\(s\)\s*$']
+msg = "OPEN ne lève aucune exception si la requête ne ramène rien : la boucle ne fait aucun tour et le total vaut 0."

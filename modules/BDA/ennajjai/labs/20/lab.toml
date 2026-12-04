@@ -1,0 +1,148 @@
+id = 20
+titre = "Exceptions utilisateur : EXCEPTION, RAISE, WHEN OTHERS, SQLCODE et SQLERRM"
+chapitre = "10 - Gestion des erreurs et des exceptions"
+pages = "136-139"
+difficulte = 2
+duree_min = 30
+notions = ["déclarer une exception (nom EXCEPTION)", "RAISE", "WHEN e1 OR e2", "WHEN OTHERS", "SQLCODE", "SQLERRM"]
+style = "script"
+base = "exemples"
+relire = "p. 138 (exceptions externes : déclaration, RAISE, SQLCODE, SQLERRM) et p. 139 (WHEN OTHERS)"
+
+setup = '''
+ALTER TABLE E_EMPLOYE ADD CONSTRAINT CK_SALAIRE_PLAFOND CHECK (SALAIRE <= 10000);
+'''
+
+enonce = '''
+Dans ce schéma, la table E_EMPLOYE a une contrainte en plus : un salaire ne peut pas dépasser 10000.
+
+Écrivez un bloc anonyme qui augmente le salaire d'UN employé : numéro &NUMERO, taux en pourcentage &TAUX.
+
+  - Déclarez deux exceptions à vous : e_taux_invalide et e_employe_inconnu.
+  - Si le taux n'est pas dans l'intervalle ]0 ; 100]  -> RAISE e_taux_invalide.
+  - Faites le UPDATE (salaire = salaire x (1 + taux/100)). S'il ne modifie aucune ligne -> RAISE e_employe_inconnu.
+  - Cas normal, affichez :     Nouveau salaire : <nouveau salaire>
+  - Traitements dans la section EXCEPTION :
+        e_taux_invalide     ->  Erreur : taux invalide
+        e_employe_inconnu   ->  Erreur : employe inconnu
+        toute autre erreur  ->  Erreur inattendue : <SQLCODE>
+                                Message : <SQLERRM>
+Ne faites PAS de COMMIT. Le bloc ne doit jamais se terminer sur une erreur ORA.
+
+Exemples :  NUMERO = 2, TAUX = 10    ->  Nouveau salaire : 4173,64
+            NUMERO = 10, TAUX = 100  ->  Erreur inattendue : -2290  (le plafond de 10000 est violé)
+'''
+
+indices = [
+  "Une exception utilisateur se déclare dans DECLARE comme une variable : e_taux_invalide EXCEPTION;  On la lève avec RAISE e_taux_invalide;",
+  "Après le UPDATE : IF SQL%NOTFOUND THEN RAISE e_employe_inconnu; END IF;  Pour afficher le nouveau salaire, relisez-le avec SELECT ... INTO.",
+  "WHEN OTHERS THEN doit être le DERNIER traitement. SQLCODE donne le numéro de l'erreur (négatif), SQLERRM son message.",
+]
+
+solution = '''
+DECLARE
+  v_numero E_EMPLOYE.NO%TYPE := &NUMERO;
+  v_taux   NUMBER := &TAUX;
+  v_salaire E_EMPLOYE.SALAIRE%TYPE;
+  e_taux_invalide   EXCEPTION;                   -- exceptions définies par l'utilisateur
+  e_employe_inconnu EXCEPTION;
+BEGIN
+  IF v_taux <= 0 OR v_taux > 100 THEN
+    RAISE e_taux_invalide;                       -- arrête le BEGIN et passe au traitement correspondant
+  END IF;
+
+  UPDATE E_EMPLOYE
+  SET    SALAIRE = SALAIRE * (1 + v_taux / 100)
+  WHERE  NO = v_numero;                          -- plafond dépassé : erreur ORA-02290, traitée par WHEN OTHERS
+  IF SQL%NOTFOUND THEN                           -- aucune ligne modifiée : l'employé n'existe pas
+    RAISE e_employe_inconnu;
+  END IF;
+
+  SELECT SALAIRE INTO v_salaire FROM E_EMPLOYE WHERE NO = v_numero;   -- relecture de la nouvelle valeur
+  DBMS_OUTPUT.PUT_LINE('Nouveau salaire : ' || v_salaire);
+EXCEPTION
+  WHEN e_taux_invalide THEN
+    DBMS_OUTPUT.PUT_LINE('Erreur : taux invalide');
+  WHEN e_employe_inconnu THEN
+    DBMS_OUTPUT.PUT_LINE('Erreur : employe inconnu');
+  WHEN OTHERS THEN                               -- toujours en dernier : toutes les erreurs non prévues
+    DBMS_OUTPUT.PUT_LINE('Erreur inattendue : ' || SQLCODE);   -- numéro de l'erreur
+    DBMS_OUTPUT.PUT_LINE('Message : ' || SQLERRM);             -- texte de l'erreur
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 2, TAUX = 10"
+entrees = { NUMERO = "2", TAUX = "10" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "cas normal : message affiché"
+ora = 0
+sortie = ['^Nouveau salaire : 4173[.,]64\s*$']
+msg = "Attendu : « Nouveau salaire : 4173,64 » (3794,22 augmenté de 10 %)."
+
+[[cas.verifs]]
+type = "query"
+titre = "salaire modifié dans la table"
+sql = "SELECT SALAIRE FROM E_EMPLOYE WHERE NO = 2"
+attendu = [[4173.64]]
+
+[[cas.verifs]]
+type = "source"
+titre = "exceptions utilisateur déclarées et levées"
+exige = ['e_taux_invalide\s+EXCEPTION', 'e_employe_inconnu\s+EXCEPTION', 'RAISE\s+e_taux_invalide', 'RAISE\s+e_employe_inconnu', 'WHEN\s+OTHERS\s+THEN']
+msg = "L'énoncé impose deux exceptions déclarées (nom EXCEPTION), levées par RAISE, et un WHEN OTHERS."
+
+[[cas]]
+nom = "taux nul"
+entrees = { NUMERO = "2", TAUX = "0" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "taux invalide signalé"
+ora = 0
+sortie = ['^Erreur : taux invalide\s*$']
+
+[[cas.verifs]]
+type = "query"
+titre = "aucun salaire modifié"
+sql = "SELECT SUM(SALAIRE) FROM E_EMPLOYE"
+attendu = [[42361.89]]
+msg = "Avec un taux invalide, aucun salaire ne doit changer : le RAISE doit venir AVANT le UPDATE."
+
+[[cas]]
+nom = "employé inconnu"
+entrees = { NUMERO = "99", TAUX = "10" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "employé inconnu signalé"
+ora = 0
+sortie = ['^Erreur : employe inconnu\s*$']
+msg = "Un UPDATE qui ne trouve aucune ligne ne lève PAS d'erreur : testez SQL%NOTFOUND et levez e_employe_inconnu."
+
+[[cas]]
+nom = "plafond dépassé"
+cache = true
+entrees = { NUMERO = "10", TAUX = "100" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "erreur imprévue traitée par WHEN OTHERS"
+ora = 0
+sortie = ['^Erreur inattendue : -2290\s*$', '^Message : ORA-02290']
+msg = "La violation de la contrainte (ORA-02290) doit être interceptée par WHEN OTHERS, qui affiche SQLCODE puis SQLERRM."
+
+[[cas]]
+nom = "autre employé"
+cache = true
+entrees = { NUMERO = "8", TAUX = "50" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "autre employé, autre taux"
+ora = 0
+sortie = ['^Nouveau salaire : 4268[.,]67\s*$']
+msg = "2845,78 augmenté de 50 % donne 4268,67."

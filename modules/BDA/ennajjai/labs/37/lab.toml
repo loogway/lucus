@@ -1,0 +1,112 @@
+id = 37
+titre = "Trigger d'instruction (sur table) : INSERTING, UPDATING, DELETING"
+chapitre = "14 - Les triggers"
+pages = "185-189"
+difficulte = 2
+duree_min = 25
+notions = ["trigger sur table (sans FOR EACH ROW)", "déclenché une seule fois par ordre", "événements multiples : INSERT OR UPDATE OR DELETE", "prédicats INSERTING / UPDATING / DELETING"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_JOURNAL_PRODUIT"]
+relire = "p. 187 (syntaxe du trigger sur table, prédicats, « déclenché une seule fois »), p. 188-189 (exemples 1 et 2)"
+
+setup = '''
+CREATE SEQUENCE SEQ_JOURNAL START WITH 1;
+CREATE TABLE JOURNAL_OPERATIONS (
+  NO_OPERATION   NUMBER(7),
+  TYPE_OPERATION VARCHAR2(10),
+  NOM_TABLE      VARCHAR2(30),
+  DATE_OPERATION DATE
+);
+'''
+
+enonce = '''
+Les exemples 1 et 2 du support (p. 188-189) dépendent de l'heure et du jour : impossible de les corriger
+automatiquement. Ce lab travaille la même notion (trigger SUR TABLE, prédicats INSERTING / UPDATING / DELETING)
+avec un journal.
+
+La séquence SEQ_JOURNAL et la table JOURNAL_OPERATIONS (NO_OPERATION, TYPE_OPERATION, NOM_TABLE, DATE_OPERATION)
+sont déjà créées.
+
+Créez le trigger TRG_JOURNAL_PRODUIT, déclenché APRÈS tout INSERT, UPDATE ou DELETE sur E_PRODUIT, qui écrit
+dans JOURNAL_OPERATIONS UNE SEULE ligne PAR ORDRE SQL, quel que soit le nombre de lignes touchées :
+      NO_OPERATION    SEQ_JOURNAL.NEXTVAL
+      TYPE_OPERATION  'INSERT', 'UPDATE' ou 'DELETE' selon l'ordre exécuté
+      NOM_TABLE       'E_PRODUIT'
+      DATE_OPERATION  SYSDATE
+
+Exemple : UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 2;  modifie 8 lignes mais ajoute UNE ligne au journal.
+'''
+
+indices = [
+  "Un trigger SANS la clause FOR EACH ROW est un trigger sur table : il s'exécute une seule fois par ordre (même si l'ordre touche 0 ligne).",
+  "En-tête : CREATE OR REPLACE TRIGGER TRG_JOURNAL_PRODUIT AFTER INSERT OR UPDATE OR DELETE ON E_PRODUIT",
+  "Dans le corps : IF INSERTING THEN v_type := 'INSERT'; ELSIF UPDATING THEN v_type := 'UPDATE'; ELSE v_type := 'DELETE'; END IF;  Les variables locales d'un trigger se déclarent avec DECLARE avant BEGIN.",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_JOURNAL_PRODUIT
+  AFTER INSERT OR UPDATE OR DELETE ON E_PRODUIT    -- trois événements pour un seul trigger
+                                                   -- pas de FOR EACH ROW : trigger sur table, une exécution par ordre
+DECLARE
+  v_type JOURNAL_OPERATIONS.TYPE_OPERATION%TYPE;   -- variable locale du trigger
+BEGIN
+  IF INSERTING THEN                                -- prédicat vrai si l'ordre déclencheur est un INSERT
+    v_type := 'INSERT';
+  ELSIF UPDATING THEN
+    v_type := 'UPDATE';
+  ELSE                                             -- DELETING
+    v_type := 'DELETE';
+  END IF;
+  INSERT INTO JOURNAL_OPERATIONS (NO_OPERATION, TYPE_OPERATION, NOM_TABLE, DATE_OPERATION)
+  VALUES (SEQ_JOURNAL.NEXTVAL, v_type, 'E_PRODUIT', SYSDATE);
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_JOURNAL_PRODUIT
+  AFTER INSERT OR UPDATE OR DELETE ON E_PRODUIT
+  FOR EACH ROW
+DECLARE
+  v_type VARCHAR2(10);
+BEGIN
+  IF INSERTING THEN v_type := 'INSERT'; ELSIF UPDATING THEN v_type := 'UPDATE'; ELSE v_type := 'DELETE'; END IF;
+  INSERT INTO JOURNAL_OPERATIONS VALUES (SEQ_JOURNAL.NEXTVAL, v_type, 'E_PRODUIT', SYSDATE);
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE de 8 lignes : une seule ligne de journal"
+dml = ["UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 2"]
+sql = "SELECT TYPE_OPERATION, NOM_TABLE, COUNT(*) FROM JOURNAL_OPERATIONS GROUP BY TYPE_OPERATION, NOM_TABLE"
+attendu = [["UPDATE", "E_PRODUIT", 1]]
+msg = "Un ordre = une ligne de journal. Si vous obtenez 8 lignes, votre trigger est un trigger de ligne (FOR EACH ROW) : retirez cette clause."
+
+[[cas.verifs]]
+type = "dml"
+titre = "DELETE de 2 lignes : une ligne 'DELETE'"
+dml = ["DELETE FROM E_STOCK WHERE PRODUIT_NO IN (7, 8)", "DELETE FROM E_PRODUIT WHERE NO IN (7, 8)"]
+sql = "SELECT TYPE_OPERATION, COUNT(*) FROM JOURNAL_OPERATIONS GROUP BY TYPE_OPERATION"
+attendu = [["DELETE", 1]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "trois ordres différents : trois lignes, numérotées et datées"
+dml = ["INSERT INTO E_PRODUIT VALUES (9, 'Cable', 'Cable 3 m', 30)", "UPDATE E_PRODUIT SET NOM = 'Cable RJ45' WHERE NO = 9", "DELETE FROM E_PRODUIT WHERE NO = 9"]
+sql = "SELECT TYPE_OPERATION, CASE WHEN TRUNC(DATE_OPERATION) = TRUNC(SYSDATE) THEN 'JOUR' END, RANK() OVER (ORDER BY NO_OPERATION) FROM JOURNAL_OPERATIONS"
+attendu = [["INSERT", "JOUR", 1], ["UPDATE", "JOUR", 2], ["DELETE", "JOUR", 3]]
+msg = "INSERT, UPDATE puis DELETE doivent produire trois lignes typées, avec des NO_OPERATION croissants (séquence) et la date du jour."
+
+[[cas.verifs]]
+type = "dml"
+titre = "un UPDATE qui ne touche aucune ligne est quand même journalisé"
+dml = ["UPDATE E_PRODUIT SET NOM = 'X' WHERE NO = 999"]
+sql = "SELECT TYPE_OPERATION, COUNT(*) FROM JOURNAL_OPERATIONS GROUP BY TYPE_OPERATION"
+attendu = [["UPDATE", 1]]
+msg = "Un trigger sur table se déclenche une fois par ORDRE, même si l'ordre ne modifie aucune ligne."

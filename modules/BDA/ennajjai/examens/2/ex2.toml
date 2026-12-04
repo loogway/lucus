@@ -1,0 +1,97 @@
+id = 2
+titre = "Procédure stockée avec paramètre OUT et erreurs applicatives"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_2.sql"
+
+enonce = '''
+    Créez la procédure stockée
+          TRANSFERER_COMMANDES (p_ancien IN NUMBER, p_nouveau IN NUMBER, p_nb OUT NUMBER)
+    qui réaffecte à l'employé p_nouveau toutes les commandes gérées par l'employé p_ancien, et rend dans p_nb
+    le nombre de commandes transférées (0 si l'ancien n'en avait aucune). Pas de COMMIT.
+      - si p_ancien = p_nouveau                              ->  erreur ORA-20041 ;
+      - si p_nouveau n'existe pas dans E_EMPLOYE             ->  erreur ORA-20040 ;
+      dans ces deux cas, aucune commande n'est modifiée.
+    Mettez l'ordre CREATE OR REPLACE PROCEDURE complet (terminé par /) dans le fichier réponse.
+'''
+
+solution = '''
+CREATE OR REPLACE PROCEDURE TRANSFERER_COMMANDES (
+  p_ancien  IN  NUMBER,
+  p_nouveau IN  NUMBER,
+  p_nb      OUT NUMBER                           -- valeur renvoyée à l'appelant
+) IS
+  v_existe NUMBER;
+BEGIN
+  IF p_ancien = p_nouveau THEN                   -- contrôles avant toute modification
+    RAISE_APPLICATION_ERROR(-20041, 'Ancien et nouvel employe identiques');
+  END IF;
+  SELECT COUNT(*) INTO v_existe FROM E_EMPLOYE WHERE NO = p_nouveau;
+  IF v_existe = 0 THEN
+    RAISE_APPLICATION_ERROR(-20040, 'Employe ' || p_nouveau || ' inexistant');
+  END IF;
+
+  UPDATE E_COMMANDE
+  SET    EMPLOYE_NO = p_nouveau
+  WHERE  EMPLOYE_NO = p_ancien;
+  p_nb := SQL%ROWCOUNT;                          -- nombre de lignes modifiées par le UPDATE
+END TRANSFERER_COMMANDES;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PROCEDURE TRANSFERER_COMMANDES (p_ancien IN NUMBER, p_nouveau IN NUMBER, p_nb OUT NUMBER) IS
+BEGIN
+  UPDATE E_COMMANDE SET EMPLOYE_NO = p_nouveau WHERE EMPLOYE_NO = p_ancien;
+  p_nb := SQL%ROWCOUNT;
+  IF p_ancien = p_nouveau THEN RAISE_APPLICATION_ERROR(-20041, 'identiques'); END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "call"
+titre = "transfert de 1 vers 6 : 5 commandes"
+plsql = "DECLARE n NUMBER; a NUMBER; b NUMBER; BEGIN TRANSFERER_COMMANDES(1, 6, n); SELECT COUNT(*) INTO a FROM E_COMMANDE WHERE EMPLOYE_NO = 1; SELECT COUNT(*) INTO b FROM E_COMMANDE WHERE EMPLOYE_NO = 6; :r := n || '|' || a || '|' || b; END;"
+attendu = "5|0|5"
+
+[[cas.verifs]]
+type = "call"
+titre = "ancien employé sans commande : 0"
+plsql = "DECLARE n NUMBER; BEGIN TRANSFERER_COMMANDES(9, 6, n); :r := NVL(TO_CHAR(n), 'NULL'); END;"
+attendu = "0"
+
+[[cas.verifs]]
+type = "raises"
+titre = "nouvel employé inexistant : ORA-20040"
+plsql = "DECLARE n NUMBER; BEGIN TRANSFERER_COMMANDES(1, 99, n); END;"
+ora = 20040
+
+[[cas.verifs]]
+type = "raises"
+titre = "employés identiques : ORA-20041"
+plsql = "DECLARE n NUMBER; BEGIN TRANSFERER_COMMANDES(1, 1, n); END;"
+ora = 20041
+
+[[cas.verifs]]
+type = "dml"
+titre = "en cas d'erreur, rien n'est modifié"
+dml = ["DECLARE n NUMBER; BEGIN TRANSFERER_COMMANDES(1, 99, n); EXCEPTION WHEN OTHERS THEN NULL; END;"]
+sql = "SELECT COUNT(*) FROM E_COMMANDE WHERE EMPLOYE_NO = 1"
+attendu = [[5]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 2, DATE '2004-02-01', DATE '2004-02-05', 9, 100);
+'''
+
+[[cas.verifs]]
+type = "call"
+titre = "transfert de 9 vers 2"
+plsql = "DECLARE n NUMBER; b NUMBER; BEGIN TRANSFERER_COMMANDES(9, 2, n); SELECT COUNT(*) INTO b FROM E_COMMANDE WHERE EMPLOYE_NO = 2; :r := n || '|' || b; END;"
+attendu = "1|3"

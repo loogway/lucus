@@ -1,0 +1,108 @@
+id = 14
+titre = "TP séance 1, questions 2 et 3 : parcourir les clients avec une boucle"
+chapitre = "6 - Structures de contrôle (TRAVAUX PRATIQUES séance 1)"
+pages = "61-62"
+difficulte = 2
+duree_min = 25
+notions = ["FOR i IN 1..n", "SELECT ... INTO dans une boucle", "IF dans une boucle", "COUNT(*) INTO"]
+style = "script"
+base = "exemples"
+relire = "p. 62 (énoncé du TP), p. 34-35 (SELECT INTO), p. 54 (FOR)"
+
+enonce = '''
+TP séance 1 (p. 62). Les numéros des clients se suivent sans trou (1, 2, 3, ...).
+SANS curseur (pas encore vu) : une boucle FOR sur les numéros, avec un SELECT ... INTO à chaque tour.
+
+Écrivez un bloc anonyme qui affiche :
+
+  Question 2 - une ligne par client, dans l'ordre des numéros :
+        Client <no> : <nom> - <ville>
+  puis une ligne de séparation, exactement :
+        --- Rabat ---
+  Question 3 - seulement les clients qui habitent Rabat, dans l'ordre des numéros :
+        Rabat : <nom>
+
+Le nombre de clients n'est PAS écrit dans le code : lisez-le d'abord avec SELECT COUNT(*) INTO.
+Avec les données de départ : 13 lignes « Client ... », le séparateur, puis 5 lignes « Rabat : ... ».
+'''
+
+indices = [
+  "SELECT COUNT(*) INTO v_nb FROM E_CLIENT;  puis  FOR i IN 1..v_nb LOOP ... END LOOP;",
+  "Dans la boucle : SELECT NOM, VILLE INTO v_nom, v_ville FROM E_CLIENT WHERE NO = i;  (le compteur i sert de numéro de client).",
+  "Question 3 : même boucle, mais l'affichage est dans un IF v_ville = 'Rabat' THEN ... END IF;",
+]
+
+solution = '''
+DECLARE
+  v_nb    NUMBER;                                -- nombre de clients, lu dans la base
+  v_nom   E_CLIENT.NOM%TYPE;
+  v_ville E_CLIENT.VILLE%TYPE;
+BEGIN
+  SELECT COUNT(*) INTO v_nb FROM E_CLIENT;       -- borne de la boucle : rien d'écrit en dur
+
+  FOR i IN 1..v_nb LOOP                          -- question 2 : i joue le rôle du numéro de client
+    SELECT NOM, VILLE INTO v_nom, v_ville
+    FROM   E_CLIENT
+    WHERE  NO = i;                               -- une seule ligne par tour
+    DBMS_OUTPUT.PUT_LINE('Client ' || i || ' : ' || v_nom || ' - ' || v_ville);
+  END LOOP;
+
+  DBMS_OUTPUT.PUT_LINE('--- Rabat ---');
+
+  FOR i IN 1..v_nb LOOP                          -- question 3 : même parcours, affichage filtré
+    SELECT NOM, VILLE INTO v_nom, v_ville
+    FROM   E_CLIENT
+    WHERE  NO = i;
+    IF v_ville = 'Rabat' THEN                    -- on n'affiche que les clients de Rabat
+      DBMS_OUTPUT.PUT_LINE('Rabat : ' || v_nom);
+    END IF;
+  END LOOP;
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  v_nom E_CLIENT.NOM%TYPE; v_ville E_CLIENT.VILLE%TYPE;
+BEGIN
+  FOR i IN 1..13 LOOP
+    SELECT NOM, VILLE INTO v_nom, v_ville FROM E_CLIENT WHERE NO = i;
+    DBMS_OUTPUT.PUT_LINE('Client ' || i || ' : ' || v_nom || ' - ' || v_ville);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('--- Rabat ---');
+  FOR i IN 1..13 LOOP
+    SELECT NOM, VILLE INTO v_nom, v_ville FROM E_CLIENT WHERE NO = i;
+    IF i IN (1, 2, 6, 8, 11) THEN DBMS_OUTPUT.PUT_LINE('Rabat : ' || v_nom); END IF;
+  END LOOP;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "output"
+titre = "13 clients, séparateur, 5 clients de Rabat"
+ordre = true
+nb_lignes = 19
+attendu = ['^Client 1 : Idrissi - Rabat\s*$', '^Client 2 : Soufiani - Rabat\s*$', '^Client 3 : Miliani - Casa\s*$', '^Client 12 : Chraibi - Marrakech\s*$', '^Client 13 : Bennani - Tanger\s*$', '^--- Rabat ---\s*$', '^Rabat : Idrissi\s*$', '^Rabat : Soufiani\s*$', '^Rabat : Doukkali\s*$', '^Rabat : Zahraoui\s*$', '^Rabat : Meknassi\s*$']
+interdit = ['^Rabat : Miliani', '^Rabat : Bennani']
+msg = "Attendu : 13 lignes « Client n : nom - ville », la ligne « --- Rabat --- », puis 5 lignes « Rabat : nom » (19 lignes)."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_CLIENT (NO, NOM, VILLE) VALUES (14, 'Aabid', 'Rabat');
+UPDATE E_CLIENT SET VILLE = 'Sale' WHERE NO = 2;
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "14 clients, séparateur, 5 clients de Rabat"
+ordre = true
+nb_lignes = 20
+attendu = ['^Client 2 : Soufiani - Sale\s*$', '^Client 14 : Aabid - Rabat\s*$', '^--- Rabat ---\s*$', '^Rabat : Idrissi\s*$', '^Rabat : Doukkali\s*$', '^Rabat : Aabid\s*$']
+interdit = ['^Rabat : Soufiani']
+msg = "Le nombre de clients et leur ville doivent être lus dans la base (COUNT(*), test sur la ville), pas écrits en dur."

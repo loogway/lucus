@@ -1,0 +1,114 @@
+id = 25
+titre = "TP curseurs, question 10 : FOR UPDATE et WHERE CURRENT OF"
+chapitre = "11 - Les curseurs (TRAVAUX PRATIQUES)"
+pages = "124-126, 132"
+difficulte = 3
+duree_min = 30
+notions = ["CURSOR ... FOR UPDATE", "verrouillage des lignes", "UPDATE ... WHERE CURRENT OF curseur", "COMMIT après la boucle"]
+style = "script"
+base = "exemples"
+relire = "p. 125 (objectif, conditions, précaution), p. 126 (exemple 8), p. 132 (énoncé de la question 10)"
+
+setup = '''
+CREATE TABLE E_RESULTAT (
+  NO          NUMBER(2),
+  LB_RESULTAT VARCHAR2(60),
+  VL_RESULTAT NUMBER(11,2)
+);
+'''
+
+enonce = '''
+Question 10 du TP (p. 132). La table E_RESULTAT est déjà créée.
+
+Écrivez un bloc anonyme qui, avec un curseur déclaré FOR UPDATE :
+  - abaisse de 30 % le PRIX_CONSEILLE des produits qui ne figurent sur AUCUNE ligne de commande
+    (la mise à jour se fait avec WHERE CURRENT OF) ;
+  - insère dans E_RESULTAT, pour chaque produit concerné :
+        NO           10
+        LB_RESULTAT  <numéro du produit> - <nom du produit> baisse de 30%
+        VL_RESULTAT  le prix conseillé AVANT la baisse
+  - valide à la fin.
+
+Exemple de ligne insérée :   10 | 7 - Webcam baisse de 30% | 400
+'''
+
+indices = [
+  "CURSOR c_produits IS SELECT NO, NOM, PRIX_CONSEILLE FROM E_PRODUIT WHERE NO NOT IN (SELECT PRODUIT_NO FROM E_LIGNE) FOR UPDATE;",
+  "Dans la boucle : UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 0.7 WHERE CURRENT OF c_produits;  (la ligne modifiée est celle que le curseur vient de lire).",
+  "Le COMMIT se place APRÈS la boucle : il libère les verrous posés par FOR UPDATE, et un FETCH après COMMIT échoue (ORA-01002).",
+]
+
+solution = '''
+DECLARE
+  CURSOR c_produits IS
+    SELECT NO, NOM, PRIX_CONSEILLE
+    FROM   E_PRODUIT
+    WHERE  NO NOT IN (SELECT PRODUIT_NO FROM E_LIGNE)    -- produits jamais commandés
+    FOR UPDATE;                                          -- verrouille les lignes du curseur dès l'ouverture
+BEGIN
+  FOR p IN c_produits LOOP
+    UPDATE E_PRODUIT
+    SET    PRIX_CONSEILLE = PRIX_CONSEILLE * 0.7         -- baisse de 30 %
+    WHERE  CURRENT OF c_produits;                        -- la ligne courante du curseur
+
+    INSERT INTO E_RESULTAT (NO, LB_RESULTAT, VL_RESULTAT)
+    VALUES (10, p.NO || ' - ' || p.NOM || ' baisse de 30%', p.PRIX_CONSEILLE);   -- p garde le prix d'avant
+  END LOOP;
+  COMMIT;                                                -- après la boucle : valide et libère les verrous
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  UPDATE E_PRODUIT SET PRIX_CONSEILLE = PRIX_CONSEILLE * 0.7 WHERE NO IN (7, 8);
+  INSERT INTO E_RESULTAT VALUES (10, '7 - Webcam baisse de 30%', 400);
+  INSERT INTO E_RESULTAT VALUES (10, '8 - Onduleur baisse de 30%', 3200);
+  COMMIT;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "session2"
+titre = "prix des produits jamais commandés baissés de 30 %"
+sql = "SELECT NO, PRIX_CONSEILLE FROM E_PRODUIT ORDER BY NO"
+attendu = [[1, 250], [2, 120], [3, 1800], [4, 1500], [5, 900], [6, 2400], [7, 280], [8, 2240]]
+msg = "Seuls les produits 7 et 8 (jamais commandés) baissent : 400 -> 280 et 3200 -> 2240. Vérifiez aussi le COMMIT."
+
+[[cas.verifs]]
+type = "session2"
+titre = "lignes de E_RESULTAT"
+sql = "SELECT NO, LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT ORDER BY LB_RESULTAT"
+attendu = [[10, "7 - Webcam baisse de 30%", 400], [10, "8 - Onduleur baisse de 30%", 3200]]
+msg = "VL_RESULTAT doit contenir le prix AVANT la baisse, et le libellé doit suivre exactement le modèle."
+
+[[cas.verifs]]
+type = "source"
+titre = "FOR UPDATE et WHERE CURRENT OF utilisés"
+exige = ['FOR\s+UPDATE', 'WHERE\s+CURRENT\s+OF\s+\w+']
+msg = "La question porte sur un curseur FOR UPDATE et une mise à jour WHERE CURRENT OF."
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_PRODUIT VALUES (9, 'Cable RJ45', 'Cable 3 m', 30);
+INSERT INTO E_LIGNE VALUES (3, 10, 8, 3200, 1);
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "autres produits concernés"
+sql = "SELECT NO, PRIX_CONSEILLE FROM E_PRODUIT WHERE NO >= 7 ORDER BY NO"
+attendu = [[7, 280], [8, 3200], [9, 21]]
+msg = "Les produits concernés doivent être trouvés par la requête du curseur, pas écrits en dur."
+
+[[cas.verifs]]
+type = "session2"
+titre = "lignes de E_RESULTAT pour ces produits"
+sql = "SELECT NO, LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT ORDER BY LB_RESULTAT"
+attendu = [[10, "7 - Webcam baisse de 30%", 400], [10, "9 - Cable RJ45 baisse de 30%", 30]]

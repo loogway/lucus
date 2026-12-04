@@ -1,0 +1,146 @@
+id = 22
+titre = "TP exceptions, exercice 1 : rapport des commandes d'un client"
+chapitre = "10 - Gestion des exceptions (TRAVAUX PRATIQUES)"
+pages = "140-141"
+difficulte = 2
+duree_min = 25
+notions = ["SELECT INTO + exceptions", "ZERO_DIVIDE ou exception utilisateur", "INSERT du résultat dans une table", "aucun effet en cas d'erreur"]
+style = "script"
+base = "exemples"
+relire = "p. 141 (énoncé), p. 137-139 (exceptions)"
+
+setup = '''
+CREATE TABLE E_RESULTAT (
+  NO          NUMBER(2),
+  LB_RESULTAT VARCHAR2(60),
+  VL_RESULTAT NUMBER(11,2)
+);
+'''
+
+enonce = '''
+Exercice 1 du TP (p. 141). La table E_RESULTAT (NO, LB_RESULTAT, VL_RESULTAT) est déjà créée.
+
+Écrivez un bloc anonyme qui :
+  - lit un numéro de client (&NUMERO) ;
+  - recherche le NOM du client ;
+  - calcule   rapport = Mt_Commandes / Mt_Client
+        Mt_Commandes = montant total de TOUTES les commandes de la table
+        Mt_Client    = montant total des commandes DE CE CLIENT (0 s'il n'en a pas) ;
+  - insère dans E_RESULTAT :
+        NO           1
+        LB_RESULTAT  Rapport des commandes du client <nom>
+        VL_RESULTAT  le rapport
+    et valide (COMMIT).
+
+Exceptions à gérer (le bloc ne doit jamais finir sur une erreur ORA, et dans ces deux cas RIEN n'est inséré) :
+  - numéro de client erroné       ->  affiche   Numero de client errone
+  - Mt_Client = 0                 ->  affiche   Aucune commande pour ce client
+'''
+
+indices = [
+  "Trois SELECT ... INTO : le nom du client (NO_DATA_FOUND si le numéro est faux), SUM(TOTAL) de toute la table, NVL(SUM(TOTAL), 0) pour le client.",
+  "Mt_Client = 0 : soit vous laissez la division lever ZERO_DIVIDE, soit vous déclarez votre exception et la levez avec RAISE. Les deux sont acceptés.",
+  "L'INSERT et le COMMIT sont APRÈS le calcul : si une exception est levée avant, ils ne sont jamais exécutés.",
+]
+
+solution = '''
+DECLARE
+  v_numero       E_CLIENT.NO%TYPE := &NUMERO;
+  v_nom          E_CLIENT.NOM%TYPE;
+  v_mt_commandes NUMBER;                         -- total de toutes les commandes
+  v_mt_client    NUMBER;                         -- total des commandes du client
+  v_rapport      NUMBER;
+BEGIN
+  SELECT NOM INTO v_nom FROM E_CLIENT WHERE NO = v_numero;        -- numéro erroné : NO_DATA_FOUND
+
+  SELECT SUM(TOTAL) INTO v_mt_commandes FROM E_COMMANDE;
+  SELECT NVL(SUM(TOTAL), 0) INTO v_mt_client                      -- 0 et non NULL si aucune commande
+  FROM   E_COMMANDE
+  WHERE  CLIENT_NO = v_numero;
+
+  v_rapport := v_mt_commandes / v_mt_client;                      -- Mt_Client = 0 : ZERO_DIVIDE
+
+  INSERT INTO E_RESULTAT (NO, LB_RESULTAT, VL_RESULTAT)           -- atteint seulement si tout a réussi
+  VALUES (1, 'Rapport des commandes du client ' || v_nom, v_rapport);
+  COMMIT;
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Numero de client errone');
+  WHEN ZERO_DIVIDE THEN
+    DBMS_OUTPUT.PUT_LINE('Aucune commande pour ce client');
+END;
+/
+'''
+
+piege = '''
+DECLARE
+  v_numero NUMBER := &NUMERO;
+BEGIN
+  IF v_numero = 6 THEN
+    INSERT INTO E_RESULTAT VALUES (1, 'Rapport des commandes du client Doukkali', 2.23); COMMIT;
+  ELSIF v_numero = 5 THEN DBMS_OUTPUT.PUT_LINE('Aucune commande pour ce client');
+  ELSE DBMS_OUTPUT.PUT_LINE('Numero de client errone');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "NUMERO = 6"
+entrees = { NUMERO = "6" }
+
+[[cas.verifs]]
+type = "session2"
+titre = "rapport inséré et validé"
+sql = "SELECT NO, LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT"
+attendu = [[1, "Rapport des commandes du client Doukkali", 2.23]]
+msg = "Attendu dans E_RESULTAT (vu d'une autre session) : 1 | Rapport des commandes du client Doukkali | 2,23  (1036430 / 465000)."
+
+[[cas]]
+nom = "numéro erroné"
+entrees = { NUMERO = "99" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "numéro erroné signalé"
+ora = 0
+sortie = ['^Numero de client errone\s*$']
+
+[[cas.verifs]]
+type = "session2"
+titre = "rien n'est inséré"
+sql = "SELECT COUNT(*) FROM E_RESULTAT"
+attendu = [[0]]
+
+[[cas]]
+nom = "client sans commande"
+entrees = { NUMERO = "5" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "Mt_Client = 0 signalé"
+ora = 0
+sortie = ['^Aucune commande pour ce client\s*$']
+msg = "Le client 5 n'a pas de commande. Si rien ne s'affiche, Mt_Client vaut NULL au lieu de 0 : il manque NVL."
+
+[[cas.verifs]]
+type = "session2"
+titre = "rien n'est inséré"
+sql = "SELECT COUNT(*) FROM E_RESULTAT"
+attendu = [[0]]
+msg = "En cas d'erreur, aucune ligne ne doit être insérée dans E_RESULTAT."
+
+[[cas]]
+nom = "données modifiées"
+cache = true
+entrees = { NUMERO = "5" }
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 100000);
+'''
+
+[[cas.verifs]]
+type = "session2"
+titre = "rapport calculé sur d'autres données"
+sql = "SELECT NO, LB_RESULTAT, VL_RESULTAT FROM E_RESULTAT"
+attendu = [[1, "Rapport des commandes du client Tazi", 11.36]]
+msg = "Le rapport doit être calculé à partir de la base : 1136430 / 100000 = 11,36."

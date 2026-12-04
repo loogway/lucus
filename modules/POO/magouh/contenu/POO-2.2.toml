@@ -1,0 +1,51 @@
+a_retenir = "Approche fonctionnelle : on part des TRAITEMENTS et on découpe la fonction globale en sous-fonctions (top-down). Les données sont à part et partagées : un changement de données touche beaucoup de fonctions."
+fiche = '''
+APPROCHE FONCTIONNELLE (p. 29) : le système = un ensemble de FONCTIONS qui transforment des données.
+   Décomposition DESCENDANTE (top-down) : fonction principale -> sous-fonctions -> ... -> fonctions simples à programmer.
+   Méthodes / notations : SADT / SA (analyse structurée), DFD, programmation structurée. Style procédural (C, Pascal).
+
+EXEMPLE (p. 32) : « Gérer la bibliothèque » -> Gérer les prêts (enregistrer emprunt / retour), Gérer le catalogue (ajouter / rechercher
+   un livre), Gérer les adhérents (inscrire, calculer les retards). On obtient un ARBRE de fonctions ; les données sont stockées à part.
+
+DFD - diagramme de flux de données (p. 35)
+   cercle = traitement      rectangle = entité externe      rectangle ouvert = stock de données (D1 : Livres)      flèche = flux
+   Le DFD montre comment les données CIRCULENT ; il ne dit pas quelles classes existent.
+
+FORCES (p. 45) : simple, intuitive ; bonne pour petits programmes et traitements par lots ; lien direct avec les procédures.
+LIMITES : fonctions et données SÉPARÉES ; un changement de structure de données touche beaucoup de fonctions ;
+   mauvaise réutilisation, maintenance difficile des gros systèmes ; les fonctions changent plus vite que les objets du domaine.
+Wirth : « Algorithmes + structures de données = programmes ».
+
+Piège classique : croire que le DFD montre des classes ou l'ordre d'exécution. Il montre la circulation des données.
+'''
+memo = [
+  "Fonctionnelle = top-down, arbre de fonctions, données à part.",
+  "DFD : cercle traitement, rectangle entité externe, rectangle ouvert stock, flèche flux.",
+  "Bonne pour un petit traitement par lots (paie, script de fichiers).",
+  "Limite : ajouter un type d'adhérent oblige à modifier plusieurs fonctions.",
+]
+pieges = ["Confondre stock de données (rectangle ouvert) et entité externe (rectangle)."]
+
+[[quiz]]
+q = "Dans un DFD, un rectangle ouvert représente :"
+choix = ["un traitement", "une entité externe", "un stock de données", "une classe"]
+bonne = 3
+expl = "Cercle = traitement, rectangle = entité externe, rectangle ouvert = stock, flèche = flux (p. 35)."
+
+[[quiz]]
+q = "La principale limite de l'approche fonctionnelle est que :"
+choix = ["elle est trop compliquée pour les petits programmes", "fonctions et données sont séparées : un changement de données touche beaucoup de fonctions", "elle impose UML", "elle ne permet pas d'écrire des procédures"]
+bonne = 2
+expl = "p. 45 : séparation fonctions / données, réutilisation et maintenance difficiles pour les gros systèmes."
+
+[[quiz]]
+q = "Pour quel projet l'approche fonctionnelle reste-t-elle un bon choix ?"
+choix = ["Une application mobile interactive", "Un script qui trie et renomme des fichiers", "Un gros système évolutif avec une grande équipe", "Un système d'information de gestion"]
+bonne = 2
+expl = "Petit traitement simple, peu d'évolution (tableau p. 99, exercice 2.3)."
+
+[[quiz]]
+q = "La décomposition fonctionnelle est :"
+choix = ["ascendante (bottom-up)", "descendante (top-down)", "itérative", "orientée données"]
+bonne = 2
+expl = "On part de la fonction principale et on la découpe de plus en plus finement (p. 29)."

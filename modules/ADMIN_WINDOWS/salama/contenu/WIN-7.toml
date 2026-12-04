@@ -1,0 +1,103 @@
+a_retenir = "Une GPO applique des réglages automatiquement aux utilisateurs ou aux ordinateurs. Ordre : Local, Site, Domaine, OU (LSDOU) ; en cas de conflit, la dernière appliquée, donc la plus proche de l'objet, gagne. Profils : local (sur le PC), errant (sur le serveur), obligatoire (figé)."
+fiche = '''
+PARTIE A : LES GPO (p. 52)
+   L'IMAGE : le règlement intérieur, distribué tout seul à tout le monde. Plus besoin de passer sur chaque PC.
+
+   2 TYPES, SELON LA CIBLE
+   Stratégie UTILISATEUR   suit la personne, sur tous les PC         interdire le Panneau de configuration, script de connexion
+   Stratégie ORDINATEUR    suit la machine, pour tous ses usagers    pare-feu, installer un logiciel
+   Nuance : le cours range « imposer un fond d'écran » côté ordinateur ; dans la vraie console, ce réglage est côté utilisateur.
+
+   L'ORDRE : L S D O U (à réciter)
+   1. LOCAL    2. SITE    3. DOMAINE    4. OU (parent, puis enfant)
+   Chaque étape peut écraser la précédente -> en cas de CONFLIT, la plus proche de l'objet (l'OU) gagne.
+   SANS conflit, tout s'additionne.
+
+   L'HÉRITAGE
+   Une GPO liée au domaine descend dans toutes les OU.
+   BLOQUER L'HÉRITAGE   posé sur une OU : elle refuse les GPO venues d'au-dessus.
+   ENFORCED (Forcé)     posé sur une GPO : elle s'impose malgré tout.      Complément : Forcé BAT le blocage d'héritage.
+
+   LES COMMANDES (vues dans le TP final, absentes du support)
+   gpupdate /force      appliquer tout de suite           gpresult /r          les GPO réellement reçues
+   gpresult /h rapport.html    le rapport complet         gpmc.msc  la console        gpedit.msc  la GPO LOCALE
+   Une GPO se lie à un site, un domaine ou une OU, jamais à un groupe. On la FILTRE ensuite sur un groupe de sécurité.
+
+EXERCICE CORRIGÉ : « Domaine : fond d'écran bleu. OU Compta : fond d'écran rouge. Sara est dans l'OU Compta. »
+   -> ROUGE (l'OU passe en dernier).        Si la GPO du domaine est FORCÉE -> BLEU.
+   Si l'OU Compta bloque l'héritage et n'a pas de GPO -> aucun des deux, sauf si celle du domaine est forcée.
+
+PARTIE B : LES PROFILS (p. 53-56)
+   Profil = Documents, Bureau, fond d'écran, réglages des applications.
+
+                     LOCAL                    ERRANT (itinérant)               OBLIGATOIRE
+   Stocké où ?       C:\Users\nom             serveur \\DC\Profils\%username%  serveur, version spéciale de l'errant
+   Suit la personne  NON                      OUI, sur tout PC du domaine      OUI, mais identique pour tous
+   Changements       gardés sur ce PC         synchronisés à la DÉCONNEXION    PERDUS à la déconnexion
+   Avantage          rapide, simple           mobilité, sauvegarde centrale    sécurité, postes publics, support simple
+   Inconvénient      PC en panne = perdu      lent si gros profil ou réseau    aucune personnalisation
+                                              faible ; coupure = non synchronisé
+
+   Profil local : créé à la première connexion à partir de C:\Users\Default.
+   Profil errant : TÉLÉCHARGÉ à la connexion, renvoyé au serveur à la déconnexion, gardé en cache dans C:\Users\nom.
+   Complément : pour rendre un profil obligatoire, on renomme NTUSER.DAT en NTUSER.MAN (MAN = mandatory).
+
+QUEL PROFIL CHOISIR ?    PC à la maison -> local      employé qui change de poste -> errant      salle de TP, borne -> obligatoire
+'''
+memo = [
+  "LSDOU : Local, Site, Domaine, OU ; la dernière gagne.",
+  "Sans conflit, les GPO s'additionnent.",
+  "Bloquer l'héritage = sur l'OU ; Enforced = sur la GPO, et il gagne.",
+  "gpupdate /force applique ; gpresult /r vérifie.",
+  "Local = C:\\Users ; errant = serveur ; obligatoire = rien n'est gardé.",
+  "Errant : synchronisé à la déconnexion.",
+]
+pieges = ["Croire que la GPO du domaine bat celle de l'OU : c'est l'inverse, sauf si elle est forcée.", "Croire qu'un profil errant se synchronise en continu.", "Confondre stratégie ordinateur et stratégie utilisateur.", "Vouloir lier une GPO à un groupe."]
+
+[[quiz]]
+q = "Dans quel ordre les GPO s'appliquent-elles ?"
+choix = ["Domaine, OU, Site, Local", "OU, Domaine, Site, Local", "Local, Site, Domaine, OU", "Site, Local, OU, Domaine"]
+bonne = 3
+expl = "Page 52 : LSDOU."
+
+[[quiz]]
+q = "Le domaine autorise le Panneau de configuration, l'OU RH l'interdit. Pour un utilisateur de RH ?"
+choix = ["Autorisé, le domaine est au-dessus", "Interdit, l'OU est la plus proche", "Les deux s'annulent", "C'est la GPO locale qui décide"]
+bonne = 2
+expl = "Page 52 : en cas de conflit, la plus proche de l'objet l'emporte."
+
+[[quiz]]
+q = "Même situation, mais la GPO du domaine est « Enforced ». Résultat ?"
+choix = ["Interdit", "Interdit seulement après redémarrage", "Aucune GPO ne s'applique", "Autorisé : la GPO forcée s'impose"]
+bonne = 4
+expl = "Page 52 : Enforced force la GPO venue du dessus."
+
+[[quiz]]
+q = "Dans une salle de TP, chaque étudiant doit retrouver un bureau identique et rien ne doit être conservé. Quel profil ?"
+choix = ["Obligatoire", "Errant", "Local", "Administrateur"]
+bonne = 1
+expl = "Page 55."
+
+[[quiz]]
+q = "Quand les changements d'un profil errant sont-ils envoyés au serveur ?"
+choix = ["À chaque fichier enregistré", "Une fois par semaine", "À la déconnexion", "Jamais"]
+bonne = 3
+expl = "Page 54 : d'où le risque en cas de coupure brutale."
+
+[[quiz]]
+q = "Tu veux installer un logiciel sur tous les PC d'une salle, quel que soit l'utilisateur. Quel type de stratégie ?"
+choix = ["Stratégie utilisateur", "Stratégie ordinateur", "Profil errant", "Profil obligatoire"]
+bonne = 2
+expl = "Page 52 : elle vise la machine."
+
+[[quiz]]
+q = "Quelle commande montre les GPO réellement appliquées à ton poste ?"
+choix = ["gpupdate /force", "ipconfig /all", "gpedit.msc", "gpresult /r"]
+bonne = 4
+expl = "Vu dans le TP final. gpupdate /force les applique, gpresult les montre."
+
+[[quiz]]
+q = "À partir de quoi Windows crée-t-il un nouveau profil local ?"
+choix = ["C:\\Users\\Default", "C:\\Windows\\SYSVOL", "C:\\Windows\\NTDS", "\\\\DC\\Profils"]
+bonne = 1
+expl = "Page 53 : le profil modèle."

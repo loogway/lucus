@@ -1,0 +1,88 @@
+id = 3
+titre = "Procédure stockée : suppression en cascade et erreur applicative"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_3.sql"
+
+enonce = '''
+    Créez la procédure stockée   SUPPRIMER_COMMANDE (p_no IN NUMBER)   qui :
+      - si aucune commande ne porte ce numéro : lève l'erreur ORA-20070 ;
+      - sinon supprime d'abord les lignes de la commande (E_LIGNE), puis la commande (E_COMMANDE), et affiche :
+            Commande <no> supprimee (<nombre de lignes supprimées> ligne(s))
+    Pas de COMMIT dans la procédure.
+    Exemple : SUPPRIMER_COMMANDE(7) affiche   Commande 7 supprimee (2 ligne(s))
+    Mettez l'ordre CREATE OR REPLACE PROCEDURE complet (terminé par /) dans le fichier réponse.
+'''
+
+solution = '''
+CREATE OR REPLACE PROCEDURE SUPPRIMER_COMMANDE (p_no IN NUMBER) IS
+  v_existe NUMBER;
+  v_lignes NUMBER;
+BEGIN
+  SELECT COUNT(*) INTO v_existe FROM E_COMMANDE WHERE NO = p_no;   -- contrôle avant toute suppression
+  IF v_existe = 0 THEN
+    RAISE_APPLICATION_ERROR(-20070, 'Commande ' || p_no || ' inexistante');
+  END IF;
+
+  DELETE FROM E_LIGNE WHERE COMMANDE_NO = p_no;                    -- table fille d'abord (clé étrangère)
+  v_lignes := SQL%ROWCOUNT;                                        -- à lire tout de suite, avant le DELETE suivant
+  DELETE FROM E_COMMANDE WHERE NO = p_no;                          -- puis la table mère
+
+  DBMS_OUTPUT.PUT_LINE('Commande ' || p_no || ' supprimee (' || v_lignes || ' ligne(s))');
+END SUPPRIMER_COMMANDE;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE PROCEDURE SUPPRIMER_COMMANDE (p_no IN NUMBER) IS
+BEGIN
+  DELETE FROM E_LIGNE WHERE COMMANDE_NO = p_no;
+  DELETE FROM E_COMMANDE WHERE NO = p_no;
+  IF SQL%NOTFOUND THEN RAISE_APPLICATION_ERROR(-20070, 'inexistante'); END IF;
+  DBMS_OUTPUT.PUT_LINE('Commande ' || p_no || ' supprimee (' || SQL%ROWCOUNT || ' ligne(s))');
+END;
+/
+'''
+
+[[cas]]
+nom = "données de départ"
+
+[[cas.verifs]]
+type = "output"
+titre = "message avec le nombre de lignes"
+plsql = "BEGIN SUPPRIMER_COMMANDE(7); END;"
+nb_lignes = 1
+attendu = ['^Commande 7 supprimee \(2 ligne\(s\)\)\s*$']
+
+[[cas.verifs]]
+type = "dml"
+titre = "commande et lignes réellement supprimées"
+dml = ["BEGIN SUPPRIMER_COMMANDE(7); END;"]
+sql = "SELECT (SELECT COUNT(*) FROM E_COMMANDE WHERE NO = 7), (SELECT COUNT(*) FROM E_LIGNE WHERE COMMANDE_NO = 7), (SELECT COUNT(*) FROM E_LIGNE) FROM DUAL"
+attendu = [[0, 0, 13]]
+
+[[cas.verifs]]
+type = "raises"
+titre = "commande inexistante : ORA-20070"
+plsql = "BEGIN SUPPRIMER_COMMANDE(99); END;"
+ora = 20070
+
+[[cas.verifs]]
+type = "dml"
+titre = "pas de COMMIT dans la procédure"
+dml = ["BEGIN SUPPRIMER_COMMANDE(2); ROLLBACK; END;"]
+sql = "SELECT COUNT(*) FROM E_COMMANDE WHERE NO = 2"
+attendu = [[1]]
+
+[[cas]]
+nom = "autres données"
+cache = true
+avant = '''
+INSERT INTO E_COMMANDE VALUES (11, 5, DATE '2004-02-01', DATE '2004-02-05', 1, 100);
+'''
+
+[[cas.verifs]]
+type = "output"
+titre = "commande sans ligne"
+plsql = "BEGIN SUPPRIMER_COMMANDE(11); END;"
+attendu = ['^Commande 11 supprimee \(0 ligne\(s\)\)\s*$']

@@ -1,0 +1,176 @@
+SOURCE : ressources/TP_Base de données avancées _transactions.pdf
+
+
+===== page 1 =====
+Base de données
+avancées
+TP:Transactions
+3-ème Année Filière : Sciences de
+l'Ingénieur
+Option : Génie Informatique
+Formation Du Temps Aménagé
+Année Universitaire : 2026/2027
+Pr.ENNEJJAI Imane
+Exercice 1 – Modification du salaire d'un employé
+Le responsable RH souhaite augmenter le salaire d'un employé.
+Écrire un bloc PL/SQL qui :
+1. Demande de traiter l'employé ayant l'identifiant 10.
+2. Augmente son salaire de 15 %.
+3. Affiche l'ancien et le nouveau salaire.
+4. Si le nouveau salaire est inférieur à 5 000, annule la modification avec ROLLBACK.
+5. Sinon, valide la modification avec COMMIT.
+6. Affiche un message indiquant si la transaction a été validée ou annulée.
+Exercice 2 – Modification de plusieurs employés
+Le responsable décide d'augmenter de 10 % les salaires des employés du service numéro
+2.
+Écrire un bloc PL/SQL qui :
+1. Modifie les salaires des employés du service 2.
+2. Récupère le nombre d'employés concernés grâce à SQL%ROWCOUNT.
+3. Affiche le nombre de salariés modifiés.
+4. Si aucun employé n'est concerné, déclenche une exception personnalisée.
+5. En cas d'erreur, annule toutes les modifications.
+6. Si l'opération réussit, valide la transaction.
+Exercice 3 – Utilisation de SAVEPOINT
+Une entreprise souhaite réaliser trois opérations successives :
+1. Modifier la ville du client numéro 1 en 'Rabat'.
+2. Créer un point de sauvegarde nommé SP_CLIENT.
+3. Augmenter de 10 % le salaire de l'employé numéro 5.
+4. Créer un deuxième point de sauvegarde nommé SP_EMPLOYE.
+5. Modifier le nom du service numéro 2.
+6. Annuler uniquement la troisième opération en revenant au point SP_EMPLOYE.
+===== page 2 =====
+Base de données
+avancées
+TP:Transactions
+3-ème Année Filière : Sciences de
+l'Ingénieur
+Option : Génie Informatique
+Formation Du Temps Aménagé
+Année Universitaire : 2026/2027
+Pr.ENNEJJAI Imane
+7. Valider les deux premières opérations avec COMMIT.
+Travail demandé :
+Écrire un bloc PL/SQL qui réalise ces opérations et affiche un message après chaque étape.
+Exercice 4 – Gestion d'une erreur pendant une
+transaction
+Écrire un bloc PL/SQL qui :
+1. Augmente de 5 % le salaire de tous les employés.
+2. Modifie la ville du client numéro 1.
+3. Tente de modifier le salaire d'un employé inexistant.
+4. Déclenche une exception si l'employé n'existe pas.
+5. Annule toutes les modifications en cas d'erreur.
+6. Affiche un message explicatif.
+Exercice 5 – Gestion de plusieurs SAVEPOINT
+Une entreprise souhaite effectuer les opérations suivantes :
+1. Augmenter de 5 % les salaires de tous les employés.
+2. Créer SP1.
+3. Modifier la ville des clients de Rabat en Casablanca.
+4. Créer SP2.
+5. Augmenter de 10 % le salaire des employés du service 1.
+6. Créer SP3.
+7. Modifier le nom du service numéro 3.
+8. En cas de problème, revenir au point SP2.
+9. Valider les modifications restantes.
+Travail demandé :
+Écrire le bloc PL/SQL correspondant. Afficher le nombre de lignes modifiées après chaque
+opération.
+===== page 3 =====
+Base de données
+avancées
+TP:Transactions
+3-ème Année Filière : Sciences de
+l'Ingénieur
+Option : Génie Informatique
+Formation Du Temps Aménagé
+Année Universitaire : 2026/2027
+Pr.ENNEJJAI Imane
+Exercice 6 – Transfert d'un employé entre deux
+services
+Un employé doit être transféré du service 1 vers le service 2.
+Écrire un bloc PL/SQL qui :
+1. Vérifie que l'employé existe.
+2. Vérifie que le service de destination existe.
+3. Crée un point de sauvegarde SP_TRANSFERT.
+4. Modifie le service de l'employé.
+5. Augmente son salaire de 8 %.
+6. Si une erreur survient pendant le transfert, revient au point de sauvegarde.
+7. Si toutes les opérations réussissent, valide la transaction.
+8. Affiche le résultat du transfert.
+Exercice 7 – Suppression conditionnelle d'un client
+Écrire un bloc PL/SQL qui :
+1. Supprime le client numéro 20.
+2. Récupère le nombre de lignes supprimées.
+3. Si aucune ligne n'a été supprimée, affiche un message.
+4. Si le client existe, vérifie une condition métier : le client doit avoir une ville
+renseignée.
+5. Si la condition n'est pas respectée, annule la suppression.
+6. Sinon, valide la transaction.
+Exercice 8 – Transaction avec exception personnalisée
+Un responsable souhaite accorder une prime à un employé.
+Règles :
+● Si le salaire est inférieur à 5 000, la prime est de 1 000.
+● Si le salaire est compris entre 5 000 et 10 000, la prime est de 500.
+● Si le salaire dépasse 10 000, aucune prime n'est accordée.
+Écrire un bloc PL/SQL qui :
+===== page 4 =====
+Base de données
+avancées
+TP:Transactions
+3-ème Année Filière : Sciences de
+l'Ingénieur
+Option : Génie Informatique
+Formation Du Temps Aménagé
+Année Universitaire : 2026/2027
+Pr.ENNEJJAI Imane
+1. Récupère le salaire de l'employé numéro 15.
+2. Crée un point de sauvegarde SP_PRIME.
+3. Calcule la prime selon les règles.
+4. Met à jour le salaire en ajoutant la prime.
+5. Si l'employé n'existe pas, déclenche une exception personnalisée.
+6. En cas d'erreur, annule les modifications.
+7. Sinon, valide la transaction.
+Exercice 9 – Simulation d'une opération RH complète
+Une entreprise souhaite effectuer une opération de gestion des ressources humaines.
+Le traitement comprend :
+1. Augmenter de 10 % le salaire des employés du service 1.
+2. Créer SP_AUGMENTATION.
+3. Modifier la ville du client numéro 10.
+4. Créer SP_CLIENT.
+5. Modifier le nom du service numéro 2.
+6. Vérifier que les trois opérations ont bien été exécutées.
+7. Si le service numéro 2 n'existe pas, revenir au point SP_AUGMENTATION.
+8. Si toutes les opérations réussissent, valider la transaction.
+9. Afficher un bilan des opérations.
+Exercice 10 – Mini-projet : Système de gestion des
+opérations de l'entreprise
+Une entreprise souhaite automatiser une opération de gestion impliquant les tables
+E_CLIENT, E_EMPLOYE et E_SERVICES.
+Le programme doit :
+1. Vérifier l'existence d'un client.
+2. Vérifier l'existence d'un employé.
+3. Vérifier l'existence du service de destination.
+4. Créer un point de sauvegarde.
+5. Modifier la ville du client.
+6. Transférer l'employé vers le nouveau service.
+7. Augmenter son salaire de 5 %.
+8. Si une erreur survient, annuler les modifications.
+===== page 5 =====
+Base de données
+avancées
+TP:Transactions
+3-ème Année Filière : Sciences de
+l'Ingénieur
+Option : Génie Informatique
+Formation Du Temps Aménagé
+Année Universitaire : 2026/2027
+Pr.ENNEJJAI Imane
+9. Si toutes les opérations réussissent, valider la transaction.
+10. Afficher un compte rendu final.
+Contraintes techniques :
+● Utiliser au minimum deux blocs BEGIN ... END.
+● Utiliser SELECT INTO.
+● Utiliser SQL%ROWCOUNT.
+● Utiliser au moins un SAVEPOINT.
+● Utiliser ROLLBACK TO SAVEPOINT.
+● Utiliser COMMIT.
+● Gérer NO_DATA_FOUND et une exception personnalisée.

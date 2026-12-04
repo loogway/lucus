@@ -1,0 +1,177 @@
+SOURCE : ressources/NFS - TP.pdf
+
+
+===== page 1 =====
+Guide d’installation & configuration 
+NFS
+Installation NFS et Premiere configuration/test
+1. Préparation des deux machines
+Assure-toi que les deux machines se voient :
+# ping -c 3 192.168.56.10 # depuis le client vers le serveur
+# ping -c 3 192.168.56.11 # depuis le serveur vers le client
+ 
+2. Installation du serveur NFS
+a) Installer le service NFS
+# sudo apt update
+# sudo apt install nfs-kernel-server -y
+b) Créer le dossier à partager
+# sudo mkdir -p /srv/partage
+# sudo chown nobody:nogroup /srv/partage
+# sudo chmod 777 /srv/partage
+c) Configurer le fichier d’exports
+Édite le fichier :
+sudo nano /etc/exports
+Ajoute :
+/srv/partage 192.168.56.0/24(rw,sync,no_subtree_check)
+➢ /srv/partage → le dossier partagé
+➢ 192.168.56.0/24 → plage réseau autorisée
+➢ (rw,sync,no_subtree_check) → options d’accès :
+• rw → lecture/écriture
+• sync → écriture immédiate sur disque
+• no_subtree_check → évite des vérifications inutiles
+===== page 2 =====
+d) Exporter le partage
+Recharge la configuration :
+# sudo exportfs -ra
+Vérifie :
+# sudo exportfs -v
+e) Démarrer le service
+# sudo systemctl enable nfs-kernel-server
+# sudo systemctl restart nfs-kernel-server
+# sudo systemctl status nfs-kernel-server
+3. Installation du client NFS
+a) Installer le client
+# sudo apt update
+# sudo apt install nfs-common -y
+b) Créer le dossier de montage
+# sudo mkdir -p /mnt/partage
+4. Tester la connexion et le montage
+a) Découvrir les partages disponibles
+showmount -e 192.168.56.10
+Résultat attendu :
+Export list for 192.168.56.10:
+/srv/partage 192.168.56.0/24
+b) Monter le partage
+# sudo mount 192.168.56.10:/srv/partage /mnt/partage
+Vérifie :
+# df -h | grep partage
+5. Test du partage
+===== page 3 =====
+Sur le client :
+# cd /mnt/partage
+# touch test-client.txt
+# echo "Bonjour Hightech" > test-client.txt
+# ls -l
+ 
+Sur le serveur :
+# ls -l /srv/partage
+# cat /srv/partage/test-client.txt
+Tu dois voir le même fichier avec le contenu :
+Bonjour Hightech
+▪ Test inverse :
+Crée un fichier sur le serveur :
+# echo "Depuis le serveur" > /srv/partage/test-serveur.txt
+Et vérifie sur le client :
+# ls -l /mnt/partage
+# cat /mnt/partage/test-serveur.txt
+6. Montage automatique 
+Pour monter le partage automatiquement à chaque démarrage, ajoute dans /etc/fstab :
+192.168.56.10:/srv/partage /mnt/partage nfs defaults 0 0
+Puis teste :
+# sudo umount /mnt/partage
+# sudo mount -a
+===== page 4 =====
+Sécurisation du partage NFS et contrôle par utilisateur
+a) Restreindre les accès par adresse IP
+Sur le serveur NFS, édite /etc/exports :
+# sudo nano /etc/exports
+Remplace l’entrée existante par :
+/srv/partage 192.168.56.11(rw,sync,root_squash,no_subtree_check)
+Seul le client 192.168.56.11 pourra accéder au partage.
+Tout autre client sera refusé.
+Recharge la configuration :
+# sudo exportfs -ra
+Vérifie :
+# sudo exportfs -v
+b) Protéger le serveur contre les privilèges root
+Par défaut, l’option root_squash est activée, mais vérifions-la explicitement.
+/srv/partage 192.168.56.11(rw,sync,root_squash,no_subtree_check)
+Cela empêche le root du client d’avoir les mêmes privilèges root sur le serveur.
+Les fichiers créés par root sur le client apparaîtront comme appartenant à nobody:nogroup sur 
+le serveur.
+Test côté client :
+# sudo mount 192.168.56.10:/srv/partage /mnt/partage
+# sudo touch /mnt/partage/test_root.txt
+# ls -l /mnt/partage/test_root.txt
+Sur le serveur :
+# ls -l /srv/partage
+➔ Le fichier appartient à nobody, preuve que root_squash fonctionne
+c) Créer un utilisateur spécifique (Ahmed)
+Sur le serveur :
+# sudo useradd -u 1001 ahmed
+# sudo passwd ahmed
+===== page 5 =====
+# sudo mkdir -p /srv/partage2
+# sudo chown ahmed:ahmed /srv/partage2
+# sudo chmod 700 /srv/partage2
+➔ Seul Ahmed (UID=1001) pourra accéder à ce répertoire.
+# sudo nano /etc/exports
+Ajoute :
+/srv/partage 192.168.13.132(rw,sync,root_squash,no_subtree_check)
+Avec :
+Rw : Lecture/écriture autorisées pour les utilisateurs autorisés
+Sync : Les données sont écrites immédiatement sur le disque (plus sûr)
+root_squash : Le root du client est mappé sur nobody (empêche les accès root distants)
+no_subtree_check : Évite certaines vérifications inutiles, améliore la stabilité
+Donc :
+• Ahmed pourra écrire car il est propriétaire du dossier /srv/partage.
+• root du client ne pourra pas écrire (sécurité assurée).
+• Les autres utilisateurs non autorisés ne verront rien.
+d) Répliquer l’utilisateur sur le client
+Sur le client :
+# sudo useradd -u 1001 ahmed
+# sudo passwd ahmed
+# sudo mkdir -p /mnt/partage2
+# sudo mount 192.168.56.10:/srv/partage2 /mnt/partage2
+e) Tester l’accès utilisateur
+En tant qu’Ahmed :
+# su - ahmed
+# cd /mnt/partage2
+# touch fichier_ahmed.txt
+# echo "Créé par Ahmed via NFS" > fichier_ahmed.txt
+# ls -l
+===== page 6 =====
+➔ Le fichier est créé avec succès.
+Sur le serveur :
+# ls -l /srv/partage2
+➔ Le fichier appartient à ahmed:ahmed.
+En tant qu’un autre utilisateur :
+# su - autreuser
+# cd /mnt/partage
+# touch test.txt
+➔ Résultat attendu :
+touch: cannot touch 'test.txt': Permission denied
+➔ Cela prouve que les droits Unix 700 protègent efficacement le répertoire.
+f) Tester un accès lecture seule
+Tu peux créer un sous-répertoire partagé en lecture seule :
+Sur le serveur :
+# sudo mkdir /srv/public
+# sudo chown ahmed:ahmed /srv/public
+# sudo chmod 755 /srv/public
+Ajoute dans /etc/exports :
+# /srv/public 192.168.56.11(ro,sync,root_squash,no_subtree_check)
+Recharge :
+# sudo exportfs -ra
+Sur le client :
+# sudo mkdir /mnt/public
+# sudo mount 192.168.56.10:/srv/public /mnt/public
+# touch /mnt/public/test.txt
+➔ Résultat attendu :
+touch: cannot touch 'test.txt': Read-only file system
+g) Vérification finale
+===== page 7 =====
+Sur le serveur :
+# sudo exportfs -v
+Sortie attendue :
+/srv/partage 192.168.56.11(rw,sync,root_squash,no_subtree_check)
+/srv/public 192.168.56.11(ro,sync,root_squash,no_subtree_check)

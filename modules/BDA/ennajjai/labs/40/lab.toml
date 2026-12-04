@@ -1,0 +1,189 @@
+id = 40
+titre = "TP triggers, exercice 2 : contrôle des prix et prix de vente automatique"
+chapitre = "14 - Les triggers (TRAVAUX PRATIQUES)"
+pages = "208-210"
+difficulte = 3
+duree_min = 40
+notions = ["trigger BEFORE INSERT OR UPDATE de ligne", "SELECT INTO une autre table dans un trigger", "plusieurs RAISE_APPLICATION_ERROR", "calcul de :NEW.colonne"]
+style = "objets"
+requiert = ["TRIGGER:TRG_PRIX_PRODS"]
+relire = "p. 208 (schéma CAT_PROD / PRODS), p. 209 (question 2.1), p. 210 (question 2), p. 192 et 204 (exemples de triggers de ligne)"
+
+setup = '''
+CREATE TABLE CAT_PROD (
+  NUMCAT       NUMBER(3) PRIMARY KEY,
+  PRIXACHATMAX NUMBER(5,2),
+  MARGEMAX     NUMBER(2)
+);
+CREATE TABLE PRODS (
+  NUMPROD   NUMBER(3) PRIMARY KEY,
+  CATPROD   NUMBER(3) REFERENCES CAT_PROD(NUMCAT),
+  PRIXACHAT NUMBER(5,2),
+  PRIXVENTE NUMBER(5,2)
+);
+INSERT INTO CAT_PROD VALUES (1, 500, 20);
+INSERT INTO CAT_PROD VALUES (2, 900, 50);
+INSERT INTO PRODS VALUES (1, 1, 100, 110);
+INSERT INTO PRODS VALUES (2, 2, 400, 500);
+'''
+
+enonce = '''
+Exercice 2 du TP (p. 208-210), questions 2.1 et 2. Les tables du support sont déjà créées et remplies :
+   CAT_PROD (NUMCAT, PRIXACHATMAX, MARGEMAX)     MARGEMAX = marge maximale à la vente, en POURCENTAGE du prix d'achat
+   PRODS    (NUMPROD, CATPROD, PRIXACHAT, PRIXVENTE)
+   Données : catégorie 1 (achat max 500, marge max 20 %), catégorie 2 (achat max 900, marge max 50 %),
+             produit 1 (cat. 1, achat 100, vente 110), produit 2 (cat. 2, achat 400, vente 500).
+
+Prix de vente maximal d'un produit = PRIXACHAT x (1 + MARGEMAX / 100).   Exemple : cat. 1, achat 100 -> 120.
+
+Créez UN trigger TRG_PRIX_PRODS, avant chaque INSERT ou UPDATE d'une ligne de PRODS, qui applique dans cet ordre :
+  1. si le prix d'achat dépasse le PRIXACHATMAX de la catégorie               -> erreur ORA-20101
+  2. si le prix de vente n'est pas donné (NULL), il est calculé automatiquement
+     au prix de vente maximal de la catégorie
+  3. si le prix de vente est inférieur au prix d'achat                         -> erreur ORA-20102
+  4. si le prix de vente dépasse le prix de vente maximal                      -> erreur ORA-20103
+
+Remarque honnête sur le TP : la question 2.1 demande aussi d'archiver dans ARCH_PRODS quand la mise à jour est
+refusée. C'est impossible avec ce que contient le support : quand le trigger lève l'erreur, Oracle annule
+tout l'ordre, y compris l'INSERT d'archivage. Cette partie n'est donc pas corrigée ici.
+'''
+
+indices = [
+  "BEFORE INSERT OR UPDATE ON PRODS FOR EACH ROW, avec un DECLARE pour deux variables (v_achat_max, v_marge), remplies par SELECT PRIXACHATMAX, MARGEMAX INTO ... FROM CAT_PROD WHERE NUMCAT = :NEW.CATPROD;",
+  "Le trigger lit CAT_PROD, une AUTRE table que celle du trigger : c'est permis. (Lire PRODS elle-même dans un trigger de ligne sur PRODS provoquerait l'erreur de table mutante ORA-04091.)",
+  "Étape 2 : IF :NEW.PRIXVENTE IS NULL THEN :NEW.PRIXVENTE := :NEW.PRIXACHAT * (1 + v_marge / 100); END IF;  Elle doit venir AVANT les contrôles 3 et 4.",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_PRIX_PRODS
+  BEFORE INSERT OR UPDATE ON PRODS            -- BEFORE : on peut refuser l'ordre ou compléter la ligne
+  FOR EACH ROW
+DECLARE
+  v_achat_max CAT_PROD.PRIXACHATMAX%TYPE;
+  v_marge     CAT_PROD.MARGEMAX%TYPE;
+  v_vente_max NUMBER;
+BEGIN
+  SELECT PRIXACHATMAX, MARGEMAX               -- paramètres de la catégorie du produit
+  INTO   v_achat_max, v_marge
+  FROM   CAT_PROD
+  WHERE  NUMCAT = :NEW.CATPROD;
+
+  v_vente_max := :NEW.PRIXACHAT * (1 + v_marge / 100);
+
+  IF :NEW.PRIXACHAT > v_achat_max THEN        -- 1. prix d'achat trop élevé
+    RAISE_APPLICATION_ERROR(-20101, 'Prix d achat superieur au maximum de la categorie');
+  END IF;
+
+  IF :NEW.PRIXVENTE IS NULL THEN              -- 2. prix de vente calculé automatiquement
+    :NEW.PRIXVENTE := v_vente_max;
+  END IF;
+
+  IF :NEW.PRIXVENTE < :NEW.PRIXACHAT THEN     -- 3. vente à perte
+    RAISE_APPLICATION_ERROR(-20102, 'Prix de vente inferieur au prix d achat');
+  END IF;
+
+  IF :NEW.PRIXVENTE > v_vente_max THEN        -- 4. marge maximale dépassée
+    RAISE_APPLICATION_ERROR(-20103, 'Prix de vente superieur a la marge maximale');
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_PRIX_PRODS
+  BEFORE INSERT OR UPDATE ON PRODS
+  FOR EACH ROW
+BEGIN
+  IF :NEW.PRIXACHAT > 500 AND :NEW.CATPROD = 1 THEN RAISE_APPLICATION_ERROR(-20101, 'achat'); END IF;
+  IF :NEW.PRIXACHAT > 900 THEN RAISE_APPLICATION_ERROR(-20101, 'achat'); END IF;
+  IF :NEW.PRIXVENTE IS NULL THEN
+    :NEW.PRIXVENTE := :NEW.PRIXACHAT * CASE :NEW.CATPROD WHEN 1 THEN 1.2 ELSE 1.5 END;
+  END IF;
+  IF :NEW.PRIXVENTE < :NEW.PRIXACHAT THEN RAISE_APPLICATION_ERROR(-20102, 'perte'); END IF;
+  IF :NEW.PRIXVENTE > :NEW.PRIXACHAT * CASE :NEW.CATPROD WHEN 1 THEN 1.2 ELSE 1.5 END THEN
+    RAISE_APPLICATION_ERROR(-20103, 'marge');
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du TP"
+
+[[cas.verifs]]
+type = "dml"
+titre = "prix d'achat au-dessus du maximum : ORA-20101"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 600, 650)"]
+ora = 20101
+
+[[cas.verifs]]
+type = "dml"
+titre = "prix de vente inférieur au prix d'achat : ORA-20102"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 100, 90)"]
+ora = 20102
+
+[[cas.verifs]]
+type = "dml"
+titre = "marge maximale dépassée : ORA-20103"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 100, 130)"]
+ora = 20103
+msg = "Catégorie 1 : marge max 20 %, donc pour un achat à 100 la vente ne peut pas dépasser 120."
+
+[[cas.verifs]]
+type = "dml"
+titre = "produit conforme accepté (vente au maximum exact)"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 100, 120)"]
+sql = "SELECT PRIXACHAT, PRIXVENTE FROM PRODS WHERE NUMPROD = 3"
+attendu = [[100, 120]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "prix de vente absent : calculé automatiquement"
+dml = ["INSERT INTO PRODS (NUMPROD, CATPROD, PRIXACHAT) VALUES (3, 2, 200)"]
+sql = "SELECT PRIXVENTE FROM PRODS WHERE NUMPROD = 3"
+attendu = [[300]]
+msg = "Catégorie 2 : marge max 50 %, donc achat 200 -> prix de vente calculé 300."
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE du prix de vente au-delà de la marge : ORA-20103, valeur inchangée"
+dml = ["UPDATE PRODS SET PRIXVENTE = 200 WHERE NUMPROD = 1"]
+ora = 20103
+sql = "SELECT PRIXVENTE FROM PRODS WHERE NUMPROD = 1"
+attendu = [[110]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "UPDATE conforme accepté ; promotion sous le prix d'achat refusée"
+dml = ["UPDATE PRODS SET PRIXVENTE = 115 WHERE NUMPROD = 1", "UPDATE PRODS SET PRIXVENTE = 350 WHERE NUMPROD = 2"]
+ora = 20102
+sql = "SELECT NUMPROD, PRIXVENTE FROM PRODS ORDER BY NUMPROD"
+attendu = [[1, 115], [2, 500]]
+msg = "115 est permis pour le produit 1 ; 350 est inférieur au prix d'achat (400) du produit 2 : ORA-20102."
+
+[[cas]]
+nom = "autres paramètres de catégorie"
+cache = true
+avant = '''
+UPDATE CAT_PROD SET PRIXACHATMAX = 150, MARGEMAX = 10 WHERE NUMCAT = 1;
+'''
+
+[[cas.verifs]]
+type = "dml"
+titre = "prix de vente automatique avec une marge de 10 %"
+dml = ["INSERT INTO PRODS (NUMPROD, CATPROD, PRIXACHAT) VALUES (3, 1, 100)"]
+sql = "SELECT PRIXVENTE FROM PRODS WHERE NUMPROD = 3"
+attendu = [[110]]
+msg = "La marge et le prix d'achat maximal doivent être LUS dans CAT_PROD, pas écrits dans le trigger."
+
+[[cas.verifs]]
+type = "dml"
+titre = "nouvelle marge : 120 est maintenant refusé"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 100, 120)"]
+ora = 20103
+
+[[cas.verifs]]
+type = "dml"
+titre = "nouveau maximum d'achat : 200 est maintenant refusé"
+dml = ["INSERT INTO PRODS VALUES (3, 1, 200, 210)"]
+ora = 20101

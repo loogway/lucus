@@ -1,0 +1,29 @@
+# Données privées d'un étudiant (normalement hors du dossier, dans %LOCALAPPDATA%\Etudes)
+progres*.json
+profil*.json
+sauvegardes/
+reponses/
+reponse*.sql
+objets_*.sql
+A_TRIER/
+archives/
+donnees/
+.env
+
+# Jamais partagé
+*.exe
+*.msi
+*.iso
+*.rar
+*.vmdk
+*.mp4
+*.mkv
+*.avi
+~$*
+
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

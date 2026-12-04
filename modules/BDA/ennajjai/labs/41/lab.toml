@@ -1,0 +1,109 @@
+id = 41
+titre = "Trigger INSTEAD OF sur une vue"
+chapitre = "14 - Les triggers"
+pages = "201-203, 210"
+difficulte = 3
+duree_min = 30
+optionnel = true
+notions = ["vue de jointure", "INSTEAD OF INSERT / DELETE", "trigger sur vue", "séquence et NEXTVAL"]
+style = "objets"
+base = "exemples"
+requiert = ["TRIGGER:TRG_COM_CLIENT"]
+relire = "p. 201 (vue COM_CLIENT et séquence), p. 202 (trigger INSTEAD OF), p. 203 (test), p. 210 (questions 3 et 4 du TP)"
+
+setup = '''
+CREATE OR REPLACE VIEW COM_CLIENT (NUM_COM, NOM_CL, ADR_LIV, MONTANT_COM, DT_LIV_COM) AS
+SELECT CO.NO, CL.NOM, CL.ADRESSE, CO.TOTAL, CO.DATE_LIVRAISON
+FROM   E_CLIENT CL, E_COMMANDE CO
+WHERE  CO.CLIENT_NO = CL.NO;
+CREATE SEQUENCE SEQ_ID_CLIENT START WITH 2000;
+'''
+
+enonce = '''
+La vue COM_CLIENT (NUM_COM, NOM_CL, ADR_LIV, MONTANT_COM, DT_LIV_COM) et la séquence SEQ_ID_CLIENT (départ 2000)
+de la p. 201 sont déjà créées. La vue joint E_CLIENT et E_COMMANDE : Oracle ne sait pas y insérer une ligne,
+puisqu'il faudrait écrire dans DEUX tables. Un trigger INSTEAD OF remplace l'ordre par votre propre code.
+
+Créez le trigger TRG_COM_CLIENT, INSTEAD OF INSERT OR DELETE sur la vue COM_CLIENT, pour chaque ligne :
+
+  - INSERT : crée un NOUVEAU client (numéro = SEQ_ID_CLIENT.NEXTVAL, NOM = NOM_CL, ADRESSE = ADR_LIV),
+             puis la commande (NO = NUM_COM, CLIENT_NO = ce nouveau client, TOTAL = MONTANT_COM,
+             DATE_LIVRAISON = DT_LIV_COM).
+  - DELETE : supprime seulement la commande (et d'abord ses lignes dans E_LIGNE) ; le client est conservé.
+
+Différence avec le support : p. 202, le numéro du client est lu dans USER_SEQUENCES.LAST_NUMBER, ce qui ne
+fait PAS avancer la séquence (une deuxième insertion reprendrait le même numéro). Utilisez NEXTVAL.
+
+Test (p. 203) : INSERT INTO COM_CLIENT VALUES (111, 'ouldbah', 'chez lui', 15000, DATE '2013-01-25');
+'''
+
+indices = [
+  "En-tête : CREATE OR REPLACE TRIGGER TRG_COM_CLIENT INSTEAD OF INSERT OR DELETE ON COM_CLIENT FOR EACH ROW.  Pas de BEFORE / AFTER : INSTEAD OF les remplace.",
+  ":NEW et :OLD portent les noms des colonnes DE LA VUE : :NEW.NUM_COM, :NEW.NOM_CL, :NEW.ADR_LIV, :NEW.MONTANT_COM, :NEW.DT_LIV_COM, :OLD.NUM_COM.",
+  "INSERT : v_id := SEQ_ID_CLIENT.NEXTVAL; puis deux INSERT (client d'abord, à cause de la clé étrangère). DELETE : DELETE FROM E_LIGNE WHERE COMMANDE_NO = :OLD.NUM_COM; puis DELETE FROM E_COMMANDE WHERE NO = :OLD.NUM_COM;",
+]
+
+solution = '''
+CREATE OR REPLACE TRIGGER TRG_COM_CLIENT
+  INSTEAD OF INSERT OR DELETE ON COM_CLIENT      -- INSTEAD OF : le trigger s'exécute À LA PLACE de l'ordre sur la vue
+  FOR EACH ROW
+DECLARE
+  v_id E_CLIENT.NO%TYPE;
+BEGIN
+  IF INSERTING THEN
+    v_id := SEQ_ID_CLIENT.NEXTVAL;               -- NEXTVAL fait avancer la séquence (contrairement à LAST_NUMBER)
+    INSERT INTO E_CLIENT (NO, NOM, ADRESSE)      -- le client d'abord (table mère)
+    VALUES (v_id, :NEW.NOM_CL, :NEW.ADR_LIV);    -- :NEW porte les colonnes de la vue
+    INSERT INTO E_COMMANDE (NO, CLIENT_NO, TOTAL, DATE_LIVRAISON)
+    VALUES (:NEW.NUM_COM, v_id, :NEW.MONTANT_COM, :NEW.DT_LIV_COM);
+  ELSE                                           -- DELETING
+    DELETE FROM E_LIGNE    WHERE COMMANDE_NO = :OLD.NUM_COM;   -- les lignes d'abord (table fille)
+    DELETE FROM E_COMMANDE WHERE NO = :OLD.NUM_COM;            -- le client n'est pas touché
+  END IF;
+END;
+/
+'''
+
+piege = '''
+CREATE OR REPLACE TRIGGER TRG_COM_CLIENT
+  INSTEAD OF INSERT OR DELETE ON COM_CLIENT
+  FOR EACH ROW
+DECLARE
+  v_id NUMBER;
+BEGIN
+  IF INSERTING THEN
+    SELECT LAST_NUMBER INTO v_id FROM USER_SEQUENCES WHERE SEQUENCE_NAME = 'SEQ_ID_CLIENT';
+    INSERT INTO E_CLIENT (NO, NOM, ADRESSE) VALUES (v_id, :NEW.NOM_CL, :NEW.ADR_LIV);
+    INSERT INTO E_COMMANDE (NO, CLIENT_NO, TOTAL, DATE_LIVRAISON) VALUES (:NEW.NUM_COM, v_id, :NEW.MONTANT_COM, :NEW.DT_LIV_COM);
+  ELSE
+    DELETE FROM E_LIGNE WHERE COMMANDE_NO = :OLD.NUM_COM;
+    DELETE FROM E_COMMANDE WHERE NO = :OLD.NUM_COM;
+  END IF;
+END;
+/
+'''
+
+[[cas]]
+nom = "données du support"
+
+[[cas.verifs]]
+type = "dml"
+titre = "INSERT dans la vue : client et commande créés"
+dml = ["INSERT INTO COM_CLIENT VALUES (111, 'ouldbah', 'chez lui', 15000, DATE '2013-01-25')"]
+sql = "SELECT c.NOM, c.ADRESSE, o.TOTAL, TO_CHAR(o.DATE_LIVRAISON, 'YYYY-MM-DD'), CASE WHEN c.NO >= 2000 THEN 'SEQUENCE' END FROM E_COMMANDE o JOIN E_CLIENT c ON c.NO = o.CLIENT_NO WHERE o.NO = 111"
+attendu = [["ouldbah", "chez lui", 15000, "2013-01-25", "SEQUENCE"]]
+
+[[cas.verifs]]
+type = "dml"
+titre = "deux INSERT : deux clients distincts"
+dml = ["INSERT INTO COM_CLIENT VALUES (111, 'ouldbah', 'chez lui', 15000, DATE '2013-01-25')", "INSERT INTO COM_CLIENT VALUES (112, 'benali', 'bureau', 800, DATE '2013-02-01')"]
+sql = "SELECT COUNT(DISTINCT CLIENT_NO) FROM E_COMMANDE WHERE NO IN (111, 112)"
+attendu = [[2]]
+msg = "Chaque insertion doit créer un client avec un NOUVEAU numéro : utilisez SEQ_ID_CLIENT.NEXTVAL (LAST_NUMBER ne fait pas avancer la séquence)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "DELETE dans la vue : commande et lignes supprimées, client conservé"
+dml = ["DELETE FROM COM_CLIENT WHERE NUM_COM = 9"]
+sql = "SELECT (SELECT COUNT(*) FROM E_COMMANDE WHERE NO = 9), (SELECT COUNT(*) FROM E_LIGNE WHERE COMMANDE_NO = 9), (SELECT COUNT(*) FROM E_CLIENT WHERE NO = 8), (SELECT COUNT(*) FROM E_COMMANDE) FROM DUAL"
+attendu = [[0, 0, 1, 9]]

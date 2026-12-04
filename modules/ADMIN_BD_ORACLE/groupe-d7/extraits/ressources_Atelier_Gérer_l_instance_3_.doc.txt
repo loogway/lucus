@@ -1,0 +1,22 @@
+SOURCE : ressources/Atelier Gérer l'instance (3).doc
+
+ADMINISTRATION DES BASES DE DONNEES ORACLEAtelier N°1 : Gérer l’instance
+ADMINISTRATION DES BASES DE DONNEES ORACLE
+Atelier N°1 : Gérer l’instance
+1-  
+a) Arrêtez la base de données, puis ouvrez-la en mode lecture seule.
+b) Connectez-vous en tant qu'utilisateur SCOTT avec le mot de passe TIGER, puis insérez une ligne dans la table DEPT en utilisant la syntaxe suivante :
+INSERT INTO DEPT VALUES (50, ‘Finances’,’rabat’);
+Que se passe-t-il ?
+c) Réaffectez à la base de données le mode lecture-écriture.
+2- 
+a) Connectez-vous en tant qu'utilisateur SCOTT, puis insérez la ligne suivante dans la table DEPT. Ne validez pas et ne quittez pas la session : INSERT INTO DEPT VALUES (50, ‘Finances’,’rabat’);
+b)Démarrez SQL*Plus dans une nouvelle session. Connectez-vous en tant qu'utilisateur SYS AS SYSDBA, puis procédez à un arrêt en mode TRANSACTIONAL.
+c) Annulez l'insertion dans la session de SCOTT, puis quittez. Que se passe-t-il dans la session de SCOTT ? Que se passe-t-il dans celle de SYS ?
+3- 
+a) Connectez-vous en tant qu'utilisateur SYS, puis démarrez la base de données.
+b) Démarrez une autre session en tant qu'utilisateur SCOTT.
+Remarque : Conservez les sessions SQL*Plus de SYS et de SCOTT ouvertes.
+c) Sous utilisateur SYS, activez la session en mode restreint.
+d) Sous utilisateur SCOTT, effectuez une sélection (SELECT) dans la table DEPT. L'opération aboutit-elle ? Quittez la session, puis reconnectez-vous sous l'ID utilisateur SCOTT. Que se passe-t-il ?
+e) Sous l'ID utilisateur SYS, désactivez la session en mode restreint.  

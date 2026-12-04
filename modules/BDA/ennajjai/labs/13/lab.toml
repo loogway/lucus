@@ -1,0 +1,125 @@
+id = 13
+titre = "Les trois boucles : LOOP, WHILE, FOR (REVERSE) et les étiquettes"
+chapitre = "6 - Structures de contrôle"
+pages = "46-57"
+difficulte = 2
+duree_min = 30
+notions = ["LOOP ... EXIT WHEN ... END LOOP", "WHILE ... LOOP", "FOR i IN [REVERSE] a..b LOOP", "<<etiquette>> et EXIT etiquette WHEN"]
+style = "script"
+relire = "p. 47-49 (LOOP, EXIT, étiquettes), p. 51-52 (WHILE), p. 54-57 (FOR)"
+
+enonce = '''
+Écrivez UN bloc anonyme qui lit un entier N (&N, N >= 1) et fait quatre choses, dans cet ordre.
+
+  1. Avec LOOP ... EXIT WHEN : calcule 1 + 2 + ... + N et affiche          Somme : <résultat>
+  2. Avec WHILE : calcule N! = 1 x 2 x ... x N et affiche                  Factorielle : <résultat>
+  3. Avec FOR ... IN REVERSE : compte à rebours de N à 1, une ligne par valeur     Rebours : <valeur>
+  4. Avec deux boucles FOR imbriquées (i de 1 à N, à l'intérieur j de 1 à N), la boucle externe portant
+     l'étiquette <<externe>> : affiche   <i> x <j> = <produit>
+     mais dès qu'un produit i x j DÉPASSE N, on quitte LES DEUX boucles d'un coup, AVANT d'afficher ce produit
+     (EXIT externe WHEN ...).
+
+Exemple avec N = 3 (9 lignes) :
+   Somme : 6
+   Factorielle : 6
+   Rebours : 3
+   Rebours : 2
+   Rebours : 1
+   1 x 1 = 1
+   1 x 2 = 2
+   1 x 3 = 3
+   2 x 1 = 2
+'''
+
+indices = [
+  "LOOP n'a pas de condition : sans EXIT WHEN la boucle est infinie. WHILE teste AVANT chaque tour. Dans ces deux boucles, c'est vous qui incrémentez le compteur.",
+  "Dans un FOR, le compteur est déclaré automatiquement et ne peut pas être modifié. FOR i IN REVERSE 1..N s'écrit toujours petite borne..grande borne.",
+  "<<externe>> se place juste avant le FOR externe ; EXIT externe WHEN i * j > v_n; placé dans la boucle interne, AVANT le PUT_LINE, sort des deux boucles.",
+]
+
+solution = '''
+DECLARE
+  v_n     PLS_INTEGER := &N;
+  v_i     PLS_INTEGER := 0;        -- compteur géré à la main (LOOP et WHILE)
+  v_somme PLS_INTEGER := 0;
+  v_fact  NUMBER := 1;
+BEGIN
+  LOOP                             -- 1. boucle de base : aucune condition d'entrée
+    v_i := v_i + 1;
+    v_somme := v_somme + v_i;
+    EXIT WHEN v_i = v_n;           -- condition de sortie, obligatoire
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Somme : ' || v_somme);
+
+  v_i := 1;
+  WHILE v_i <= v_n LOOP            -- 2. condition testée avant chaque tour
+    v_fact := v_fact * v_i;
+    v_i := v_i + 1;                -- sans cette ligne : boucle infinie
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Factorielle : ' || v_fact);
+
+  FOR k IN REVERSE 1..v_n LOOP     -- 3. k est déclaré implicitement ; REVERSE : de v_n vers 1
+    DBMS_OUTPUT.PUT_LINE('Rebours : ' || k);
+  END LOOP;
+
+  <<externe>>                      -- 4. étiquette de la boucle externe
+  FOR i IN 1..v_n LOOP
+    FOR j IN 1..v_n LOOP
+      EXIT externe WHEN i * j > v_n;                       -- sort des DEUX boucles
+      DBMS_OUTPUT.PUT_LINE(i || ' x ' || j || ' = ' || i * j);
+    END LOOP;
+  END LOOP externe;
+END;
+/
+'''
+
+piege = '''
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Somme : 6');
+  DBMS_OUTPUT.PUT_LINE('Factorielle : 6');
+  FOR k IN REVERSE 1..3 LOOP DBMS_OUTPUT.PUT_LINE('Rebours : ' || k); END LOOP;
+  <<externe>>
+  FOR i IN 1..3 LOOP
+    FOR j IN 1..3 LOOP
+      EXIT WHEN i * j > 3;
+      DBMS_OUTPUT.PUT_LINE(i || ' x ' || j || ' = ' || i * j);
+    END LOOP;
+  END LOOP externe;
+  LOOP EXIT WHEN TRUE; END LOOP;
+  WHILE FALSE LOOP NULL; END LOOP;
+END;
+/
+'''
+
+[[cas]]
+nom = "N = 3"
+entrees = { N = "3" }
+
+[[cas.verifs]]
+type = "output"
+titre = "les 9 lignes attendues pour N = 3"
+ordre = true
+nb_lignes = 9
+attendu = ['^Somme : 6\s*$', '^Factorielle : 6\s*$', '^Rebours : 3\s*$', '^Rebours : 2\s*$', '^Rebours : 1\s*$', '^1 x 1 = 1\s*$', '^1 x 2 = 2\s*$', '^1 x 3 = 3\s*$', '^2 x 1 = 2\s*$']
+interdit = ['^2 x 2 = 4', '^3 x 1 = 3']
+msg = "Voir l'exemple de l'énoncé : 9 lignes ; après « 2 x 1 = 2 », le produit 2 x 2 = 4 dépasse 3, on quitte les deux boucles."
+
+[[cas.verifs]]
+type = "source"
+titre = "les quatre constructions demandées sont utilisées"
+exige = ['EXIT\s+WHEN', '\bWHILE\b.+\bLOOP\b', 'IN\s+REVERSE', '<<\s*externe\s*>>', 'EXIT\s+externe\s+WHEN']
+msg = "L'énoncé impose LOOP/EXIT WHEN, WHILE, FOR ... IN REVERSE et une sortie étiquetée EXIT externe WHEN."
+
+[[cas]]
+nom = "autre valeur"
+cache = true
+entrees = { N = "5" }
+
+[[cas.verifs]]
+type = "output"
+titre = "les 14 lignes attendues pour N = 5"
+ordre = true
+nb_lignes = 14
+attendu = ['^Somme : 15\s*$', '^Factorielle : 120\s*$', '^Rebours : 5\s*$', '^Rebours : 1\s*$', '^1 x 5 = 5\s*$', '^2 x 1 = 2\s*$', '^2 x 2 = 4\s*$']
+interdit = ['^2 x 3 = 6', '^3 x 1 = 3']
+msg = "Pour N = 5 : Somme 15, Factorielle 120, 5 lignes de rebours, puis les produits jusqu'à « 2 x 2 = 4 » (2 x 3 = 6 dépasse 5 : sortie des deux boucles)."

@@ -1,0 +1,73 @@
+# Carte des chapitres (voir modules/POO/parcours.toml pour la signification des champs).
+
+[[chapitre]]
+id = "ORA-1"
+titre = "Architecture Oracle : serveur, instance, base, connexion et session"
+doc = "Partie_1"
+pages = "1-15"
+minutes = 30
+poids = "fort"
+notions = ["serveur Oracle", "instance", "base de données", "connexion", "session", "structure physique (fichiers de données, de contrôle, de journalisation)"]
+
+[[chapitre]]
+id = "ORA-2"
+titre = "La SGA : shared pool, library cache, dictionnaire, buffer cache, redo log buffer, large et java pool"
+doc = "Partie_1"
+pages = "16-43"
+minutes = 45
+poids = "fort"
+notions = ["SGA", "shared pool", "library cache", "cache du dictionnaire", "database buffer cache", "redo log buffer", "large pool", "java pool"]
+
+[[chapitre]]
+id = "ORA-3"
+titre = "La PGA et les processus (utilisateur, serveur, DBWn, LGWR, SMON, PMON, CKPT, ARCn)"
+doc = "Partie_1"
+pages = "44-73"
+minutes = 45
+poids = "fort"
+notions = ["PGA", "processus utilisateur", "processus serveur", "DBWn", "LGWR", "SMON", "PMON", "CKPT", "ARCn"]
+
+[[chapitre]]
+id = "ORA-4"
+titre = "Structure logique, traitement des instructions SQL, exercice 1"
+doc = "Partie_1"
+pages = "74-97"
+minutes = 35
+poids = "fort"
+notions = ["tablespace", "segment", "extent", "bloc", "traitement d'une requête (parse, execute, fetch)", "traitement d'un UPDATE / COMMIT"]
+
+[[chapitre]]
+id = "ORA-5"
+titre = "Surveiller et gérer la mémoire (ASMM, SGA_TARGET, PGA automatique)"
+doc = "Partie_1"
+pages = "98-159"
+minutes = 50
+poids = "moyen"
+notions = ["pools de tampons multiples", "UGA", "gestion automatique de la mémoire partagée", "SGA_TARGET", "V$PARAMETER", "PGA_AGGREGATE_TARGET", "Memory Advisor"]
+
+[[chapitre]]
+id = "ORA-6"
+titre = "Gérer une instance : PFILE, SPFILE, STARTUP, ALTER SYSTEM (+ atelier)"
+doc = "Partie_2"
+pages = "1-31"
+minutes = 45
+poids = "fort"
+notions = ["fichier de paramètres", "PFILE initSID.ora", "SPFILE spfileSID.ora", "CREATE SPFILE FROM PFILE", "STARTUP NOMOUNT / MOUNT / OPEN", "SHUTDOWN", "ALTER SYSTEM SET ... SCOPE"]
+
+[[chapitre]]
+id = "ORA-7"
+titre = "Les fichiers de journalisation : groupes, membres, ajout, suppression, vues"
+doc = "Partie_3"
+pages = "1-31"
+minutes = 40
+poids = "fort"
+notions = ["redo log en ligne", "groupe", "membre", "multiplexage", "log switch", "checkpoint", "ALTER DATABASE ADD LOGFILE", "V$LOG / V$LOGFILE"]
+
+[[chapitre]]
+id = "ORA-8"
+titre = "Modes ARCHIVELOG / NOARCHIVELOG et archivage (exercice 7 + atelier)"
+doc = "Partie_3"
+pages = "32-54"
+minutes = 40
+poids = "fort"
+notions = ["NOARCHIVELOG", "ARCHIVELOG", "activer l'archivage (MOUNT)", "fichiers archivés", "LOG_ARCHIVE_DEST"]

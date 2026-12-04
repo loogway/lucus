@@ -1,0 +1,972 @@
+SOURCE : ressources/plsqlchapitres.zip::PLSQL-Chapitre 3.pdf
+
+
+===== page 1 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Bases de Données Avancées PL/SQL
+Chapitre 3 : Procédures, Fonctions Et Packages(Partie 1)
+Pr. Abidi Ilham
+Année universaitaire 2025/2026
+1/31
+===== page 2 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Sommaire
+1 Introduction et Présentation
+2 Procédures
+Procédure Cataloguée
+Création
+Compilation
+Appel (ou Invocation)
+Recompilation
+Suppression (ou Destruction)
+Exemple
+2/31
+===== page 3 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Sommaire
+1 Introduction et Présentation
+2 Procédures
+3/31
+===== page 9 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Introduction et Présentation
+Un sous-programme est un ensemble d’instructions de code PL/SQL
+regroupées dans un seul bloc nommé et capable d’inclure des
+paramètres en entrée et en sortie. Il existe deux types de
+sous-programmes PL/SQL qui sont les procédures et les fonctions.
+Comme dans tous les langages de programmation, les procédures
+réalisent des actions alors que les fonctions retournent un unique
+résultat. Seule la procédure peut avoir plusieurs paramètres en sortie.
+Une fonction est identique à une procédure à la différence qu’elle
+retourne une valeur.
+Les sous-programmes sont en général écrits en PL/SQL (ce chapitre
+leur est consacré), mais ils peuvent être codés en Java ou en C.
+Un paquetage (ou package) est le regroupement de plusieurs
+procédures et fonctions dans un objet distinct.
+Dans le vocabulaire des bases de données, on appelle les
+sous-programmes fonctions ou procédures cataloguées (ou stockées),
+car ils sont compilés et résident dans la base de données. Il est
+possible de retrouver leur code au niveau du dictionnaire des données.
+4/31
+===== page 16 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Introduction et Présentation
+Le sous-programme peut être ainsi partagé dans un contexte
+multi-utilisateurs.
+Lors d’un appel d’une fonction ou d’une procédure, le noyau
+recompile le programme si un objet cité dans le code a été modifié
+(ajout d’une colonne dans une table, modification de la taille d’une
+colonne...) et le charge en mémoire.
+Les avantages des sous-programmes catalogués sont nombreux :
+,→ sécurité : les droits d’accès ne portent plus sur des objets (table,
+vue, variable...) mais sur des programmes stockés. Ces droits
+sont délégués par le privilège EXECUTE (GRANT EXECUTE ON
+NOMSOUSPROG TO USER)qui autorise un autre schéma
+(utilisateur) à exécuter une procédure ou une fonction de votre
+schéma ;
+,→ intégrité : les traitements dépendants sont exécutés dans le
+même bloc (transactions) ;
+,→ performance : réduction du nombre d’appels à la base
+(utilisation d’un programme partagé) ;
+,→ productivité : simplicité de la maintenance des programmes
+(modularité, extensibilité, réutilisabilité) notamment par
+l’utilisation de paquetages.
+5/31
+===== page 17 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Introduction et Présentation
+Pour créer un objet procédural (i.e. procédure, fonction ou package),
+vous devez disposer du privilège système CREATE PROCEDURE pour
+votre schéma ou du privilège système CREATE ANY PROCEDURE
+pour la création dans un autre schéma.
+Comme les blocs PL/SQL, nous verrons que les sous-programmes ont
+une partie de déclaration des variables, une autre contenant les
+instructions et éventuellement une dernière pour gérer les exceptions
+(erreurs produites durant l’exécution).
+Une procédure, comme une fonction, peut être appelée :
+,→ à l’aide de l’interface de commande SQL*Plus en utilisant
+commande EXECUTE (EXECUTE NOMSOUSPROG).
+,→ par l’intermédiaire d’un outil d’Oracle (Forms par exemple),
+,→ dans un programme externe (Java, C. . .),
+,→ par d’autres procédures ou fonctions,
+,→ ou dans le corps d’un déclencheur.
+6/31
+===== page 18 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Introduction et Présentation
+Les fonctions peuvent être appelées dans une instruction SQL
+(SELECT, INSERT, et UPDATE).
+Le cycle de vie d’un sous-programme est le suivant :
+1)- création de la procédure ou fonction (compilation et stockage
+dans la base),
+2)- appels
+3)- éventuellement suppression du sous-programme de la base.
+Il est à noter qu’un sous-programme se recompile
+automatiquement dès que la structure d’un objet qu’il manipule
+est modifiée (tables, vues, séquences, index, . . .).
+Dans certains cas de dépendances indirectes, il est prévu de
+pouvoir recompiler manuellement un sous-programme (ALTER
+PROCEDURE | FUNCTION . . . COMPILE).
+7/31
+===== page 19 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Sommaire
+1 Introduction et Présentation
+2 Procédures
+Procédure Cataloguée
+8/31
+===== page 20 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Une Procédure Cataloguée
+Une procédure est un ensemble d’instructions de code PL/SQL
+regroupées dans un seul bloc nommé défini par l’utilisateur et
+généralement stocké dans la base de données.
+Une procédure est paramétrable afin d’en faciliter la
+réutilisation.
+Pour créer une procédure dans son propre schéma, le privilège
+CREATE PROCEDURE est requis (inclus dans le rôle CREATE
+actuellement et dans RESOURCE avant).
+Pour créer une procédure dans un autre schéma, il faut
+posséder le privilège CREATE ANY PROCEDURE.
+Le passage des paramètres dans Oracle est par référence. Il
+existe trois types de passage de paramètres : IN (entrée), OUT
+(sortie) et IN OUT (entrée et sortie).
+Une procédure, comme une fonction, elle doit être créer, puis
+compiler, ensuite appeler, et enfin si on ne l’aura plus besoin on
+va la supprimer.
+9/31
+===== page 21 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Création d’une Procédure Cataloguée
+La syntaxe de création d’une procédure cataloguée est la
+suivante :
+10/31
+===== page 22 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Création d’une Procédure Cataloguée
+CREATE indique que l’on veut créer une procédure stockée dans
+la base.
+La clause facultative OR REPLACE permet d’écraser une
+procédure existante portant le même nom .
+NOMPROCEDURE est le nom donné par l’utilisateur à la
+procédure.
+AUTHID indique sur quel schéma la procédure s’applique. D’une
+autre manière, Cette clause indique avec quels privilèges la
+procédure s’exécute :
+CURRENT_USER Indique que la procédure utilise les objets du
+schéma de l’utilisateur qui appelle la procédure. [,→] la
+procédure s’exécute avec les privilèges de l’utilisateur courant
+(on parle de invoker-rights procedure).
+DEFINER (par défaut) Indique que la procédure utilise les objets
+du schéma de création de la procédure. [,→] la procédure
+s’exécute avec les privilèges de son propriétaire (option par
+défaut, on parle de definer-rights procedure).
+11/31
+===== page 23 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Création d’une Procédure Cataloguée
+parametre est le nom donné par l’utilisateur au paramètre transmis.
+IN (valeur par défaut) indique que le paramètre transmis par le programme
+appelant n’est pas modifiable par la procédure (paramètre d’entrée).
+OUT indique que le paramètre est modifiable par la procédure (paramètre
+de sortie). Ce paramètre sert à jouer le rôle de valeur de retour.
+IN OUT indique que le paramètre est transmis par le programme appelant
+et renseigné (est modifiable) par la procédure (paramètre d’entrée et de
+sortie).
+NOCOPY indique que le paramètre est directement transmis par référence
+(pointeur) et non par copie de la valeur. Par défaut, les paramètres sont
+transmis par copie, c’est à dire qu’un espace mémoire est créé pour recevoir
+une copie de la valeur, avec la clause NOCOPY, aucun espace mémoire
+supplémentaire n’est créé, c’est donc l’adresse de l’espace mémoire initial
+qui est transmise, permettant d’une part de ne pas gaspiller la mémoire
+disponible (surtout lorsqu’il s’agit de grands objets (LOB)) et également
+d’éviter le temps nécessaire à la gestion de ces nouveaux espace mémoire
+(empilement, dépilement, etc.). Les paramètres IN sont toujours passés
+enNOCOPY. Cette clause est utilisée pour améliorer les performances lors
+du passage de volumineux paramètres de sortie comme les RECORD, les
+tables INDEX BY.
+12/31
+===== page 24 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Création d’une Procédure Cataloguée
+datatype représente le type SQL ou PL/SQL du paramètre.
+:= représente le symbole d’assignation d’une valeur par défaut.
+DEFAULT identique à :=.
+expression représente la valeur par défaut du paramètre (doit
+être conforme au type du paramètre).
+IS indique le début du corps de la procédure.
+AS dans PL/SQL est similaire à IS. Ce qui n’est pas valable dans
+SQL, par exemple la requête :
+create or replace view sal_view as select * from salaries ;
+est correcte, par contre la requête
+create or replace view sal_view is select * from salaries ;
+est incorrecte et génère une erreur.
+PRAGMA AUTONOMOUS_TRANSACTION déclare le
+sous-programme en tant que transaction autonome (lancée par
+une autre transaction dite principale). Les transactions
+autonomes permettent de mettre en suspens la transaction
+principale puis de reprendre la transaction principale (voir la
+figure suivante).
+13/31
+===== page 25 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Création d’une Procédure Cataloguée
+Dans une procédure, comme dans une fonction, il n’existe pas de
+section DECLARE ; les déclarations des variables, curseurs et
+exceptions suivent directement l’en-tête du programme, après la
+directive IS ou AS.
+14/31
+===== page 26 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Compilation d’une Procédure Cataloguée
+Pour compiler un sous-programme à partir de l’interface
+SQL*Plus, il faut rajouter le symbole / en première colonne
+après chaque dernier END du sous-programme.
+Si le message suivant apparaît,
+Avertissement : Fonction/Procédure créée avec erreurs de
+compilation,
+deux techniques peuvent être utilisées pour visualiser les erreurs
+de compilation :
+faire SHOW ERRORS sous SQL*Plus ;
+ou interroger la vue USER_ERRORS avec la requête :
+SELECT LINE,POSITION,TEXT FROM USER_ERRORS
+WHERE NAME=’nomFonction/nomProcédure’ ;.
+Une fois que le message : Fonction/Procédure créée. apparaît, le
+sous-programme est correctement compilé et stocké en base.
+15/31
+===== page 27 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Appel (ou Invocation) d’une Procédure Cataloguée
+Le propriétaire d’un sous-programme peut exécuter ce dernier à
+la demande et sans aucune condition préalable.
+Pour exécuter un sous-programme d’un autre schéma les
+conditions suivantes doivent être respectées :
+détenir le privilège EXECUTE sur le sous-programme en question
+ou EXECUTE ANY PROCEDURE ;
+mentionner le nom du schéma contenant le sous-programme à
+l’appel de ce dernier par exemple l’appel de la procédure
+ProcTest du schéma jean qui a comme paramètre P1=2 est le
+suivant : jean.ProcTest(2) ;
+16/31
+===== page 28 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Appel (ou Invocation) d’une Procédure Cataloguée
+L’appel d’un sous-programme peut être effectué sous l’interface
+de commande SQL*Plus, dans un programme PL/SQL et dans
+une instruction SQL.
+La commande EXECUTE permet d’appeler un sous-programme
+directement dans l’interface de commande SQL*Plus avec la
+syntaxe suivante : EXECUTE NOMSOUSPROG où
+NOMSOUSPROG est le nom de la procédure ou la fonction qui
+sera appelée. Par exemple : EXECUTE ProcTest(2) ;
+Un sous-programme peut aussi être appelé dans une instruction
+SQL (comme SELECT), sans la commande EXECUTE. Par
+exemple : SELECT nomSal, ProcTest(2) FROM SALARIES ;
+Au sein d’un programme PL/SQL on peut appeler un
+sous-programme PL/SQL sans l’utilisation de la commande
+EXECUTE. Ce même principe peut être adopté pour l’appel dans
+un autre sous-programme PL/SQL ou dans un déclencheur.
+Par exemple, on va utiliser les deux sous-programmes incr1 et
+incr2 pour vous montrer comment appeler un sous-programme
+dans les trois situations expliquées précédemment. Sachant que :
+incr1 est une procédure ;
+incr2 est une fonction.
+17/31
+===== page 29 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Appel (ou Invocation) d’une Procédure Cataloguée
+Remarque
+La commande CALL est un synonyme de la commande EXECUTE (elle
+est utilisée juste pour les procédures et elle n’est pas valide pour les
+fonctions).
+18/31
+===== page 30 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Recompilation d’une Procédure Cataloguée
+Oracle recompile automatiquement un sous-programme quand un
+objet qui en dépend directement (table, vue, synonyme, séquence,
+etc.) a été modifié dans sa structure.
+Les dépendances peuvent aussi être indirectes (exemple de
+modification de la structure d’une table qui définit une vue utilisée
+dans un sous-programme). En ce cas, il peut être nécessaire de
+recompiler manuellement chaque sous-programme potentiellement
+affecté.
+La recompilation manuelle d’un sous-programme s’exécute par la
+commande ALTER.
+Pour pouvoir recompiler un sous-programme d’un autre schéma, vous
+devez détenir le privilège ALTER ANY PROCEDURE. Les syntaxes
+suivantes permettent de recompiler manuellement une procédure et
+une fonction :
+ALTER PROCEDURE nomProcedure COMPILE ;
+ALTER FUNCTION nomFonction COMPILE ;
+Par exemple on recompile la procédure incr1 et la fonction incr2
+ALTER PROCEDURE incr1 COMPILE ; ALTER
+FUNCTION incr2 COMPILE ;
+19/31
+===== page 31 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Suppression (ou Destruction) d’une Procédure
+Cataloguée
+La suppression d’un sous-programme est effectuée avec la
+commande DROP.
+Pour supprimer une procédure ou une fonction dans un autre
+schéma, le privilège DROP ANY PROCEDURE est requis.
+La syntaxe de suppression d’un sous-programme est la suivante :
+DROP PROCEDURE [schema.]nomProcedure ;
+DROP FUNCTION [schema.]nomFonction ;
+Il ne faut pas utiliser cette commande pour enlever une
+procédure ou une fonction d’un paquetage (notion abordée par
+la suite). Pour cela, nous verrons qu’il faudra redéfinir la
+spécification et le corps du nouveau paquetage en utilisant la
+directive OR REPLACE.
+Par exemple on supprime la procédure incr1 et la fonction incr2 :
+DROP PROCEDURE incr1 ;
+DROP FUNCTION incr2 ;
+20/31
+===== page 32 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 1 : Une Procédure avec deux paramètres
+d’entrée
+Créons la procédure permettent d’augmenter le salaire d’un
+salarié :
+La procédure Augmentation reçoit deux paramètres :
+PN$numSal en entrée (IN) de même type que la colonne
+numSal de la table SALARIES qui reçoit le numéro de salarié ;
+PN$pourcent en entrée (IN) de type NUMBER qui reçoit le
+pourcentage d’augmentation.
+21/31
+===== page 33 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 1 : Une Procédure avec deux paramètres
+d’entrée
+Faisons maintenant appel à cette procédure dans un bloc
+PL/SQL anonyme :
+Les paramètres sont passés lors de l’appel de la procédure (ou de
+la fonction).
+D’une façon générale, les procédures ne devraient pas exécuter
+d’instruction de fin de transaction (COMMIT, ROLLBACK, Ordre
+DDL). La décision d’enregistrer ou annuler la transaction en
+cours relève du programme appelant.
+22/31
+===== page 34 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 2 : Une Procédure autonome
+Si toutefois, le traitement impose un enregistrement en base, la
+procédure peut être déclarée Autonome, via la directive de
+compilation :
+PRAGMA AUTONOMOUS_TRANSACTION
+Imaginons que vous ayez besoin d’une procédure de trace qui utilise
+l’instruction INSERT pour enregistrer vos messages dans une table
+d’erreurs.
+Afin de dépister correctement la trace désirée, cette procédure doit
+enregistrer chaque insertion avec l’instruction COMMIT.
+Cependant, nous voulons que cet enregistrement ne valide que les
+instructions de notre procédure de trace.
+Pour atteindre cet objectif, nous allons donc créer une procédure
+autonome.
+Nous avons besoin d’une table de trace qui permettra de stocker
+l’utilisateur, la date et la ligne de trace :
+23/31
+===== page 35 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 2 : Une Procédure autonome
+Nous allons créer maintenant notre procédure. Celle-ci pourra
+utiliser au choix la sortie du message sur écran avec la fonction
+DBMS_OUTPUT.PUT_LINE, ou bien l’insertion dans la table de
+trace.
+Au passage nous allons augmenter les possibilité natives. En
+effet la fonction DBMS_OUTPUT.PUT_LINE est limitée à 255
+caractères, et une colonne VARCHAR2 à 4000.
+Qu’à cela ne tienne, nous allons contourner le problème en
+découpant le message en tranches, permettant d’afficher quelque
+soit la méthode jusqu’à 32767 caractères.
+24/31
+===== page 37 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 2 : Une Procédure autonome
+Cette procédure accepte en premier paramètre la chaîne de caractères
+de trace (max 32767 caractères) et en deuxième paramètre
+(facultatif) le type de sortie désiré E pour écran (défaut), différent de
+E pour table.
+La directive de compilation PRAGMA
+AUTONOMOUS_TRANSACTION en entête de la section déclarative
+indique que cette procédure s’exécute dans sa propre transaction.
+Utilisons maintenant cette procédure pour notre système de trace sur
+écran.
+26/31
+===== page 38 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 2 : Une Procédure autonome
+Utilisons maintenant cette procédure pour notre système de
+trace sur table.
+27/31
+===== page 39 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 3 : Une Procédure avec un paramètre de
+sortie
+Lorsqu’un paramètre est passé en mode OUT, la procédure peut le
+modifier.Mais, ce paramètre ne transmet rien à la procédure (à partir du
+programme appelant).
+Afin qu’un paramètre peut transmettre une données à la procédure (mode
+IN) et être aussi modifier par la procédure (mode OUT), il faut utiliser la
+directive IN OUT.
+Le programme appelant d’une procédure qui utilise un paramètre de sortie
+avec OUT ou IN OUT doit avoir défini une variable correspondante dans sa
+section déclarative.
+Créons la procédure permettant d’augmenter le salaire d’un salarié d’une
+manière virtuelle sans modifier la table SALARIES.
+Cette procédure Test_Augmentation reçoit deux paramètres :
+PN$numSal en entrée (IN) de même type que la colonne numSal
+de la table SALARIES qui reçoit le numéro de salarié ;
+PN$pourcent en entrée et sortie (IN OUT) de type NUMBER
+qui reçoit le pourcentage d’augmentation et attribue aussi le
+nouveau salaire.
+28/31
+===== page 40 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 3 : Une Procédure avec un paramètre de
+sortie
+Utilisons maintenant cette procédure pour notre système de
+trace sur table.
+29/31
+===== page 41 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 4 : Une Procédure avec un paramètre
+déclaré NOCOPY
+La directive NOCOPY indique au compilateur PL/SQL de transmettre
+les paramètres OUT et IN OUT par référence, plutôt que par valeur.
+Lorsque les paramètres sont passés par valeur, le contenu des
+paramètres OUT et IN OUT est copié dans des variables temporaires,
+qui sont ensuite utilisées par le sous-programme appelé. Une fois le
+sous-programme a terminé avec succès, les valeurs sont recopiées
+dans les paramètres réels, mais les exceptions non gérées font que les
+valeurs des paramètres d’origine restent inchangées. Le processus de
+copie de paramètres volumineux, tels que des enregistrements, des
+collections et des objets, nécessite à la fois du temps et de la
+mémoire, ce qui affecte les performances.
+Avec l’indication NOCOPY, les paramètres sont transmis par
+référence et en cas de réussite, le résultat est le même, mais des
+exceptions non gérées peuvent laisser les paramètres dans un état
+altéré, les programmes doivent donc gérer les erreurs ou gérer les
+valeurs suspectes.
+30/31
+===== page 42 =====
+Bases de
+Données
+Avancées
+PL/SQL
+Pr. Abidi Ilham
+Introduction et
+Présentation
+Procédures
+Procédure
+Cataloguée
+Création
+Compilation
+Appel (ou
+Invocation)
+Recompilation
+Suppression (ou
+Destruction)
+Exemple
+Exemple 4 : Une Procédure avec un paramètre
+déclaré NOCOPY
+Dans cet exemple, les deux paramètres (n2 et n3) sont en mode IN OUT .
+Seul n3 est déclaré NOCOPY et son affectation à la valeur 30 dans la
+procédure répercutent la modification en local de n1 et n2 (à 30).
+Cependant n2 retrouve sa valeur affectée auparavant (20) au retour de
+l’appel du fait du caractère NOCOPY de n3 et le passage par valeur de n2.
+31/31

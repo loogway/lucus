@@ -1,0 +1,114 @@
+id = 1
+titre = "Bloc anonyme : exceptions prédéfinies et exceptions utilisateur"
+style = "script"
+base = "exemples"
+fichier_reponse = "reponse_1.sql"
+
+enonce = '''
+    Écrivez un bloc anonyme qui lit un numéro de produit (&PRODUIT) et une quantité (&QTE), puis affiche UNE ligne.
+    Les contrôles se font dans cet ordre :
+      1. le produit n'existe pas dans E_PRODUIT          ->  Produit inconnu
+      2. la quantité est inférieure ou égale à 0          ->  Quantite invalide
+      3. la quantité dépasse le stock total du produit
+         (somme des QTE_STOCK de E_STOCK)                 ->  Stock insuffisant : disponible <stock total>
+      4. sinon                                            ->  Montant : <PRIX_CONSEILLE x quantité>
+    Le cas 1 est traité par l'exception prédéfinie adaptée ; les cas 2 et 3 par DEUX exceptions déclarées par
+    vous et levées avec RAISE. Le bloc ne doit jamais se terminer sur une erreur ORA.
+    Exemple : PRODUIT = 2, QTE = 5  ->  Montant : 600
+'''
+
+solution = '''
+DECLARE
+  v_produit E_PRODUIT.NO%TYPE := &PRODUIT;
+  v_qte     NUMBER := &QTE;
+  v_prix    E_PRODUIT.PRIX_CONSEILLE%TYPE;
+  v_stock   NUMBER;
+  e_quantite EXCEPTION;                          -- exceptions utilisateur
+  e_stock    EXCEPTION;
+BEGIN
+  SELECT PRIX_CONSEILLE INTO v_prix              -- produit inconnu : NO_DATA_FOUND
+  FROM   E_PRODUIT
+  WHERE  NO = v_produit;
+
+  IF v_qte <= 0 THEN
+    RAISE e_quantite;
+  END IF;
+
+  SELECT NVL(SUM(QTE_STOCK), 0) INTO v_stock     -- stock total, 0 s'il n'y a aucune ligne
+  FROM   E_STOCK
+  WHERE  PRODUIT_NO = v_produit;
+  IF v_qte > v_stock THEN
+    RAISE e_stock;
+  END IF;
+
+  DBMS_OUTPUT.PUT_LINE('Montant : ' || v_prix * v_qte);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Produit inconnu');
+  WHEN e_quantite THEN
+    DBMS_OUTPUT.PUT_LINE('Quantite invalide');
+  WHEN e_stock THEN
+    DBMS_OUTPUT.PUT_LINE('Stock insuffisant : disponible ' || v_stock);   -- v_stock est déjà calculé
+END;
+/
+'''
+
+[[cas]]
+nom = "cas normal"
+entrees = { PRODUIT = "2", QTE = "5" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "montant calculé"
+ora = 0
+sortie = ['^Montant : 600\s*$']
+
+[[cas.verifs]]
+type = "source"
+titre = "deux exceptions utilisateur levées par RAISE"
+exige = ['\w+\s+EXCEPTION\s*;.*\w+\s+EXCEPTION\s*;', 'RAISE\s+\w+\s*;.*RAISE\s+\w+\s*;', 'WHEN\s+NO_DATA_FOUND']
+msg = "L'énoncé impose NO_DATA_FOUND pour le cas 1 et deux exceptions déclarées et levées par RAISE pour les cas 2 et 3."
+
+[[cas]]
+nom = "produit inconnu"
+entrees = { PRODUIT = "99", QTE = "0" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "produit inconnu (contrôle prioritaire)"
+ora = 0
+sortie = ['^Produit inconnu\s*$']
+
+[[cas]]
+nom = "quantité invalide"
+entrees = { PRODUIT = "2", QTE = "0" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "quantité invalide"
+ora = 0
+sortie = ['^Quantite invalide\s*$']
+
+[[cas]]
+nom = "stock insuffisant"
+entrees = { PRODUIT = "2", QTE = "11" }
+
+[[cas.verifs]]
+type = "raises"
+titre = "stock insuffisant avec la quantité disponible"
+ora = 0
+sortie = ['^Stock insuffisant : disponible 10\s*$']
+
+[[cas]]
+nom = "autres données"
+cache = true
+entrees = { PRODUIT = "4", QTE = "30" }
+avant = '''
+INSERT INTO E_STOCK VALUES (11, 4, 3, 40, 5, 100, DATE '2004-01-08');
+'''
+
+[[cas.verifs]]
+type = "raises"
+titre = "stock total sur plusieurs entrepôts"
+ora = 0
+sortie = ['^Montant : 45000\s*$']

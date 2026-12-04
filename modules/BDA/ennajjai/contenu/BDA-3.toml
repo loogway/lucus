@@ -1,0 +1,57 @@
+a_retenir = "WHERE choisit les lignes ; sans WHERE, UPDATE et DELETE touchent toute la table ; rien n'est définitif avant COMMIT."
+memo = [
+  "INSERT INTO t (c1, c2) VALUES (v1, v2);  les colonnes non citées valent NULL.",
+  "UPDATE t SET c = valeur WHERE condition;   DELETE FROM t WHERE condition;",
+  "SELECT colonnes FROM table WHERE condition ORDER BY colonne [DESC];",
+  "Conditions : =, <>, <, >, BETWEEN a AND b (bornes incluses), IN (...), LIKE 'A%', IS NULL.",
+  "NULL ne se compare jamais avec = : toujours IS NULL / IS NOT NULL.",
+  "La base d'exemples (p. 33) : E_CLIENT, E_COMMANDE, E_LIGNE, E_PRODUIT, E_EMPLOYE, E_SERVICE, E_TITRE, E_STOCK, E_ENTREPOT.",
+]
+fiche = '''
+Les quatre ordres du DML (p. 8) :
+   INSERT INTO table [(col1, col2, ...)] VALUES (val1, val2, ...);
+   UPDATE table SET col = expression [, col2 = ...] [WHERE condition];
+   DELETE FROM table [WHERE condition];
+   SELECT col1, col2 FROM table [WHERE condition] [ORDER BY col [ASC | DESC]];
+
+Conditions utiles dans WHERE :
+   =  <>  <  <=  >  >=        AND  OR  NOT
+   BETWEEN 4000 AND 5000      (bornes incluses)
+   IN ('Rabat', 'Casa')
+   LIKE 'Z%'                  (% = suite quelconque de caractères, _ = un caractère)
+   IS NULL / IS NOT NULL
+
+Exemple minimal :
+   SELECT NOM, VILLE FROM E_CLIENT WHERE VILLE = 'Rabat' ORDER BY NOM;
+
+Dates : écrivez DATE '2004-01-15' ou TO_DATE('15/01/2004', 'DD/MM/YYYY'). Le support écrit '15/01/04' :
+cela ne marche que si le format de session est DD/MM/RR.
+Année d'une date : EXTRACT(YEAR FROM colonne_date).
+
+Piège : WHERE PCT_COMMISSION = NULL ne rend jamais rien (ni erreur). Il faut IS NULL.
+Piège 21c : INSERT ... VALUES (1,'a'), (2,'b') est une syntaxe 23ai : un INSERT par ligne.
+'''
+
+[[quiz]]
+q = "Que fait : DELETE FROM E_STOCK; (sans WHERE) ?"
+choix = ["Rien : il manque la condition", "Supprime la table E_STOCK", "Supprime toutes les lignes de E_STOCK, la table reste", "Erreur de syntaxe"]
+bonne = 3
+expl = "Sans WHERE, toutes les lignes sont concernées. La table existe toujours (DROP TABLE la supprimerait)."
+
+[[quiz]]
+q = "Quelle condition trouve les employés sans commission ?"
+choix = ["WHERE PCT_COMMISSION = NULL", "WHERE PCT_COMMISSION IS NULL", "WHERE PCT_COMMISSION = 0", "WHERE PCT_COMMISSION = ''"]
+bonne = 2
+expl = "Une valeur absente se teste avec IS NULL. « = NULL » n'est jamais vrai."
+
+[[quiz]]
+q = "SALAIRE BETWEEN 4000 AND 5000 inclut-il un salaire de 5000 exactement ?"
+choix = ["Oui, les deux bornes sont incluses", "Non, les bornes sont exclues", "Seulement la borne inférieure", "Cela dépend du type de la colonne"]
+bonne = 1
+expl = "BETWEEN a AND b équivaut à >= a AND <= b."
+
+[[quiz]]
+q = "Dans quel ordre s'écrivent les clauses ?"
+choix = ["SELECT ... WHERE ... FROM ... ORDER BY", "SELECT ... FROM ... ORDER BY ... WHERE", "SELECT ... FROM ... WHERE ... ORDER BY", "FROM ... SELECT ... WHERE ... ORDER BY"]
+bonne = 3
+expl = "SELECT, FROM, WHERE, (GROUP BY, HAVING), ORDER BY : ORDER BY est toujours en dernier."

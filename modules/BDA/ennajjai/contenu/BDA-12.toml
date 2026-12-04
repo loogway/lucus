@@ -1,0 +1,155 @@
+a_retenir = "Une collection est un tableau PL/SQL : TYPE ... IS TABLE OF type INDEX BY PLS_INTEGER ; on y accède par t(i) et on la parcourt de FIRST à LAST."
+memo = [
+  "TYPE t_noms IS TABLE OF VARCHAR2(50) INDEX BY PLS_INTEGER;  v_noms t_noms;",
+  "Élément : v_noms(3) := 'Tazi';   lire un indice inexistant lève NO_DATA_FOUND.",
+  "Méthodes : COUNT, FIRST, LAST, EXISTS, NEXT, PRIOR, LIMIT, EXTEND, TRIM, DELETE.",
+  "NESTED TABLE et VARRAY : constructeur obligatoire, v t := t(); puis v.EXTEND; sinon ORA-06531.",
+  "Parcours : FOR i IN v_noms.FIRST..v_noms.LAST LOOP ... END LOOP;  (tester COUNT > 0 avant).",
+  "SELECT col BULK COLLECT INTO v_noms FROM ... : charge toutes les lignes d'un coup, indices 1..n.",
+  "Trois familles : tableau associatif (INDEX BY), table imbriquée (TABLE OF), VARRAY(n) (taille maximale fixe).",
+]
+fiche = '''
+SOURCE : le support du cours annonce « Les collections » (p. 2) mais n'a AUCUNE page dessus. Le zip « plsqlchapitres »
+partagé en classe a un chapitre complet (chapitre 2, 74 diapos, d'une autre enseignante). Cette fiche le résume : « d. » = diapo.
+
+L'IMAGE : une collection est un meuble à tiroirs numérotés, tous du même format.
+
+LES 3 FAMILLES (d. 5, 8-27) : LE tableau à connaître
+                      INDEX BY (associatif)          NESTED TABLE (imbriquée)       VARRAY
+   Déclaration        TABLE OF type INDEX BY ...     TABLE OF type                  VARRAY(5) OF type
+   Taille             dynamique                      dynamique                      MAXIMUM FIXÉ
+   Indices            entiers (même négatifs)        à partir de 1                  à partir de 1
+                      ou VARCHAR2
+   Initialiser ?      NON, on affecte directement    OUI, avec le constructeur      OUI, avec le constructeur
+   Agrandir           v(i) := valeur                 EXTEND                         EXTEND, jusqu'au maximum
+   Stockable en base  non                            oui                            oui
+
+   TYPE t_ind IS TABLE OF NUMBER INDEX BY PLS_INTEGER;   a t_ind;                     a(-10) := 109;
+   TYPE t_nes IS TABLE OF VARCHAR2(20);                  b t_nes := t_nes('Lundi', 'Mardi');
+   TYPE t_var IS VARRAY(5) OF VARCHAR2(10);              c t_var := t_var();          c.EXTEND;  c(1) := 'eau';
+
+NULL N'EST PAS VIDE (d. 10, 24) : LE piège
+   b t_nes;             -> NULL : le meuble n'existe pas.       b.COUNT lève COLLECTION_IS_NULL (ORA-06531)
+   b t_nes := t_nes();  -> VIDE : le meuble existe, 0 tiroir.   b.COUNT = 0
+   Seule EXISTS fonctionne sur une collection NULL.
+
+LES MÉTHODES (d. 41-73) : nom_collection.methode
+   COUNT               nombre d'éléments présents                FIRST / LAST        plus petit / plus grand indice (NULL si vide)
+   EXISTS(n)           TRUE ou FALSE, jamais d'erreur            LIMIT               maximum du VARRAY ; NULL pour les 2 autres
+   PRIOR(n) / NEXT(n)  indice précédent / suivant, saute les trous ; NULL au bout
+   EXTEND, EXTEND(n)   ajoute 1 ou n éléments NULL à la fin      EXTEND(n, i)        ajoute n copies de l'élément i
+   TRIM, TRIM(n)       enlève le dernier, les n derniers         DELETE              enlève TOUT
+   DELETE(n), DELETE(n, m)   un élément, un intervalle : INTERDIT sur un VARRAY
+   EXTEND et TRIM n'existent pas pour INDEX BY.
+
+COUNT OU LAST ? Après DELETE(2) sur 4 éléments : COUNT = 3, LAST = 4. Il y a un TROU.
+   Parcours SANS trou :   FOR i IN 1..v.COUNT LOOP ... END LOOP;
+   Parcours AVEC trous :  i := v.FIRST;  WHILE i IS NOT NULL LOOP ... v(i) ...  i := v.NEXT(i);  END LOOP;
+
+LES ERREURS
+   ORA-06531 COLLECTION_IS_NULL          pas initialisée          ORA-06533 SUBSCRIPT_BEYOND_COUNT   EXTEND oublié, TRIM de trop
+   ORA-06532 SUBSCRIPT_OUTSIDE_LIMIT     VARRAY dépassé           NO_DATA_FOUND                      élément inexistant ou supprimé
+
+REMPLIR DEPUIS LA BASE (complément, utilisé dans le lab 15)
+   SELECT NOM BULK COLLECT INTO v_noms FROM E_CLIENT WHERE VILLE = 'Fes';     aucune ligne -> collection vide, sans erreur
+
+TABLEAU D'ENREGISTREMENTS (d. 37)
+   TYPE t_cli IS TABLE OF E_CLIENT%ROWTYPE INDEX BY PLS_INTEGER;   v t_cli;   v(1).NOM := 'Tazi';
+'''
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  TYPE t_nb IS TABLE OF NUMBER INDEX BY PLS_INTEGER;
+  v t_nb;
+BEGIN
+  v(1) := 10;
+  v(2) := 20;
+  v(5) := 50;
+  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LAST);
+END;
+'''
+choix = ["5 5", "3 5", "3 3", "5 50"]
+bonne = 2
+sortie = ["3 5"]
+expl = "COUNT compte les éléments présents (3) ; LAST donne le plus grand indice (5). Les indices peuvent avoir des trous."
+
+[[quiz]]
+q = "Qu'affiche ce bloc sur la base d'exemples (deux clients à Fes) ?"
+code = '''
+DECLARE
+  TYPE t_noms IS TABLE OF VARCHAR2(50) INDEX BY PLS_INTEGER;
+  v t_noms;
+BEGIN
+  SELECT NOM BULK COLLECT INTO v FROM E_CLIENT WHERE VILLE = 'Fes' ORDER BY NOM;
+  DBMS_OUTPUT.PUT_LINE(v(1) || '-' || v.COUNT);
+END;
+'''
+choix = ["Tazi-2", "Alami-2", "Alami-1", "Une erreur TOO_MANY_ROWS"]
+bonne = 2
+sortie = ["Alami-2"]
+expl = "BULK COLLECT range toutes les lignes dans la collection, à partir de l'indice 1 : pas de TOO_MANY_ROWS."
+
+[[quiz]]
+q = "Avec BULK COLLECT INTO, que se passe-t-il si la requête ne rend aucune ligne ?"
+choix = ["NO_DATA_FOUND est levée", "La collection est vide (COUNT = 0), sans erreur", "La collection contient un élément NULL", "TOO_MANY_ROWS est levée"]
+bonne = 2
+expl = "Contrairement à SELECT ... INTO simple, BULK COLLECT ne lève pas NO_DATA_FOUND."
+
+[[quiz]]
+q = "Quelle déclaration crée un tableau associatif de dates indexé par des entiers ?"
+choix = ["TYPE t IS RECORD OF DATE;", "TYPE t IS TABLE OF DATE INDEX BY PLS_INTEGER;", "TYPE t IS ARRAY(DATE);", "t DATE[];"]
+bonne = 2
+expl = "TABLE OF type INDEX BY PLS_INTEGER."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  TYPE t_nes IS TABLE OF VARCHAR2(10);
+  v t_nes := t_nes('a', 'b', 'c', 'd');
+BEGIN
+  v.DELETE(2);
+  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LAST || ' ' || v.NEXT(1));
+END;
+'''
+choix = ["4 4 2", "3 3 2", "3 4 3", "3 4 2"]
+bonne = 3
+sortie = ["3 4 3"]
+expl = "Le trou fait baisser COUNT mais pas LAST ; NEXT(1) saute l'élément 2 supprimé."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  TYPE t_var IS VARRAY(5) OF VARCHAR2(10);
+  v t_var := t_var('eau', 'lait');
+BEGIN
+  v.EXTEND(2, 1);
+  v.TRIM;
+  DBMS_OUTPUT.PUT_LINE(v.COUNT || ' ' || v.LIMIT || ' ' || v(3));
+END;
+'''
+choix = ["3 5 eau", "4 5 lait", "3 3 eau", "5 5 eau"]
+bonne = 1
+sortie = ["3 5 eau"]
+expl = "EXTEND(2, 1) ajoute 2 copies de l'élément 1 (4 éléments), TRIM enlève le dernier (3). LIMIT reste 5."
+
+[[quiz]]
+q = "Qu'affiche ce bloc ?"
+code = '''
+DECLARE
+  TYPE t_nes IS TABLE OF NUMBER;
+  v t_nes;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE(v.COUNT);
+EXCEPTION
+  WHEN COLLECTION_IS_NULL THEN DBMS_OUTPUT.PUT_LINE('non initialisee');
+  WHEN NO_DATA_FOUND THEN DBMS_OUTPUT.PUT_LINE('vide');
+END;
+'''
+choix = ["0", "vide", "NULL", "non initialisee"]
+bonne = 4
+sortie = ["non initialisee"]
+expl = "Une table imbriquée déclarée sans constructeur est NULL, pas vide. Il fallait écrire v t_nes := t_nes();"

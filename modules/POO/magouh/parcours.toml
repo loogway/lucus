@@ -1,0 +1,159 @@
+# Carte des chapitres du module. Une entrée [[chapitre]] = une séance de lecture + quiz.
+# doc     : morceau du nom du fichier source (voir extraits/index.json)
+# pages   : pages du PDF (numéros du lecteur PDF)
+# minutes : lecture active + exercices du support + quiz (estimation)
+# poids   : fort / moyen / faible (importance probable à l'examen)
+# Les fiches et quiz sont ajoutés dans contenu/<id>.toml quand ils sont rédigés.
+
+[[chapitre]]
+id = "POO-1.1"
+titre = "Le logiciel et ses cycles de vie (cascade, V, spirale, itératif, UP, agile)"
+doc = "chapitre1_introduction"
+pages = "7-35"
+minutes = 40
+poids = "fort"
+notions = ["logiciel", "cycle de vie", "maintenance", "cascade", "cycle en V", "spirale", "itératif et incrémental", "UP/RUP", "agile (Scrum, XP)"]
+
+[[chapitre]]
+id = "POO-1.2"
+titre = "Besoins, exigences et cas d'utilisation (étude de cas GAB)"
+doc = "chapitre1_introduction"
+pages = "36-59"
+minutes = 35
+poids = "fort"
+notions = ["besoin fonctionnel", "besoin non fonctionnel", "recueil des besoins", "cahier des charges", "acteur", "cas d'utilisation", "description textuelle"]
+
+[[chapitre]]
+id = "POO-1.3"
+titre = "L'analyse : trouver les classes (analyse linguistique)"
+doc = "chapitre1_introduction"
+pages = "60-73"
+minutes = 25
+poids = "moyen"
+notions = ["analyse", "analyse linguistique", "faux synonymes", "livrables de l'analyse"]
+
+[[chapitre]]
+id = "POO-1.4"
+titre = "La conception : couches, couplage, cohésion"
+doc = "chapitre1_introduction"
+pages = "74-94"
+minutes = 30
+poids = "fort"
+notions = ["analyse vs conception", "conception générale / détaillée", "architecture en couches", "couplage", "cohésion", "délégation", "isoler ce qui varie"]
+
+[[chapitre]]
+id = "POO-1.5"
+titre = "Qualité du logiciel (ISO 25010) et TD1"
+doc = "chapitre1_introduction"
+pages = "95-115"
+minutes = 30
+poids = "moyen"
+notions = ["qualité logicielle", "facteurs de qualité", "métrique", "ISO/IEC 25010", "facteurs qui s'opposent"]
+
+[[chapitre]]
+id = "POO-2.1"
+titre = "Méthode, formalisme, démarche : pourquoi modéliser"
+doc = "chapitre2_methodologies"
+pages = "7-21"
+minutes = 20
+poids = "moyen"
+notions = ["méthode", "formalisme", "démarche", "outil", "modèle", "trois familles de méthodes"]
+
+[[chapitre]]
+id = "POO-2.2"
+titre = "Les méthodes fonctionnelles (décomposition, DFD)"
+doc = "chapitre2_methodologies"
+pages = "22-45"
+minutes = 25
+poids = "moyen"
+notions = ["décomposition fonctionnelle", "DFD", "forces et limites de l'approche fonctionnelle"]
+
+[[chapitre]]
+id = "POO-2.3"
+titre = "Les méthodes systémiques (Merise, MCD)"
+doc = "chapitre2_methodologies"
+pages = "46-63"
+minutes = 25
+poids = "moyen"
+notions = ["approche systémique", "Merise", "trois niveaux d'abstraction", "MCD", "entité", "association", "cardinalité"]
+
+[[chapitre]]
+id = "POO-2.4"
+titre = "L'approche orientée objet et UML"
+doc = "chapitre2_methodologies"
+pages = "64-88"
+minutes = 25
+poids = "fort"
+notions = ["approche objet", "histoire d'UML", "forces et limites de l'approche objet"]
+
+[[chapitre]]
+id = "POO-2.5"
+titre = "Comparer les trois approches et choisir (TD2)"
+doc = "chapitre2_methodologies"
+pages = "89-112"
+minutes = 35
+poids = "moyen"
+notions = ["résistance au changement", "choisir une méthode", "cardinalités Merise vs multiplicités UML"]
+
+[[chapitre]]
+id = "POO-3.1"
+titre = "Des procédures aux objets"
+doc = "chapitre3_concepts_objet"
+pages = "9-20"
+minutes = 15
+poids = "faible"
+notions = ["programmation procédurale", "données partagées", "objet responsable de ses données"]
+
+[[chapitre]]
+id = "POO-3.2"
+titre = "Objet et classe : état, comportement, identité, new"
+doc = "chapitre3_concepts_objet"
+pages = "21-49"
+minutes = 35
+poids = "fort"
+notions = ["objet", "état", "comportement", "identité", "classe", "instance", "new", "identifier les classes"]
+
+[[chapitre]]
+id = "POO-3.3"
+titre = "L'abstraction"
+doc = "chapitre3_concepts_objet"
+pages = "50-63"
+minutes = 15
+poids = "moyen"
+notions = ["abstraction", "niveaux d'abstraction"]
+
+[[chapitre]]
+id = "POO-3.4"
+titre = "L'encapsulation et les visibilités"
+doc = "chapitre3_concepts_objet"
+pages = "64-84"
+minutes = 30
+poids = "fort"
+notions = ["encapsulation", "boîte noire", "private", "public", "protected", "accesseurs (get/set)"]
+
+[[chapitre]]
+id = "POO-3.5"
+titre = "L'héritage (extends, super, « est un » / « a un »)"
+doc = "chapitre3_concepts_objet"
+pages = "85-113"
+minutes = 35
+poids = "fort"
+notions = ["héritage", "classe mère / fille", "extends", "super", "est un vs a un", "mauvais héritage (carré/rectangle)"]
+
+[[chapitre]]
+id = "POO-3.6"
+titre = "Le polymorphisme (liaison dynamique, redéfinition, surcharge)"
+doc = "chapitre3_concepts_objet"
+pages = "114-136"
+minutes = 35
+poids = "fort"
+notions = ["polymorphisme", "liaison dynamique", "redéfinition (override)", "surcharge (overload)"]
+
+[[chapitre]]
+id = "POO-3.7"
+titre = "Relations entre classes, modularité, synthèse et TD3"
+doc = "chapitre3_concepts_objet"
+pages = "137-161"
+minutes = 35
+poids = "moyen"
+notions = ["association", "agrégation / composition", "dépendance", "modularité", "concepts et qualité"]

@@ -1,0 +1,146 @@
+id = 1
+titre = "CREATE TABLE et contraintes d'intégrité"
+chapitre = "Rappels - modèle relationnel et DDL"
+pages = "7-8"
+difficulte = 1
+duree_min = 25
+notions = ["CREATE TABLE", "PRIMARY KEY", "FOREIGN KEY", "NOT NULL", "UNIQUE", "CHECK", "clé primaire composée"]
+style = "script"
+relire = "p. 7 (contraintes d'intégrité) et p. 8 (DDL)"
+
+enonce = '''
+Vous modélisez un petit parc réseau. Dans reponse.sql, créez TROIS tables, dans cet ordre,
+avec exactement ces colonnes (dans cet ordre) :
+
+  SALLE            ( NO_SALLE NUMBER(4), NOM_SALLE VARCHAR2(30) )
+  EQUIPEMENT       ( NO_EQUIPEMENT NUMBER(6), NOM_HOTE VARCHAR2(30), TYPE_EQUIPEMENT VARCHAR2(10), NO_SALLE NUMBER(4) )
+  INTERFACE_RESEAU ( NO_EQUIPEMENT NUMBER(6), NO_INTERFACE NUMBER(3), ADRESSE_IP VARCHAR2(15), DEBIT_MBPS NUMBER(6) )
+
+Règles à faire respecter PAR LA BASE (contraintes) :
+  1. NO_SALLE est la clé primaire de SALLE ; NOM_SALLE est obligatoire.
+  2. NO_EQUIPEMENT est la clé primaire de EQUIPEMENT ; NOM_HOTE est obligatoire et unique.
+  3. TYPE_EQUIPEMENT ne peut valoir que 'ROUTEUR', 'SWITCH' ou 'SERVEUR'.
+  4. EQUIPEMENT.NO_SALLE doit exister dans SALLE (clé étrangère).
+  5. La clé primaire de INTERFACE_RESEAU est le COUPLE (NO_EQUIPEMENT, NO_INTERFACE).
+  6. INTERFACE_RESEAU.NO_EQUIPEMENT doit exister dans EQUIPEMENT.
+  7. DEBIT_MBPS doit être strictement positif.
+
+Terminez chaque ordre par un point-virgule.
+'''
+
+indices = [
+  "Une contrainte de colonne s'écrit après le type : NO_SALLE NUMBER(4) PRIMARY KEY. Une clé étrangère : REFERENCES SALLE(NO_SALLE).",
+  "CHECK s'écrit avec une condition entre parenthèses : CHECK (TYPE_EQUIPEMENT IN ('ROUTEUR','SWITCH','SERVEUR')).",
+  "Une clé primaire composée ne peut pas s'écrire sur une colonne : elle se déclare à la fin de la table, CONSTRAINT nom PRIMARY KEY (col1, col2).",
+]
+
+solution = '''
+-- Table mère : elle doit exister avant les tables qui la référencent
+CREATE TABLE SALLE (
+  NO_SALLE  NUMBER(4) CONSTRAINT PK_SALLE PRIMARY KEY,   -- clé primaire : unique + non nulle
+  NOM_SALLE VARCHAR2(30) NOT NULL                        -- valeur obligatoire
+);
+
+CREATE TABLE EQUIPEMENT (
+  NO_EQUIPEMENT   NUMBER(6) CONSTRAINT PK_EQUIPEMENT PRIMARY KEY,
+  NOM_HOTE        VARCHAR2(30) NOT NULL CONSTRAINT UQ_EQUIPEMENT_HOTE UNIQUE,  -- obligatoire et sans doublon
+  TYPE_EQUIPEMENT VARCHAR2(10)
+    CONSTRAINT CK_EQUIPEMENT_TYPE CHECK (TYPE_EQUIPEMENT IN ('ROUTEUR', 'SWITCH', 'SERVEUR')),  -- liste de valeurs permises
+  NO_SALLE        NUMBER(4) CONSTRAINT FK_EQUIPEMENT_SALLE REFERENCES SALLE(NO_SALLE)           -- clé étrangère vers SALLE
+);
+
+CREATE TABLE INTERFACE_RESEAU (
+  NO_EQUIPEMENT NUMBER(6) CONSTRAINT FK_INTERFACE_EQUIPEMENT REFERENCES EQUIPEMENT(NO_EQUIPEMENT),
+  NO_INTERFACE  NUMBER(3),
+  ADRESSE_IP    VARCHAR2(15),
+  DEBIT_MBPS    NUMBER(6) CONSTRAINT CK_INTERFACE_DEBIT CHECK (DEBIT_MBPS > 0),   -- strictement positif
+  CONSTRAINT PK_INTERFACE_RESEAU PRIMARY KEY (NO_EQUIPEMENT, NO_INTERFACE)       -- clé primaire composée : contrainte de table
+);
+'''
+
+piege = '''
+CREATE TABLE SALLE (NO_SALLE NUMBER(4), NOM_SALLE VARCHAR2(30));
+CREATE TABLE EQUIPEMENT (NO_EQUIPEMENT NUMBER(6), NOM_HOTE VARCHAR2(30), TYPE_EQUIPEMENT VARCHAR2(10), NO_SALLE NUMBER(4));
+CREATE TABLE INTERFACE_RESEAU (NO_EQUIPEMENT NUMBER(6), NO_INTERFACE NUMBER(3), ADRESSE_IP VARCHAR2(15), DEBIT_MBPS NUMBER(6));
+'''
+
+[[cas]]
+nom = "structure et contraintes"
+
+[[cas.verifs]]
+type = "dml"
+titre = "des données valides sont acceptées (2 interfaces sur le même équipement)"
+dml = [
+  "INSERT INTO SALLE VALUES (1, 'Salle serveurs')",
+  "INSERT INTO EQUIPEMENT VALUES (10, 'rtr-rabat-01', 'ROUTEUR', 1)",
+  "INSERT INTO INTERFACE_RESEAU VALUES (10, 1, '10.0.0.1', 1000)",
+  "INSERT INTO INTERFACE_RESEAU VALUES (10, 2, '10.0.1.1', 100)",
+]
+sql = "SELECT COUNT(*) FROM INTERFACE_RESEAU"
+attendu = [[2]]
+msg = "Vérifiez les noms des tables, l'ordre des colonnes et la clé composée (deux interfaces d'un même équipement sont permises)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "clé primaire de SALLE : doublon refusé"
+dml = ["INSERT INTO SALLE VALUES (1, 'A')", "INSERT INTO SALLE VALUES (1, 'B')"]
+ora = 1
+msg = "Deux salles avec le même NO_SALLE doivent être refusées (ORA-00001)."
+
+[[cas.verifs]]
+type = "dml"
+titre = "NOM_SALLE obligatoire"
+dml = ["INSERT INTO SALLE VALUES (2, NULL)"]
+ora = 1400
+msg = "Un NOM_SALLE vide doit être refusé (ORA-01400) : contrainte NOT NULL."
+
+[[cas.verifs]]
+type = "dml"
+titre = "NOM_HOTE unique"
+dml = ["INSERT INTO SALLE VALUES (1, 'A')", "INSERT INTO EQUIPEMENT VALUES (10, 'sw-01', 'SWITCH', 1)", "INSERT INTO EQUIPEMENT VALUES (11, 'sw-01', 'SWITCH', 1)"]
+ora = 1
+msg = "Deux équipements avec le même NOM_HOTE doivent être refusés : contrainte UNIQUE."
+
+[[cas.verifs]]
+type = "dml"
+titre = "TYPE_EQUIPEMENT limité à trois valeurs"
+dml = ["INSERT INTO SALLE VALUES (1, 'A')", "INSERT INTO EQUIPEMENT VALUES (10, 'x-01', 'GRILLEPAIN', 1)"]
+ora = 2290
+msg = "Un type hors liste doit être refusé (ORA-02290) : contrainte CHECK."
+
+[[cas.verifs]]
+type = "dml"
+titre = "clé étrangère EQUIPEMENT vers SALLE"
+dml = ["INSERT INTO EQUIPEMENT VALUES (10, 'srv-01', 'SERVEUR', 99)"]
+ora = 2291
+msg = "Un équipement dans une salle inexistante doit être refusé (ORA-02291) : clé étrangère."
+
+[[cas.verifs]]
+type = "dml"
+titre = "clé primaire composée de INTERFACE_RESEAU"
+dml = [
+  "INSERT INTO SALLE VALUES (1, 'A')",
+  "INSERT INTO EQUIPEMENT VALUES (10, 'srv-01', 'SERVEUR', 1)",
+  "INSERT INTO INTERFACE_RESEAU VALUES (10, 1, '10.0.0.1', 100)",
+  "INSERT INTO INTERFACE_RESEAU VALUES (10, 1, '10.0.0.2', 100)",
+]
+ora = 1
+msg = "Le même couple (NO_EQUIPEMENT, NO_INTERFACE) deux fois doit être refusé."
+
+[[cas.verifs]]
+type = "dml"
+titre = "clé étrangère INTERFACE_RESEAU vers EQUIPEMENT"
+dml = ["INSERT INTO INTERFACE_RESEAU VALUES (77, 1, '10.0.0.1', 100)"]
+ora = 2291
+msg = "Une interface sur un équipement inexistant doit être refusée."
+
+[[cas.verifs]]
+type = "dml"
+titre = "DEBIT_MBPS strictement positif"
+dml = [
+  "INSERT INTO SALLE VALUES (1, 'A')",
+  "INSERT INTO EQUIPEMENT VALUES (10, 'srv-01', 'SERVEUR', 1)",
+  "INSERT INTO INTERFACE_RESEAU VALUES (10, 1, '10.0.0.1', 0)",
+]
+ora = 2290
+msg = "Un débit de 0 doit être refusé : CHECK (DEBIT_MBPS > 0)."

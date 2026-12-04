@@ -1,0 +1,42 @@
+{
+ "ressources/chapitre1_introduction.pdf": {
+  "source": "ressources/chapitre1_introduction.pdf",
+  "membre": null,
+  "md5": "17ea91f148816409b3755e1db6f3f9ed",
+  "taille": 610640,
+  "genre": "texte",
+  "fichier": "ressources_chapitre1_introduction.pdf.txt",
+  "pages": 115,
+  "caracteres": 27048
+ },
+ "ressources/chapitre2_methodologies.pdf": {
+  "source": "ressources/chapitre2_methodologies.pdf",
+  "membre": null,
+  "md5": "b20739b939e95cee2df83c3ecff032a6",
+  "taille": 413551,
+  "genre": "texte",
+  "fichier": "ressources_chapitre2_methodologies.pdf.txt",
+  "pages": 112,
+  "caracteres": 13997
+ },
+ "ressources/chapitre3_concepts_objet.pdf": {
+  "source": "ressources/chapitre3_concepts_objet.pdf",
+  "membre": null,
+  "md5": "4a5ea81dab64e30d211e760cd38ef395",
+  "taille": 752868,
+  "genre": "texte",
+  "fichier": "ressources_chapitre3_concepts_objet.pdf.txt",
+  "pages": 161,
+  "caracteres": 28433
+ },
+ "ressources/TD_Chapitres_1_2_3.pdf": {
+  "source": "ressources/TD_Chapitres_1_2_3.pdf",
+  "membre": null,
+  "md5": "51431b716fe90ba8dcf8732c22cc94f2",
+  "taille": 181634,
+  "genre": "texte",
+  "fichier": "ressources_TD_Chapitres_1_2_3.pdf.txt",
+  "pages": 4,
+  "caracteres": 8230
+ }
+}
