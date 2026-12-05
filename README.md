@@ -1,13 +1,30 @@
 # Lucus
 
-Une application pour apprendre ses cours et réviser ses examens, module par module et **professeur par professeur**.
-Elle tourne sur ton PC, sans compte et sans Internet.
+**La plateforme de révision pour étudiants.** Des cours clairs, des quiz, des labs, des examens blancs et un planning, au même endroit.
 
-- **Chaque chapitre** : lire la fiche, se rappeler sans regarder, passer le quiz, faire les labs.
-- **Ton prof, ton cours** : un module peut avoir plusieurs versions. Tu choisis ton professeur, tu peux en changer, et voir comment l'autre explique le même chapitre.
-- **Tes erreurs reviennent** jusqu'à ce que tu les réussisses deux jours différents.
-- **Un planning** recalculé chaque jour d'après tes dates d'examen et ce que tu as vraiment fait.
-- **Ton progrès est privé** : il reste dans un dossier de ton PC, hors du dépôt. Rien n'est envoyé.
+Lucus est gratuit, fonctionne sur ton PC sans compte, et s'enrichit grâce aux étudiants qui l'utilisent.
+
+## Ce que fait Lucus
+
+- **Des cours faciles à lire** : des fiches courtes, avec le document du professeur ouvert à la bonne page.
+- **Un apprentissage actif** : lire, se rappeler sans regarder, passer le quiz, pratiquer.
+- **Plusieurs professeurs par module** : choisis le tien, change quand tu veux, compare deux explications.
+- **Un carnet d'erreurs** : les questions ratées reviennent jusqu'à ce qu'elles soient acquises.
+- **Un planning automatique** : il s'adapte à tes examens, à ton temps et à ton avancement.
+- **Des examens blancs** chronométrés et notés sur 20.
+- **Une vie privée respectée** : ton progrès et tes notes restent sur ton PC.
+
+## Modules disponibles
+
+| Module | Contenu |
+|---|---|
+| Administration UNIX | 10 chapitres, 81 questions |
+| Administration réseau sous Windows | 8 chapitres, 61 questions |
+| Bases de données avancées (PL/SQL) | 22 chapitres, 108 questions, 42 labs |
+| Administration de bases de données Oracle | 8 chapitres, 59 questions |
+| Conception et programmation orientées objet | 17 chapitres, 77 questions |
+
+Ton module ou ton professeur n'y est pas ? [Ajoute-le](CONTRIBUER.md).
 
 ## Installer (Windows)
 
