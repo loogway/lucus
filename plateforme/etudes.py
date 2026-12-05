@@ -7,7 +7,7 @@ PARTAGÉ (dans le dépôt)
                           ressources/       les documents du prof ; extraits/ leur texte
                           labs/ examens/ diagnostic/ base/   facultatif (code corrigé sur Oracle, voir labs.py)
   plateforme/config.toml                    calendrier de l'école et valeurs de départ
-PRIVÉ (jamais dans le dépôt) : dossier DONNEES, par défaut %LOCALAPPDATA%\\Etudes
+PRIVÉ (jamais dans le dépôt) : dossier DONNEES, par défaut %LOCALAPPDATA%\\Lucus
   profil.json     modules et professeurs choisis, dates d'examen, temps d'étude, dossiers de cours du PC
   progres.json    lectures, quiz, labs, examens blancs, notes, minutes ; sauvegardes/ ; reponses/ code des labs
 Dans le code, « code » = identifiant d'une version (version.toml, id) et « matiere » = dossier du module.
@@ -18,8 +18,8 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 RACINE = ICI.parent
 MODULES = RACINE / "modules"
-DONNEES = Path(os.environ.get("ETUDES_DONNEES") or (
-    Path(os.environ["LOCALAPPDATA"]) / "Etudes" if os.environ.get("LOCALAPPDATA") else Path.home() / ".local/share/etudes"))
+DONNEES = Path(os.environ.get("LUCUS_DONNEES") or (
+    Path(os.environ["LOCALAPPDATA"]) / "Lucus" if os.environ.get("LOCALAPPDATA") else Path.home() / ".local/share/lucus"))
 PROG = DONNEES / "progres.json"
 PROFIL = DONNEES / "profil.json"
 VERROU = threading.RLock()         # à prendre autour de chaque « charger, modifier, sauver » du progrès

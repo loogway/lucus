@@ -6,8 +6,8 @@ sur deux professeurs ne modifient donc jamais les mêmes fichiers.
 ## Une seule fois
 
 ```
-git clone https://github.com/loogway/etudes.git
-cd etudes
+git clone https://github.com/loogway/lucus.git
+cd lucus
 git config core.hooksPath outils/hooks
 ```
 
@@ -102,7 +102,7 @@ Donne-lui ce fichier, `extraits/<document>.txt` et une fiche existante comme mod
 Pour essayer sans toucher à ton vrai progrès (PowerShell) :
 
 ```
-$env:ETUDES_DONNEES = "$env:TEMP\etudes_test"; $env:ETUDES_PORT = 8790; python plateforme/app.py
+$env:LUCUS_DONNEES = "$env:TEMP\lucus_test"; $env:LUCUS_PORT = 8790; python plateforme/app.py
 ```
 
 Attention : les labs Oracle, eux, utilisent les mêmes schémas (LAB01, LAB02...) que ta vraie application.

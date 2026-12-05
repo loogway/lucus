@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Études - application locale (http://127.0.0.1:8766) pour tous les modules.
+"""Lucus - application locale (http://127.0.0.1:8766) pour tous les modules.
 
-Lancer : double-clic sur ETUDES.bat (à la racine)   ou : python app.py
+Lancer : double-clic sur LUCUS.bat (à la racine)   ou : python app.py
 N'écoute que sur ce PC ; s'arrête avec « Quitter » ou après 30 min sans page ouverte.
 """
 import datetime as dt, hashlib, io, json, os, random, re, secrets, subprocess, sys, threading, time, zipfile
@@ -20,7 +20,7 @@ import pratique as T
 from pratique import Erreur, question_json
 
 ICI = Path(__file__).resolve().parent
-PORT = int(os.environ.get("ETUDES_PORT") or 8766)
+PORT = int(os.environ.get("LUCUS_PORT") or 8766)
 JETON = secrets.token_urlsafe(24)
 DERNIER = [time.monotonic()]
 TIC = [0.0]                                             # dernier relevé du temps d'étude
@@ -736,7 +736,7 @@ class Serveur(BaseHTTPRequestHandler):
         q = dict(x.split("=", 1) for x in qs.split("&") if "=" in x)
         q = {k: urllib.parse.unquote(v) for k, v in q.items()}
         if chemin == "/ping":
-            return self._envoyer(200, b"etudes", "text/plain")
+            return self._envoyer(200, b"lucus", "text/plain")
         if chemin == "/" and methode == "GET":
             page = (ICI / "app.html").read_text(encoding="utf-8").replace("__JETON__", JETON)
             return self._envoyer(200, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -753,11 +753,11 @@ class Serveur(BaseHTTPRequestHandler):
             self.send_response(200)
             corps = exporter()
             self.send_header("Content-Type", "application/zip")
-            self.send_header("Content-Disposition", f'attachment; filename="etudes_mes_donnees_{E.auj().isoformat()}.zip"')
+            self.send_header("Content-Disposition", f'attachment; filename="lucus_mes_donnees_{E.auj().isoformat()}.zip"')
             self.send_header("Content-Length", str(len(corps)))
             self.end_headers()
             return self.wfile.write(corps)
-        if not chemin.startswith("/api/") or self.headers.get("X-ETUDES") != JETON:
+        if not chemin.startswith("/api/") or self.headers.get("X-LUCUS") != JETON:
             return self._envoyer(403, b'{"erreur": "Session expir\\u00e9e : recharge la page (F5)."}')
         b = {}
         if methode == "POST":
@@ -785,7 +785,7 @@ class Serveur(BaseHTTPRequestHandler):
 def deja_lance():
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/ping", timeout=1) as r:
-            return r.read() == b"etudes"
+            return r.read() == b"lucus"
     except Exception:
         return False
 

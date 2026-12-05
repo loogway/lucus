@@ -1,5 +1,5 @@
 @echo off
-rem Lance l'application Etudes dans le navigateur, sans fenetre de terminal.
+rem Lance l'application Lucus dans le navigateur, sans fenetre de terminal.
 cd /d "%~dp0plateforme"
 python -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul
 if errorlevel 1 (

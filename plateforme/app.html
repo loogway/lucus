@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Études - tous les modules</title>
+<title>Lucus</title>
 <script>
 // avant l'affichage, pour éviter un éclair blanc
 (() => { let t = "auto"; try { t = localStorage.theme || "auto"; } catch (e) {}
   document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t; })();
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%231d5fa8%22/%3E%3Cpath d=%22M5 4h6M5 8h5M5 12h6M5 4v8%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E"><style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%231d5fa8%22/%3E%3Cpath d=%22M5.5 4v8h5.5%22 stroke=%22white%22 stroke-width=%222%22/%3E%3C/svg%3E"><style>
 :root{
   --fond:#f5f3ee; --carte:#ffffff; --encre:#1e2227; --doux:#646b75; --trait:#e4e0d6; --creux:#eeebe3;
   --accent:#1d5fa8; --accent-fonce:#154a85; --accent-pale:#e4eefa;
@@ -196,7 +196,7 @@ body.focus nav{display:none} .sortir{display:none} body.focus .sortir{display:in
 <body>
 <a class="saut" href="#app">Aller au contenu</a>
 <nav aria-label="Navigation principale">
-  <div class="marque">Études</div>
+  <div class="marque">Lucus</div>
   <button id="btn-cherche" title="Chercher dans tous les cours (Ctrl+K)"><i style="font-style:normal">⌕</i><span>Chercher</span><kbd>Ctrl K</kbd></button>
   <a class="lien" href="#/" data-r=""><i>☀</i><span>Aujourd'hui</span></a>
   <a class="lien" href="#/modules" data-r="modules"><i>▦</i><span>Modules</span></a>
@@ -236,15 +236,15 @@ function toast(msg, genre = "") {
 function voile(titre, texte) {
   if ($(".voile")) return;
   document.body.insertAdjacentHTML("beforeend", `<div class="voile" role="alertdialog"><div class="carte" style="max-width:420px"><h2>${titre}</h2><p>${texte}</p></div></div>`);
-  const essai = setInterval(async () => { try { if ((await (await fetch("/ping")).text()) === "etudes") { clearInterval(essai); location.reload(); } } catch (e) {} }, 2500);
+  const essai = setInterval(async () => { try { if ((await (await fetch("/ping")).text()) === "lucus") { clearInterval(essai); location.reload(); } } catch (e) {} }, 2500);
 }
 async function api(chemin, corps) {
   let r;
   try {
     r = await fetch("/api/" + chemin, {method: corps === undefined ? "GET" : "POST", keepalive: corps !== undefined && JSON.stringify(corps).length < 50000,
-      headers: {"X-ETUDES": JETON, "Content-Type": "application/json"}, body: corps === undefined ? undefined : JSON.stringify(corps)});
+      headers: {"X-LUCUS": JETON, "Content-Type": "application/json"}, body: corps === undefined ? undefined : JSON.stringify(corps)});
   } catch (e) {
-    voile("L'application est arrêtée", "Double-clique sur <b>ETUDES.bat</b> : cette page se rechargera toute seule.");
+    voile("L'application est arrêtée", "Double-clique sur <b>LUCUS.bat</b> : cette page se rechargera toute seule.");
     throw e;
   }
   if (r.status === 403) { voile("L'application a été relancée", "Cette page se recharge…"); throw new Error("Session expirée."); }
@@ -1093,7 +1093,7 @@ async function rendre(memePlace) {
   const groupe = {module: "modules", chapitre: "modules", profil: "modules", quiz: "modules", rappel: "modules", lab: "modules", examen: "examens", erreurs: "revision", accueil: ""}[nom] ?? nom;
   $$("nav a.lien[data-r]").forEach(a => { const oui = a.dataset.r === groupe; a.classList.toggle("actif", oui); oui ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
   if (memePlace !== true) { app.className = "page"; scrollTo(0, 0); }
-  try { await vues[nom](...args.map(decodeURIComponent)); document.title = ($("#app h1")?.textContent || "Études") + " · Études"; }
+  try { await vues[nom](...args.map(decodeURIComponent)); document.title = ($("#app h1")?.textContent || "Accueil") + " · Lucus"; }
   catch (e) { if (tour !== TOUR) return; app.className = "page"; app.innerHTML = `<h1>Impossible d'afficher cette page</h1><div class="err">${esc(e.message)}</div>
     <div class="rang"><a class="btn" href="#/">Aujourd'hui</a><a class="btn" href="#/env">Vérifier l'environnement</a></div>`; }
 }
@@ -1106,7 +1106,7 @@ setInterval(async () => {
   const t = Date.now(), s = Math.min(120, (t - DERNIER_TIC) / 1000); DERNIER_TIC = t;
   if (document.activeElement?.tagName === "IFRAME" && document.hasFocus()) ACTIF = Math.max(ACTIF, t - 60000);   // lecture du PDF à côté
   if ($(".voile")) return;
-  if (t - ACTIF > 5 * 60000) { SUITE_MIN = 0; fetch("/api/battement", {headers: {"X-ETUDES": JETON}}).catch(() => {}); return; }
+  if (t - ACTIF > 5 * 60000) { SUITE_MIN = 0; fetch("/api/battement", {headers: {"X-LUCUS": JETON}}).catch(() => {}); return; }
   try { const r = await api("temps", {s, ch: EN_COURS}); majTemps(r.min, r.cap); } catch (e) { return; }
   SUITE_MIN += s / 60;
   if (SUITE_MIN >= 50) { SUITE_MIN = 0; toast("50 minutes d'affilée : lève-toi 5 minutes, tu retiendras mieux."); }
@@ -1138,7 +1138,7 @@ $("#quitter").onclick = async e => {
   if (!confirm("Fermer l'application ?")) return;
   nettoyer(); await new Promise(r => setTimeout(r, 300));
   try { await api("quitter", {}); } catch (x) {}
-  document.body.innerHTML = `<main><div class="page"><div class="carte" style="margin-top:60px"><h1>À bientôt</h1><p class="doux">L'application est fermée. Pour revenir : double-clic sur ETUDES.bat.</p></div></div></main>`;
+  document.body.innerHTML = `<main><div class="page"><div class="carte" style="margin-top:60px"><h1>À bientôt</h1><p class="doux">L'application est fermée. Pour revenir : double-clic sur LUCUS.bat.</p></div></div></main>`;
 };
 api("tableau").then(d => { d.modules.forEach(m => couleur(m.code)); majRevisions(d.nb_revisions_total); majTemps(d.faites_min, d.cap); }).catch(() => {}).finally(() => rendre());
 api("env").then(r => majPoint(r.ok)).catch(() => majPoint(false));

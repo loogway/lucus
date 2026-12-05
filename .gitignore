@@ -1,4 +1,4 @@
-# Données privées d'un étudiant (normalement hors du dossier, dans %LOCALAPPDATA%\Etudes)
+# Données privées d'un étudiant (normalement hors du dossier, dans %LOCALAPPDATA%\Lucus)
 progres*.json
 profil*.json
 sauvegardes/

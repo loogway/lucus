@@ -1,4 +1,4 @@
-# Études
+# Lucus
 
 Une application pour apprendre ses cours et réviser ses examens, module par module et **professeur par professeur**.
 Elle tourne sur ton PC, sans compte et sans Internet.
@@ -12,8 +12,8 @@ Elle tourne sur ton PC, sans compte et sans Internet.
 ## Installer (Windows)
 
 1. Installe [Python 3.11 ou plus récent](https://www.python.org/downloads/) en cochant « Add python.exe to PATH ».
-2. Récupère le dossier : `git clone https://github.com/loogway/etudes.git`
-3. Double-clique sur **ETUDES.bat**. La première fois, choisis tes modules et tes profs.
+2. Récupère le dossier : `git clone https://github.com/loogway/lucus.git`
+3. Double-clique sur **LUCUS.bat**. La première fois, choisis tes modules et tes profs.
 
 Mettre à jour : onglet **Environnement**, « Chercher une mise à jour » (ou `git pull`). Ton progrès n'est pas touché.
 
@@ -33,7 +33,7 @@ Tout le reste marche sans.
 | `plateforme/` : l'application | modules et profs choisis, dates d'examen, temps d'étude |
 | `outils/` : créer et vérifier du contenu | dossiers de cours de ton PC |
 
-Le dossier privé est `%LOCALAPPDATA%\Etudes` (onglet Environnement, « Mes données »).
+Le dossier privé est `%LOCALAPPDATA%\Lucus` (onglet Environnement, « Mes données »).
 
 ## Ajouter un module ou un professeur
 

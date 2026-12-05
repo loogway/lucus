@@ -526,7 +526,7 @@ def environnement():
 
     ajoute("Python", sys.version_info >= (3, 11), f"version {sys.version.split()[0]}", "Installer Python 3.11 ou plus récent.")
     ajoute("Module oracledb", L.oracledb, f"version {L.oracledb.__version__}" if L.oracledb else "absent",
-           "Dans un terminal : python -m pip install oracledb, puis relancer ETUDES.bat.")
+           "Dans un terminal : python -m pip install oracledb, puis relancer LUCUS.bat.")
     for service, role in (("OracleServiceXE", "la base Oracle"), ("OracleOraDB21Home1TNSListener", "l'écouteur réseau (port 1521)")):
         try:
             r = subprocess.run(["sc", "query", service], capture_output=True, text=True, timeout=8,
@@ -538,7 +538,7 @@ def environnement():
                f"C'est {role}. Ouvrir « Services » (Win+R, services.msc), clic droit sur {service}, Démarrer.")
     pwd = os.environ.get("ORACLE_SYSTEM_PWD")
     ajoute("Mot de passe SYSTEM", pwd, "variable ORACLE_SYSTEM_PWD présente" if pwd else "variable ORACLE_SYSTEM_PWD absente",
-           "Dans un terminal : setx ORACLE_SYSTEM_PWD \"ton_mot_de_passe\", puis relancer ETUDES.bat.")
+           "Dans un terminal : setx ORACLE_SYSTEM_PWD \"ton_mot_de_passe\", puis relancer LUCUS.bat.")
     if pwd and L.oracledb:
         try:
             c = L.oracledb.connect(user="SYSTEM", password=pwd, dsn=L.DSN)
